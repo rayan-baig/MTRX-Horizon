@@ -63,7 +63,8 @@ test("home: \"Which app fits me?\" is a three-way chooser, answered at once", ()
 test("Orbyt: \"Which form is for me?\" jumps to each form, and never says \"Open Orbyt\" on Orbyt", () => {
   const orbyt = mount("/orbyt", { apps: APPS, early: "on" });
   const text = answer(orbyt, "Which form is for me?");
-  for (const link of ["/orbyt#pitch", "/early-access", "/orbyt#partner", "/orbyt#invest", "/orbyt#buy"]) {
+  // 1.31.0: the showcase first (Show your project, Browse projects).
+  for (const link of ["/orbyt#show", "/orbyt#projects", "/early-access", "/orbyt#partner", "/orbyt#invest", "/orbyt#buy"]) {
     assert.ok(text.includes(`](${link})`), link);
   }
   assert.doesNotMatch(text, /Open Orbyt/);
@@ -76,9 +77,10 @@ test("Orbyt: \"Which form is for me?\" jumps to each form, and never says \"Open
   const press = (item) => item.answer({ label: item.label });
   assert.match(press(pill(mount("/", { apps: APPS }), "What is Orbyt?")), /\[Open Orbyt\]\(\/orbyt\)$/);
   assert.equal(pill(orbyt, "What is Orbyt?"), undefined);
-  assert.match(press(pill(orbyt, "Who owns my idea?")), /^\*\*Who owns my idea\?\*\* You do\./);
+  assert.match(press(pill(orbyt, "Who owns my idea?")), /^\*\*Who owns my idea\?\*\* You do: 100% of it\./);
   const asked = press(chip(orbyt, "Which form is for me?"));
-  assert.match(asked, /^\*\*Orbyt\*\* is where you work with MTRX Horizyn\. Pick the line/);
+  assert.match(asked, /^\*\*Orbyt\*\* is the showcase for projects built in Genesis, and where you work with MTRX Horizyn\. Pick the line/);
+  assert.match(asked, /No money moves through Orbyt/);
   assert.doesNotMatch(asked, /Open Orbyt/);
 });
 
@@ -172,7 +174,7 @@ test("home: typed questions get the right answer with no key (match words)", () 
   assert.equal(pick("What is Genesis?"), "Is Genesis free?");
   assert.match(say("what is genesis"), /^\*\*Genesis\*\* turns an idea into a plan/);
   assert.equal(pick("Is it free?"), "Is Genesis free?");
-  assert.match(say("Is it free?"), /^\*\*Free:\*\* Genesis, sending a pitch in Orbyt, and answers like this one from Pilot\.\n\n\*\*Optional paid extras:\*\* Genesis Pro \(\$4\.99 a month\)\./);
+  assert.match(say("Is it free?"), /^\*\*Free:\*\* Genesis, showing your project on Orbyt, and answers like this one from Pilot\.\n\n\*\*Optional paid extras:\*\* Genesis Pro \(\$4\.99 a month\)\./);
   assert.equal(pick("How much does it cost?"), "Is Genesis free?");
   assert.equal(pick("When does RankUp open?"), "What apps are coming?");
   assert.match(say("When does RankUp open?"), /^\*\*RankUp\*\* is still in development\.\n\n/);
@@ -190,7 +192,7 @@ test("home: typed questions get the right answer with no key (match words)", () 
   // The free line says only what's on: no Genesis Pro or Pitch Review while they're off.
   const plain = typed("/", { apps: APPS, early: "on" }).say("Is it free?");
   assert.doesNotMatch(plain, /Genesis Pro|Pitch Review/);
-  assert.match(typed("/", { apps: APPS, review: "on", reviewPrice: "$19" }).say("Is it free?"), /a Pitch Review \(\$19, once\) after sending a pitch/);
+  assert.match(typed("/", { apps: APPS, review: "on", reviewPrice: "$19" }).say("Is it free?"), /a Pitch Review \(\$19, once\) for feedback before you publish/);
 });
 
 // ---------------------------------------------------------------- 1.28.0 (round 11): more built-in answers
@@ -278,26 +280,29 @@ test("Orbyt: the review's time and writer, age rules, \"Can you build my app?\" 
   const person = typed("/orbyt", { apps: APPS, review: "on", reviewPrice: "$19", reviewDays: "5", reviewMode: "person" });
   assert.match(person.say("is the review written by a person"), /^\*\*Yes: a real person at MTRX Horizyn writes your Pitch Review\*\*/);
   assert.match(person.say("how long does the review take"), /^\*\*Within 5 days of paying\.\*\*/);
-  // Age rules, from the page: under 13 a grown-up sends it; under 18 a grown-up signs anything.
-  for (const q of ["im 13 can i pitch", "I'm 13, can I pitch?", "I'm 14, can I pitch?", "how old do you have to be"]) {
+  // Age rules, from the page (1.31.0): the showcase is for 18 and over, and
+  // a parent or guardian can publish a project for someone younger.
+  for (const q of ["im 13 can i pitch", "I'm 13, can I show my project?", "I'm 14, can I pitch?", "how old do you have to be"]) {
     assert.equal(ai.pick(q) !== null, true, q);
   }
-  assert.match(ai.say("im 13 can i pitch"), /^\*\*Yes: at 13 you can send a pitch yourself\.\*\*.*under 18.*parent or guardian to sign it with you.*Pitch Review is bought by a grown-up/s);
-  assert.match(ai.say("I'm 10, can I pitch?"), /^\*\*At 10, ask a parent or guardian to send your pitch for you\.\*\*/);
-  assert.match(ai.say("how old do I have to be"), /^\*\*You can pitch at any age\.\*\* If you're under 13, a parent or guardian sends it for you/);
-  assert.match(ai.say("can kids pitch"), /^\*\*You can pitch at any age\.\*\*/);
+  assert.match(ai.say("im 13 can i show my project"), /^\*\*At 13, ask a parent or guardian to publish your project for you\.\*\* Orbyt's showcase is for 18 and over, because investors and strangers can contact the builder\./);
+  assert.match(ai.say("I'm 10, can I pitch?"), /^\*\*At 10, ask a parent or guardian to publish your project for you\.\*\*/);
+  assert.match(ai.say("I'm 19, can I show my project?"), /^\*\*Yes: you can show your project yourself\.\*\*/);
+  assert.match(ai.say("how old do I have to be"), /^\*\*You need to be 18 or over to show a project on Orbyt\*\*, because investors and strangers can contact the builder\. If you're under 18, ask a parent or guardian to publish it for you\./);
+  assert.match(ai.say("can kids pitch"), /^\*\*You need to be 18 or over to show a project on Orbyt\*\*/);
+  assert.match(ai.say("I'm 12, can I show my project?"), /\[Show your project\]\(\/orbyt#show\)/);
   for (const q of ["can you build my app", "Can you build my app for me?", "can you make my app"]) {
-    assert.match(ai.say(q), /^\*\*We can't promise to build it, but you can pitch it\.\*\*.*\[Pitch an idea\]\(\/orbyt#pitch\)/s, q);
+    assert.match(ai.say(q), /^\*\*MTRX Horizyn doesn't build other people's ideas, and never takes a share of yours\.\*\*.*You keep 100% of it\..*\[Show your project\]\(\/orbyt#show\)/s, q);
   }
-  // "Will you build it without me?" keeps the page's own answer.
-  assert.match(ai.say("Will you build it without me?"), /\*\*Will you build it without me\?\*\* No\./);
+  // "Will you build it without me?": the showcase's promises (who owns it, and that listings are public).
+  assert.match(ai.say("Will you build it without me?"), /^\*\*Who owns my idea\?\*\* You do: 100% of it\..*\*\*Can people copy it\?\*\*/s);
   // The price leads with what's free, the review's price from the settings.
   for (const q of ["How much does it cost?", "Is it free?", "how much is it"]) {
-    assert.match(ai.say(q), /^\*\*Pitching is free; the only paid thing is an optional \$19 Pitch Review\.\*\*/, q);
+    assert.match(ai.say(q), /^\*\*Showing your project is free; the only paid thing is an optional \$19 Pitch Review\*\*, for feedback before you publish\./, q);
   }
   assert.match(typed("/orbyt", { apps: APPS, review: "on", reviewPrice: "$25", reviewDays: "5" }).say("How much does it cost?"), /optional \$25 Pitch Review/);
   const off = typed("/orbyt", { apps: APPS, early: "on" });
-  assert.match(off.say("How much does it cost?"), /^\*\*Pitching is free:\*\* sending a pitch, or any Orbyt form, costs nothing\./);
+  assert.match(off.say("How much does it cost?"), /^\*\*Orbyt is free:\*\* showing a project, contacting a builder and every form cost nothing, and no money moves through Orbyt\./);
   assert.doesNotMatch(off.say("How much does it cost?"), /Pitch Review|\$/);
   assert.match(off.say("I'm 12 can I pitch"), /^\*\*At 12, ask a parent or guardian/);
   assert.doesNotMatch(off.say("I'm 12 can I pitch"), /Pitch Review/);
@@ -306,7 +311,7 @@ test("Orbyt: the review's time and writer, age rules, \"Can you build my app?\" 
 test("\"Explain this page\" answers at once with no key on Home, Genesis and Orbyt, and stays the AI's with a key", () => {
   const data = { apps: APPS, early: "on", review: "on", reviewPrice: "$19", reviewDays: "5", pro: "on", proPrice: "$4.99" };
   const want = { "/": /^\*\*This is MTRX Horizyn's home page\.\*\*/, "/genesis": /\*\*This is Genesis\.\*\* It turns an idea into a plan, free/,
-    "/orbyt": /^\*\*This is Orbyt\*\*, where you work with MTRX Horizyn/ };
+    "/orbyt": /^\*\*This is Orbyt\*\*, the showcase for projects built in Genesis/ };
   for (const [pathname, re] of Object.entries(want)) {
     const config = mount(pathname, data, { mine: () => [], nextOf: () => null, spark: () => null, screen: () => ({ view: "one project", project: "Paw Board" }) });
     const pill = config.welcomePills.find((p) => p.label === "Explain this page");
@@ -318,7 +323,7 @@ test("\"Explain this page\" answers at once with no key on Home, Genesis and Orb
   }
   assert.match(mount("/genesis", data, { screen: () => ({ view: "one project", project: "Paw Board" }) }).welcomePills[2].answer({ label: "Explain this page" }),
     /^You're looking at \*\*Paw Board\*\*/);
-  assert.match(mount("/orbyt", data).welcomePills[2].answer({ label: "Explain this page" }), /\*\*Pitch Review:\*\* an optional \$19 extra/);
+  assert.match(mount("/orbyt", data).welcomePills[2].answer({ label: "Explain this page" }), /\*\*Pitch Review:\*\* optional \$19 feedback before you publish/);
   // With a key, the AI explains the screen (read when the window is built).
   let given = null;
   const window = { Pilot: { mount: (c) => { given = c; }, ready: () => true }, location: { pathname: "/" } };
@@ -351,8 +356,8 @@ test("Orbyt: its FAQ answers are found when typed (own, reply, build, person, pr
   for (const q of ["Who owns my idea?", "who owns my idea", "Will you build my idea?", "Will you build it without me?", "will you steal my idea", "is my idea safe"]) {
     assert.equal(on.pick(q), "Who owns my idea?", q);
   }
-  assert.match(on.say("who owns my idea"), /^\*\*Who owns my idea\?\*\* You do\./);
-  assert.match(on.say("who owns my idea"), /\*\*Will you build it without me\?\*\* No\./);
+  assert.match(on.say("who owns my idea"), /^\*\*Who owns my idea\?\*\* You do: 100% of it\. MTRX Horizyn takes no cut, no equity and no ownership/);
+  assert.match(on.say("who owns my idea"), /\*\*Can people copy it\?\*\* Listings are public/);
   for (const q of ["Do you reply?", "Is it a real person?", "how long until you reply", "Will a person read it?"]) {
     assert.equal(on.pick(q), "What happens after I send?", q);
   }
@@ -361,12 +366,12 @@ test("Orbyt: its FAQ answers are found when typed (own, reply, build, person, pr
   }
   assert.match(on.say("How much does it cost?"), /usually within an hour/);
   assert.equal(on.pick("What is Orbyt?"), "Which form is for me?");
-  assert.match(on.say("What is Orbyt?"), /^\*\*Orbyt\*\* is where you work with MTRX Horizyn\./);
+  assert.match(on.say("What is Orbyt?"), /^\*\*Orbyt\*\* is the showcase for projects built in Genesis, and where you work with MTRX Horizyn\./);
   assert.equal(on.pick("I want to invest"), "Which form is for me?");
-  // Without Pitch Review, a price question gets "What happens after I send?", which says sending is free.
+  // Without Pitch Review, a price question gets "What happens after I send?"; the price topic says Orbyt is free.
   const off = typed("/orbyt", { apps: APPS, early: "on" });
   assert.equal(off.pick("How much does it cost?"), "What happens after I send?");
-  assert.match(off.say("Is it free?"), /^\*\*Pitching is free:\*\*/);
+  assert.match(off.say("Is it free?"), /^\*\*Orbyt is free:\*\*/);
   for (const q of ["Write me a poem about the sea", "Tell me a joke", "ok"]) assert.equal(on.pick(q), null, q);
 });
 
@@ -447,16 +452,17 @@ test("Orbyt: \"Is the review AI?\" gets \"Yes\" in AI mode; only a question abou
 
 test("Orbyt: an age next to send or idea, how long it takes, \"Can you make my game?\" and a human review, typed", () => {
   const on = typed("/orbyt", { apps: APPS, early: "on", review: "on", reviewPrice: "$19", reviewDays: "5", reviewMode: "ai" });
-  for (const [q, age] of [["I'm 11, can I send an idea?", 11], ["i am 10 can i send my idea", 10], ["I am 11", 11], ["im 12 can i submit my idea", 12]]) {
-    assert.match(on.say(q), new RegExp(`^\\*\\*At ${age}, ask a parent or guardian to send your pitch for you\\.\\*\\*`), q);
+  // 1.31.0: showing a project is for 18 and over; younger, a parent or guardian publishes it.
+  for (const [q, age] of [["I'm 11, can I send an idea?", 11], ["i am 10 can i send my idea", 10], ["I am 11", 11], ["im 12 can i submit my idea", 12],
+    ["I'm 15 can I send my idea", 15]]) {
+    assert.match(on.say(q), new RegExp(`^\\*\\*At ${age}, ask a parent or guardian to publish your project for you\\.\\*\\*`), q);
   }
-  assert.match(on.say("I'm 15 can I send my idea"), /^\*\*Yes: at 15 you can send a pitch yourself\.\*\*/);
   // The old ones still work.
-  assert.match(on.say("im 13 can i pitch"), /^\*\*Yes: at 13 you can send a pitch yourself/);
+  assert.match(on.say("im 13 can i pitch"), /^\*\*At 13, ask a parent or guardian to publish your project/);
   assert.match(on.say("can a 12 year old pitch"), /^\*\*At 12, ask a parent/);
   for (const q of ["how long does it take", "How long does it take?", "how fast"]) {
     const text = on.say(q);
-    assert.match(text, /^\*\*Writing a pitch takes about 2 minutes\.\*\* A real person reads it and emails you back within 7 days/, q);
+    assert.match(text, /^\*\*Filling in a listing takes a few minutes\.\*\* It goes public once MTRX Horizyn has checked it/, q);
     assert.match(text, /Pitch Review \(an optional \$19 extra\) usually comes within an hour/, q);
   }
   for (const q of ["how long until i get my review", "how fast is the review", "How long does a Pitch Review take?"]) {
@@ -464,17 +470,17 @@ test("Orbyt: an age next to send or idea, how long it takes, \"Can you make my g
   }
   // A question about the reply keeps "What happens after I send?".
   assert.equal(on.pick("how long until you reply"), "What happens after I send?");
-  assert.match(on.say("how long until you reply"), /^A real person reads your message/);
+  assert.match(on.say("how long until you reply"), /^\*\*A quick check first:\*\*/);
   for (const q of ["can you make my game", "Can you make my game?"]) {
-    assert.match(on.say(q), /^\*\*We can't promise to build it, but you can pitch it\.\*\*/, q);
+    assert.match(on.say(q), /^\*\*MTRX Horizyn doesn't build other people's ideas, and never takes a share of yours\.\*\*/, q);
   }
-  assert.match(on.say("I have an idea for a game"), /^Great, you can pitch it right here!.*\[Pitch an idea\]\(\/orbyt#pitch\)/s);
-  assert.match(on.say("how do I submit my idea"), /^\*\*Use Pitch an idea on this page:\*\*/);
-  assert.match(on.say("What happens after I send my idea"), /^A real person reads your message/);
+  assert.match(on.say("I have an idea for a game"), /^Great! Plan and build it in \[Genesis\]\(\/genesis\), free, then show it here on Orbyt.*\[Show your project\]\(\/orbyt#show\)/s);
+  assert.match(on.say("how do I submit my idea"), /^\*\*Use Show your project on this page:\*\*/);
+  assert.match(on.say("What happens after I send my idea"), /^\*\*A quick check first:\*\*/);
   assert.match(on.say("is a human writing my review"), /^\*\*No: a Pitch Review is written by an AI service\*\*/);
   // Without Pitch Review: the time answer says nothing about one.
   const off = typed("/orbyt", { apps: APPS, early: "on" });
-  assert.match(off.say("how long does it take"), /^\*\*Writing a pitch takes about 2 minutes\.\*\*/);
+  assert.match(off.say("how long does it take"), /^\*\*Filling in a listing takes a few minutes\.\*\*/);
   assert.doesNotMatch(off.say("how long does it take"), /Pitch Review/);
   assert.match(off.say("I'm 11, can I send an idea?"), /^\*\*At 11, ask a parent/);
   for (const q of ["Write me a poem about the sea", "Tell me a joke", "ok"]) assert.equal(on.pick(q), null, q);
@@ -482,12 +488,12 @@ test("Orbyt: an age next to send or idea, how long it takes, \"Can you make my g
 
 test("Orbyt: a specific answer about the review no longer repeats the whole \"What's a Pitch Review?\" paragraph", () => {
   const on = typed("/orbyt", { apps: APPS, review: "on", reviewPrice: "$19", reviewDays: "5", reviewMode: "ai" });
-  const whole = /A \*\*Pitch Review\*\* is an optional extra you can add after sending a pitch/;
+  const whole = /A \*\*Pitch Review\*\* is optional feedback before you publish: send your project privately/;
   for (const q of ["is the review AI", "who writes the review", "how long does the review take", "How much does it cost?", "how long does it take"]) {
     const text = on.say(q);
     assert.doesNotMatch(text, whole, q);
-    // "Pitching is free" at most once.
-    assert.ok((text.match(/[Pp]itching (itself )?is free/g) || []).length <= 1, `${q}: ${text}`);
+    // "Showing your project is free" at most once.
+    assert.ok((text.match(/[Ss]howing (your|a) project (on Orbyt )?is free/g) || []).length <= 1, `${q}: ${text}`);
     assert.ok(text.length < 700, `${q}: ${text.length}`);
   }
   // The button itself still gives the whole paragraph.
@@ -518,12 +524,12 @@ test("Home: \"Is my info private?\", how old you have to be, \"Can kids use this
     const text = say(q);
     assert.match(text, /^\*\*Anyone can use this site, at any age\.\*\*/, q);
     // Orbyt's own rule, and what needs a grown-up.
-    assert.match(text, /\*\*Orbyt's rule:\*\* under 13, a parent or guardian sends a pitch or message for you; from 13 you can send it yourself\./, q);
-    assert.match(text, /\*\*For grown-ups \(18\+\):\*\* adding an AI key for me.*paying for Genesis Pro or a Pitch Review/, q);
-    assert.match(text, /\[see Orbyt\]\(\/orbyt#pitch\)/, q);
+    assert.match(text, /\*\*Orbyt's rules:\*\* the showcase is for 18 and over \(a parent or guardian can publish a project for someone younger\)\./, q);
+    assert.match(text, /\*\*For grown-ups \(18\+\):\*\* showing a project on Orbyt, and adding an AI key for me.*paying for Genesis Pro or a Pitch Review/, q);
+    assert.match(text, /\[see Orbyt\]\(\/orbyt\)/, q);
   }
-  assert.match(say("I'm 12 can I use this"), /^\*\*At 12, you can plan your idea in Genesis and ask me questions\.\*\* To send a pitch in Orbyt, ask a parent or guardian/);
-  assert.match(say("im 15 can i use this"), /^\*\*At 15, you can use Genesis and send a pitch in Orbyt yourself\.\*\*/);
+  assert.match(say("I'm 12 can I use this"), /^\*\*At 12, you can plan your idea in Genesis and ask me questions\.\*\* To show it on Orbyt, ask a parent or guardian to publish it for you\./);
+  assert.match(say("im 15 can i use this"), /^\*\*At 15, you can plan your idea in Genesis and ask me questions\.\*\*/);
   // Paid extras that are off are never named.
   assert.doesNotMatch(typed("/", { apps: APPS, early: "on" }).say("how old do i have to be"), /Genesis Pro|Pitch Review/);
   for (const q of ["good morning", "Good morning!", "yo", "good evening", "morning!"]) {

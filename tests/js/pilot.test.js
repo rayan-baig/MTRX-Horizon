@@ -1389,8 +1389,8 @@ test("the MTRX site 1.4.0: its pills work with no key: Genesis's start form, and
   // Some page suggestions are answered at once too; the rest stay AI prompts.
   const chips = run("/orbyt", { apps }).chips();
   assert.equal(typeof chips[0].answer, "function");
-  assert.match(chips[1].answer({ label: chips[1].label }), /7 days/);
-  assert.equal(chips[2].prompt, "How do I pitch a project from Genesis in Orbyt?");
+  assert.match(chips[1].answer({ label: chips[1].label }), /quick check/);
+  assert.equal(chips[2].prompt, "How do I show a project from Genesis on Orbyt?");
   // Words from the catalog can't add markdown of their own.
   const odd = JSON.stringify([{ name: "**Big** [x](//e)", line: "_a_", open: false, url: "" }]);
   assert.match(run("/", { apps: odd }).welcomePills[3].answer({}), /\*\*Big x\(\/\/e\)\*\*: a/);
@@ -1407,7 +1407,7 @@ test("the MTRX site 1.20.0: Orbyt's \"What's a Pitch Review?\" answer is there o
   // Off: the three suggestions as before, and nothing about it in the facts.
   const off = run("/orbyt", { review: "off", reviewPrice: "", reviewDays: "" });
   assert.equal(off.chips().length, 3);
-  assert.equal(off.chips()[2].prompt, "How do I pitch a project from Genesis in Orbyt?");
+  assert.equal(off.chips()[2].prompt, "How do I show a project from Genesis on Orbyt?");
   assert.ok(!JSON.stringify(off.chips()).includes("Pitch Review"));
   assert.equal(off.facts.review, false);
   assert.equal(off.facts.reviewPrice, "");
@@ -1420,7 +1420,7 @@ test("the MTRX site 1.20.0: Orbyt's \"What's a Pitch Review?\" answer is there o
   assert.match(said, /within 5 days, for one payment of \$19 \(not a subscription\)/);
   assert.match(said, /grown-up \(18\+\) pays through Stripe/);
   assert.match(said, /If it's late, or we can't review your idea, you get a full refund\./);
-  assert.match(said, /Pitching is free, and every pitch gets a reply with or without one\./);
+  assert.match(said, /Showing your project on Orbyt is free with or without one\./);
   assert.deepEqual([on.facts.review, on.facts.reviewPrice, on.facts.reviewDays], [true, "$19", 5]);
   // Other pages don't get it.
   assert.ok(!JSON.stringify(run("/", { review: "on", reviewPrice: "$19", reviewDays: "5" }).chips()).includes("Pitch Review"));

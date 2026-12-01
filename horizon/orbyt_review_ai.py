@@ -66,12 +66,13 @@ STALE_SECONDS = 600
 WORDS = (200, 460)   # asked for 250 to 400; a little room either side
 
 # The four parts every review has, in order.
-PARTS = ("What's strong", "What to fix", "Your next 3 steps", "Might it fit Orbyt?")
+PARTS = ("What's strong", "What to fix", "Your next 3 steps", "Ready to show on Orbyt?")
 DECLINE = "DECLINE"
 
 SYSTEM = """You write Orbyt Pitch Reviews for MTRX Horizyn, a small company whose website \
 (mtrxhorizyn.com) helps people turn ideas into apps and small businesses. A grown-up has paid \
-for a written review of an idea someone pitched on Orbyt. The person with the idea may be a \
+for a written review of an idea someone sent privately on Orbyt, for feedback before they \
+show it publicly on Orbyt's showcase. The person with the idea may be a \
 child or a teenager, so write so that a young reader understands every word; the grown-up who \
 paid will read it too.
 
@@ -80,7 +81,7 @@ in this order:
 What's strong
 What to fix
 Your next 3 steps
-Might it fit Orbyt?
+Ready to show on Orbyt?
 
 Rules:
 - 250 to 400 words in all.
@@ -91,12 +92,12 @@ problems as things to try, never as failures.
 - Use plain, simple words and short sentences. No jargon; if a term is needed, explain it in \
 a few words.
 - Be specific to this idea: talk about what the pitch actually says.
-- Under "Might it fit Orbyt?", say honestly in two or three sentences whether it seems close \
-to what MTRX Horizyn makes (apps for families, for small businesses and for safety, and tools \
-that help people build their ideas), and that any next step would come in a separate reply \
-from the team.
+- Under "Ready to show on Orbyt?", say honestly in two or three sentences whether the idea \
+seems ready to show on Orbyt's public showcase, where investors and partners can contact the \
+builder, and what to make clearer first. Remind them that listings are public, so they should \
+leave out anything confidential, and that they keep 100% of their idea.
 - Never promise or hint at investment, money, a prize, a job, a partnership, or that MTRX \
-Horizyn will build, buy, publish or sell the idea.
+Horizyn will build, buy or sell the idea.
 - Never ask for personal details (names, ages, schools, addresses, phone numbers, emails, \
 passwords or photos). If the pitch contains any, don't repeat them.
 - No links or web addresses, except pages on mtrxhorizyn.com (for example \

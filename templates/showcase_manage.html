@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+<link rel="stylesheet" href="{{ asset('css/vortex.css') }}">
+<title>Manage your listing · Orbyt</title>
+<meta name="robots" content="noindex">
+</head>
+<body class="legal-page vortex-page">
+<div class="sky" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="{{ site_url('/') }}" aria-label="MTRX Horizyn home">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">
+      <span class="wordmark">MTRX <b>HORIZYN</b></span>
+      <span class="tagline">One vision. Infinite possibilities.</span>
+    </span>
+  </a>
+  <nav class="mainnav" aria-label="Main">
+    <a href="{{ site_url('/') }}">Home</a>
+    <a href="{{ app_url('genesis') }}">Genesis</a>
+    <a href="{{ app_url('orbyt') }}" class="active">Orbyt <small class="orbyt-sub">· Showcase</small></a>
+    <a href="{{ site_url('/privacy') }}">Privacy</a>
+    <a href="{{ site_url('/terms') }}">Terms</a>
+    <a href="{{ site_url('/brand') }}">Brand</a>
+  </nav>
+  <a class="v-home" href="{{ site_url('/') }}">Home</a>
+</header>
+
+{#- The builder's own page for one showcase listing (horizon/showcase.py).
+    The listing's id and private token are after "#" in the link from their
+    email, so they never reach a server log; the script sends them to
+    /api/showcase/manage, which checks them. Everything is placed with
+    textContent. -#}
+<main class="vortex" id="vortex" data-orbyt="{{ app_url('orbyt') }}">
+  <noscript><p class="panel v-noscript">This page needs JavaScript turned on.</p></noscript>
+  <section class="panel v-panel path-show sc-manage" id="sc-manage">
+    <p class="eyebrow v-kicker">Orbyt showcase</p>
+    <h1 class="v-h">Manage your listing</h1>
+    <p class="v-lede" id="sc-m-state" role="status">Opening your listing…</p>
+    <div id="sc-m-body" hidden>
+      <p class="sc-m-status" id="sc-m-status"></p>
+      <div class="cta-row sc-m-actions">
+        <button class="btn btn-ghost btn-small" type="button" id="sc-m-hide"></button>
+        <button class="btn btn-ghost btn-small" type="button" id="sc-m-contact"></button>
+        <button class="btn btn-ghost btn-small sc-m-delete" type="button" id="sc-m-delete">Delete the listing</button>
+      </div>
+      <p class="sc-sent" id="sc-m-done" role="status"></p>
+      <h2 class="v-paths-title">Edit</h2>
+      <p class="sc-feedback">Changing the public text sends the listing back for a quick check, and it's off Orbyt until
+        then.</p>
+      <form class="v-form sc-publish" id="sc-m-form" novalidate>
+        <div class="v-grid">
+          <label class="v-field v-wide"><span class="v-label">Project name</span>
+            <input name="name" type="text" maxlength="{{ showcase.limits.name }}" autocomplete="off">
+            <small class="v-msg" data-msg-for="name"></small></label>
+          <label class="v-field v-wide"><span class="v-label">One-line pitch</span>
+            <input name="line" type="text" maxlength="{{ showcase.limits.line }}" autocomplete="off">
+            <small class="v-msg" data-msg-for="line"></small></label>
+          <label class="v-field v-wide"><span class="v-label">Who it's for</span>
+            <input name="audience" type="text" maxlength="{{ showcase.limits.audience }}" autocomplete="off">
+            <small class="v-msg" data-msg-for="audience"></small></label>
+          <label class="v-field v-wide"><span class="v-label">Short description</span>
+            <textarea name="description" rows="5" maxlength="{{ showcase.limits.description }}"></textarea>
+            <small class="v-msg" data-msg-for="description"></small></label>
+          <fieldset class="v-field v-wide">
+            <legend class="v-label">Stage</legend>
+            <div class="v-chips">
+              {% for key, name in showcase.stages.items() %}<label class="v-chip"><input type="radio" name="stage" value="{{ key }}"><span>{{ name }}</span></label>
+              {% endfor %}
+            </div>
+            <small class="v-msg" data-msg-for="stage"></small>
+          </fieldset>
+          <fieldset class="v-field v-wide">
+            <legend class="v-label">Looking for</legend>
+            <div class="v-chips">
+              {% for key, name in showcase.looking.items() %}<label class="v-chip"><input type="checkbox" name="looking" value="{{ key }}"><span>{{ name }}</span></label>
+              {% endfor %}
+            </div>
+            <small class="v-msg" data-msg-for="looking"></small>
+          </fieldset>
+          <label class="v-field v-wide"><span class="v-label">Link <em class="v-optional">optional, https:// only</em></span>
+            <input name="link" type="url" maxlength="{{ showcase.limits.link }}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
+            <small class="v-msg" data-msg-for="link"></small></label>
+          <label class="v-field v-wide"><span class="v-label">Your display name</span>
+            <input name="builder" type="text" maxlength="{{ showcase.limits.builder }}" autocomplete="nickname">
+            <small class="v-msg" data-msg-for="builder"></small></label>
+        </div>
+        <p class="v-error" data-error role="alert"></p>
+        <div class="v-send">
+          <button class="btn btn-vortex" type="submit">Save changes</button>
+          <p class="v-private">Your email isn't shown here or on Orbyt, and can't be changed: delete the listing and
+            show it again to use another one.</p>
+        </div>
+      </form>
+      <ul class="sc-promises sc-promises-form">
+        <li class="sc-keep"><b>You keep 100%.</b> {{ showcase.promises.keep }}</li>
+        <li class="sc-money"><b>No money moves here.</b> {{ showcase.promises.money }}</li>
+        <li class="sc-public"><b>It's public.</b> {{ showcase.promises.public }}</li>
+      </ul>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn-ghost btn-small" href="{{ app_url('orbyt') }}">Back to Orbyt</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span class="foot-brand">MTRX HORIZYN</span>
+  <span class="foot-copy">© 2026 MTRX HORIZYN. All rights reserved.</span>
+  {% include "_foot_links.html" %}
+</footer>
+<script src="{{ asset('js/showcase-form.js') }}" defer></script>
+<script src="{{ asset('js/showcase-manage.js') }}" defer></script>
+{% include "_pilot.html" %}
+</body>
+</html>

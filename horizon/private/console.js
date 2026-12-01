@@ -196,6 +196,8 @@
     "Device removed": "ico-devices", "Door opened": "ico-door", "Approval code made": "ico-plus",
     "App down": "ico-activity", "App back up": "ico-apps", "Alert email failed": "ico-activity",
     "Vortex message": "ico-vortex", "Vortex message deleted": "ico-vortex",
+    "Orbyt listing received": "ico-vortex", "Orbyt listing approved": "ico-vortex", "Orbyt listing rejected": "ico-vortex",
+    "Orbyt listing removed": "ico-vortex", "Orbyt listing deleted": "ico-vortex",
     "App added": "ico-plus", "App edited": "ico-apps", "App released": "ico-globe",
     "App back in development": "ico-apps", "App deleted": "ico-apps",
     "Early access": "ico-users", "Launch email": "ico-users", "Creator application": "ico-key",
@@ -414,6 +416,70 @@
       loadVortex();
     });
   });
+
+  // ---------------------------------------------------------------- the Orbyt showcase
+  // Builders' own listings (horizon/showcase.py). Waiting ones first, with
+  // Approve and Reject; Remove deletes one for good. What builders typed is
+  // placed with textContent; their link is shown as text, never followed.
+
+  const SC_STATUS = { pending: "Waiting", approved: "Public", rejected: "Rejected" };
+
+  function scListing(l) {
+    const item = el("li", { class: `cr-item sc-${l.status}` });
+    const status = `${SC_STATUS[l.status] || l.status}${l.hidden ? " · hidden by the builder" : ""}${l.contact ? "" : " · messages off"}`;
+    const main = el("div", { class: "cr-main" },
+      el("b", { text: l.name }),
+      el("p", { class: "cr-line", text: l.line }),
+      el("small", { text: `${status} · ${l.stage_name} · looking for ${l.looking_names.join(", ")} · by ${l.builder}` }),
+      el("small", { text: `Who it's for: ${l.audience}` }),
+      el("p", { class: "vx-text", text: l.description }),
+      l.link ? el("small", {}, el("span", { text: "Link: " }), el("code", { text: l.link })) : null,
+      el("small", { text: `Builder's email (never shown publicly): ${l.email} · updated ${ago(l.updated_at)} · ${number(l.messages)} message${l.messages === 1 ? "" : "s"} relayed` }));
+    const actions = el("div", { class: "ca-actions" });
+    const act = (action, label, cls, question) => {
+      const button = el("button", { type: "button", class: cls, text: label });
+      button.addEventListener("click", async () => {
+        if (question && !confirm(question)) return;
+        button.disabled = true;
+        const result = await post(`/api/console/showcase/${encodeURIComponent(l.id)}/${action}`)
+          .catch(() => ({ ok: false, data: { error: "No connection. Try again." } }));
+        if (!result.ok) { toast(result.data.error || "Couldn't do that.", true); loadShowcase(); return; }
+        toast(result.data.note || ({ approve: "Approved: it's public.", reject: "Rejected.", remove: "Removed." })[action], Boolean(result.data.note));
+        drawShowcase(result.data);
+      });
+      return button;
+    };
+    if (l.status !== "approved") actions.append(act("approve", "Approve", "go"));
+    if (l.status !== "rejected") actions.append(act("reject", "Reject", ""));
+    actions.append(act("remove", "Remove", "danger", `Remove “${l.name}” for good? It can't be brought back.`));
+    item.append(main, actions);
+    return item;
+  }
+
+  function drawShowcase(data) {
+    const waiting = data.listings.filter((l) => l.status === "pending");
+    const rest = data.listings.filter((l) => l.status !== "pending");
+    $("sc-waiting").replaceChildren(...waiting.map(scListing));
+    if (!waiting.length) $("sc-waiting").append(el("li", { class: "vx-empty", text: "Nothing waiting." }));
+    $("sc-rest").replaceChildren(...rest.map(scListing));
+    if (!rest.length) $("sc-rest").append(el("li", { class: "vx-empty", text: "No other listings yet." }));
+    $("sc-count").textContent = data.pending ? `· ${data.pending}` : "";
+    const badge = $("sc-pending");
+    badge.textContent = data.pending > 99 ? "99+" : String(data.pending);
+    badge.hidden = !data.pending;
+    $("sc-warn").replaceChildren(...(data.ready ? [] : ["Publishing is closed on the site until this is fixed:", ...data.problems])
+      .map((text) => el("li", { text })));
+  }
+
+  async function loadShowcase() {
+    try {
+      const res = await fetch("/api/console/showcase", { credentials: "same-origin" });
+      if (res.status === 404) { window.location.replace("/"); return; }
+      drawShowcase(await res.json());
+    } catch (_) {
+      /* the overview says when the console can't refresh */
+    }
+  }
 
   // ---------------------------------------------------------------- the app catalog
   // Every app MTRX Horizyn makes. Releasing one puts it on Orbyt at
@@ -1120,6 +1186,7 @@
       // The inbox redraws only when nothing in it is open, so a message
       // being read doesn't close under the owner.
       if (!document.querySelector("#vx-list details[open]")) loadVortex();
+      loadShowcase();
       // The same for the app list while an app is being added or edited.
       if (caForm.hidden) loadCatalog();
       // And for early access and creators while the owner is typing there.

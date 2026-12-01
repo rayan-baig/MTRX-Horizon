@@ -5,14 +5,14 @@ Off until MTRX_APP_SUBDOMAINS=1 (config.py), so a computer running the site
 by hand, staging and the tests keep /genesis and /orbyt. Once on:
 
 - On genesis.* the Genesis page is at "/" and its Pro welcome page at
-  /pro/welcome; on orbyt.* the Orbyt page is at "/" and the Pitch Review
-  thanks page at /review/thanks. Each one's own API addresses, the shared
+  /pro/welcome; on orbyt.* the Orbyt page is at "/", the Pitch Review
+  thanks page at /review/thanks and the showcase's manage page at /manage. Each one's own API addresses, the shared
   /static files and the health checks answer there too. The console and
   every other API are "page not found" there; any other page goes to the
   same address on the main site.
 - On the main site, /genesis and /orbyt (and everything under them) answer
   301 with the subdomain, keeping the rest of the address. The browser
-  keeps any #part, so /orbyt#pitch lands on orbyt.mtrxhorizyn.com/#pitch.
+  keeps any #part, so /orbyt#show lands on orbyt.mtrxhorizyn.com/#show.
   The API addresses stay on the main site too: a page still open in a tab,
   and Stripe's webhooks wherever the owner pointed them, keep working.
 - /genesis-move on the main site is the one Genesis page that stays there.
@@ -32,10 +32,10 @@ APPS = ("genesis", "orbyt")
 
 # The pages each app has under its path on the main site, as they are on its
 # own address: the main site's /genesis/pro/welcome is genesis.*/pro/welcome.
-PAGES = {"genesis": ("/pro/welcome",), "orbyt": ("/review/thanks",)}
+PAGES = {"genesis": ("/pro/welcome",), "orbyt": ("/review/thanks", "/manage")}
 
 # The API addresses each app's pages use: only these answer on its address.
-APIS = {"genesis": ("/api/genesis/",), "orbyt": ("/api/vortex/", "/api/orbyt/", "/api/early-access/")}
+APIS = {"genesis": ("/api/genesis/",), "orbyt": ("/api/vortex/", "/api/orbyt/", "/api/showcase/", "/api/early-access/")}
 
 # What every address serves the same way.
 SHARED_PREFIXES = ("/static/",)
@@ -133,7 +133,7 @@ def outside(path: str) -> tuple[str, str] | None:
 
 
 def page_link(href: str) -> str:
-    """A link written as a main-site path ("/genesis", "/orbyt#pitch"), with
+    """A link written as a main-site path ("/genesis", "/orbyt#show"), with
     Genesis and Orbyt at their own addresses once moved."""
     for app in APPS:
         if href == f"/{app}" or href.startswith((f"/{app}#", f"/{app}/", f"/{app}?")):

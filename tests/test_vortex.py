@@ -1,4 +1,6 @@
-"""Orbyt: partners, ideas, investors and buyers at /orbyt.
+"""Orbyt's messages to MTRX Horizyn at /orbyt: partners, investors and
+buyers, and (while Pitch Review is on) ideas sent privately for feedback.
+The showcase on the same page is tests/test_showcase.py.
 
 A visitor sends a short form; it is kept so the owner can read it in the
 console and reply, then deleted after a year. These check the page keeps the
@@ -36,6 +38,16 @@ BUY = {"kind": "buy", "name": "Jo Buyer", "organisation": "Example Holdings", "e
 # Orbyt Pitch Review (an optional paid extra for a pitch) is on.
 BUY_NOTICE = ("This only starts a conversation. No shares, apps or companies are bought or sold here, and "
               "no deal happens on this page.")
+
+
+@pytest.fixture(autouse=True)
+def feedback_form_open(monkeypatch):
+    """A pitch is sent only by the private "get feedback first" form, which
+    is on the page only while Pitch Review is on (1.31.0). These tests check
+    how a pitch is handled, so they let one through; tests/test_showcase.py
+    checks it is refused while Pitch Review is off."""
+    from horizon import vortex
+    monkeypatch.setattr(vortex, "pitch_open", lambda: True)
 
 
 def send(client, body, headers=None):
@@ -80,17 +92,19 @@ def test_chroma_vortex_redirects_to_orbyt(client):
 
 
 def test_the_four_paths_and_what_each_says(client):
+    """1.31.0: Show your project first (the showcase), then the paths to
+    MTRX Horizyn itself: Partner, and one row for investors and buyers."""
     page = client.get("/orbyt").text
-    for path in ('href="#partner"', 'href="#pitch"', 'href="#invest"', 'href="#buy"'):
+    for path in ('href="#show"', 'href="#partner"', 'href="#invest"', 'href="#buy"'):
         assert path in page
-    for title in ("Partner with us", "Pitch an idea", "Investors", "Buy the company or an app", "Business enquiries"):
+    for title in ("Show your project", "Partner with us", "Investors", "Buy the company or an app", "Business enquiries"):
         assert title in page
-    # Pitch and Partner, then one row for investors and buyers (1.16.0).
+    assert "Pitch an idea" not in page and 'href="#pitch"' not in page
+    # Show and Partner, then one row for investors and buyers (1.16.0).
     assert page.count('class="v-path ') == 3
     for app in ("RankUp", "CyberLogix AI", "OmniArmor.ai"):
         assert app in page
     assert "If you're under 13, ask a parent or guardian to send this for you." in page
-    assert "Bring a project from Genesis" in page
     notice = " ".join(page.split('<p class="v-notice">', 1)[1].split("</p>", 1)[0].split())
     assert notice == ("Just so you know: we're not selling shares or asking anyone for money here, and "
                       "nothing on this site is an investment. If you'd like to talk, leave your details "
@@ -102,7 +116,9 @@ def test_the_four_paths_and_what_each_says(client):
 
 def test_the_honeypot_is_hidden_by_a_css_class(client):
     page = client.get("/orbyt").text
-    assert page.count('<div class="v-trap" aria-hidden="true">') == 4
+    # Partner, Investors and Buy (Show your project and Contact the builder
+    # have their own while publishing is open: tests/test_showcase.py).
+    assert page.count('<div class="v-trap" aria-hidden="true">') == 3
     assert 'name="website"' in page
     css = (ROOT / "static/css/vortex.css").read_text()
     rule = css.split(".v-trap {", 1)[1].split("}", 1)[0]
@@ -130,10 +146,12 @@ def test_vortex_page_is_compressed(client):
     assert response.headers.get("content-encoding") == "gzip"
 
 
-def test_genesis_has_the_way_to_pitch_a_project():
+def test_genesis_has_the_way_to_show_a_project():
     script = (ROOT / "static/js/genesis.js").read_text()
     # Orbyt's address comes from the page ("/orbyt", or orbyt.* once moved, 1.26.0).
-    assert "Pitch this in Orbyt" in script and "new URL(`${orbyt}#pitch`" in script
+    # 1.31.0: "Show it on Orbyt" opens the showcase's publish form.
+    assert "Show it on Orbyt" in script and "new URL(`${orbyt}#show`" in script
+    assert "Pitch this in Orbyt" not in script
     assert 'const orbyt = $("genesis").dataset.orbyt || "/orbyt";' in script
     assert "S.offerToVortex(session, p.id)" in script
     # On another address, the idea goes by message to Orbyt's own address
@@ -391,9 +409,9 @@ def test_the_owner_is_emailed_a_notice_with_no_personal_details(client, monkeypa
         time.sleep(0.05)
     assert len(sent) == 3
     subjects = sorted(s for s, _ in sent)
-    assert subjects == ["MTRX Horizyn: new Orbyt message (Investors)",
-                        "MTRX Horizyn: new Orbyt message (Partner with us)",
-                        "MTRX Horizyn: new Orbyt message (Pitch an idea)"]
+    assert subjects == ["MTRX Horizyn: new Orbyt message (Idea for feedback)",
+                        "MTRX Horizyn: new Orbyt message (Investors)",
+                        "MTRX Horizyn: new Orbyt message (Partner with us)"]
     everything = "\n".join(s + "\n" + b for s, b in sent)
     assert "Idea: Nova" in everything and "Organisation: Example Logistics Ltd" in everything
     for private in (SECRET, "We run forty", "@example.com", "Ada", "Grace", "Sam Lee",
@@ -575,7 +593,7 @@ def test_privacy_page_says_what_chroma_vortex_keeps(client):
     assert "It is never shared" in page and "We don't keep your network address with it" in page
     assert "kept for 24 hours" in page
     assert "no forms" not in page
-    assert main.LEGAL_UPDATED == "20 November 2026"
+    assert main.LEGAL_UPDATED == "1 December 2026" and f"Last updated {main.LEGAL_UPDATED}" in page
 
 
 def test_terms_say_a_message_is_no_agreement_or_investment_offer(client):
@@ -684,7 +702,7 @@ def test_privacy_and_terms_cover_the_buy_path(client):
     privacy = " ".join(client.get("/privacy").text.split())
     assert "ask about buying the company or one of its apps" in privacy
     assert "for buying, whether it's the whole company or which apps" in privacy
-    assert "which of the four paths you chose" in privacy
+    assert "which path you chose" in privacy
     terms = " ".join(client.get("/terms").text.split())
     assert ("Nothing on this site is an offer to sell the company or any app, and no sale happens "
             "through this site.") in terms
@@ -700,16 +718,16 @@ def test_the_old_vortex_address_still_lands_on_orbyt(client):
 def test_orbyt_says_who_it_is_for_and_how_it_works_at_once(client):
     page = client.get("/orbyt").text
     hero = page.split('<section class="v-hero panel">', 1)[1].split("</section>", 1)[0]
-    assert "Want to work with MTRX Horizyn? Start here." in hero
-    # Two promises, not four (1.16.0).
-    assert re.findall(r"<li>(.*?)</li>", hero) == ["Takes about 2 minutes", "A real person replies"]
+    # 1.31.0: the showcase first.
+    assert "Built in Genesis: projects looking for investors and partners." in hero
+    assert 'href="#show"' in hero and 'href="#projects">Browse projects' in hero
     paths = "".join(re.findall(r'<nav class="v-paths[^"]*"(.*?)</nav>', page, re.S))
     # The most common visitor first, each with who it's for in their words.
-    assert [m for m in re.findall(r'data-path="(\w+)"', paths)] == ["pitch", "partner", "invest", "buy"]
-    for who in ("I have an idea", "I run a business", "I&#39;m an investor", "I&#39;d like to buy"):
+    assert [m for m in re.findall(r'data-path="(\w+)"', paths)] == ["show", "partner", "invest", "buy"]
+    for who in ("I built something in Genesis", "I run a business", "I&#39;m an investor", "I&#39;d like to buy"):
         assert who in paths or who.replace("&#39;", "'") in paths, who
     how = page.split('<ol class="v-how" id="v-choose"', 1)[1].split("</ol>", 1)[0]
-    assert how.count("<li>") == 3 and "We reply by email" in how
+    assert how.count("<li>") == 3 and "Show it on Orbyt" in how and "People contact you" in how
 
 
 def test_after_sending_each_path_gets_a_next_step(client):
@@ -769,11 +787,11 @@ def test_orbyt_says_the_apps_are_opening_soon_until_one_has_an_address(client, m
     assert 'href="https://rankup.example.com"' in catalog and catalog.count('<span class="v-app-soon">In development</span>') == 2
 
 
-def test_pitch_and_partner_first_then_other_ways_to_talk(client):
+def test_show_and_partner_first_then_other_ways_to_talk(client):
     page = client.get("/orbyt").text
     first = page.split('<nav class="v-paths"', 1)[1].split("</nav>", 1)[0]
-    assert first.index('data-path="pitch"') < first.index('data-path="partner"')
-    assert "invest" not in first and "buy" not in first and "early-access" not in first
+    assert first.index('data-path="show"') < first.index('data-path="partner"')
+    assert 'data-path="invest"' not in first and 'data-path="buy"' not in first and "early-access" not in first
     # Investors and buying come lower: after how Orbyt works.
     how = page.index('<ol class="v-how" id="v-choose"')
     more = page.split('<nav class="v-paths v-paths-more"', 1)[1].split("</nav>", 1)[0]
@@ -787,7 +805,7 @@ def test_pitch_and_partner_first_then_other_ways_to_talk(client):
     assert 'document.querySelectorAll(".v-paths").forEach' in script
 
 
-def test_orbyt_leads_with_pitch_and_early_access_while_it_is_open(client, monkeypatch):
+def test_orbyt_leads_with_show_and_early_access_while_it_is_open(client, monkeypatch):
     monkeypatch.setenv("EARLY_ACCESS_ENABLED", "1")
     monkeypatch.setenv("MTRX_SMTP_HOST", "smtp.example.com")
     monkeypatch.setenv("EARLY_ACCESS_EMAIL_FROM", "news@example.com")
@@ -795,7 +813,7 @@ def test_orbyt_leads_with_pitch_and_early_access_while_it_is_open(client, monkey
     page = client.get("/orbyt").text
     first = page.split('<nav class="v-paths with-early"', 1)[1].split("</nav>", 1)[0]
     cards = re.findall(r'<a class="v-path (path-\w+)" href="([^"]+)"', first)
-    assert cards == [("path-pitch", "#pitch"), ("path-early", "/early-access"), ("path-partner", "#partner")]
+    assert cards == [("path-show", "#show"), ("path-early", "/early-access"), ("path-partner", "#partner")]
     assert client.get("/early-access").status_code == 200
     # Early access is a link to its own page, never an Orbyt form.
     assert 'data-kind="early' not in page
@@ -808,26 +826,21 @@ def test_orbyt_label_stays_on_one_line_on_a_phone():
     assert "white-space: nowrap" in rule and "letter-spacing: 0.12em" in rule
 
 
-def test_every_form_has_the_7_day_reply_and_pitch_partner_the_under_13_note(client):
+def test_every_form_has_the_7_day_reply_and_partner_the_under_13_note(client):
     """1.15.0: each thing is said once before sending. "Within 7 days" just
-    above Send (not also in the hero and the steps), "we won't publish or
-    pass on" once on the Pitch form, and the under-13 note only on the forms
-    young people use (Pitch and Partner)."""
+    above Send (not also in the hero and the steps), and the under-13 note
+    only on the form young people use (Partner; the feedback form too while
+    Pitch Review is on, tests/test_orbyt_review.py)."""
     page = client.get("/orbyt").text
     young = "If you're under 13, ask a parent or guardian to send this for you."
-    for kind in ("partner", "pitch", "invest", "buy"):
+    for kind in ("partner", "invest", "buy"):
         panel = page.split(f'id="v-{kind}"', 1)[1].split("</section>", 1)[0]
-        assert (young in panel) == (kind in ("partner", "pitch")), kind
+        assert (young in panel) == (kind == "partner"), kind
         assert panel.count("We reply within 7 days, even if the answer is no.") == 1, kind
-        before_send = " ".join(panel.split('<div class="v-send">', 1)[0].split()).replace("&#39;", "'")
-        assert (CONFIDENTIAL in before_send) == (kind == "pitch"), kind
-        # The privacy line under Send is the same on every form, Pitch too
-        # (1.22.0: Pitch's left out "and never pass it on"); "pass on" is
-        # said nowhere else in a form, except Pitch's "Will you build it
-        # without me?" answer.
+        # The privacy line under Send is the same on every form (1.22.0).
         flat = " ".join(panel.split())
         assert PRIVATE_LINE in flat, kind
-        assert flat.count("pass on") == (1 if kind == "pitch" else 0) and flat.count("pass it on") == 1, kind
+        assert flat.count("pass on") == 0 and flat.count("pass it on") == 1, kind
     # Outside the forms, "7 days" and "pass on" aren't repeated before sending.
     outside = page.split('<section class="panel v-panel', 1)[0]
     assert "7 days" not in outside and "pass on" not in outside
@@ -851,37 +864,37 @@ PRIVATE_LINE = ('<p class="v-private">We keep what you send here only to reply t
                 'never pass it on. <a href="/privacy">Privacy</a></p>')
 
 
-# 1.19.0: warmer, and still no more than the terms ("we may already be
-# working on something similar"): if we are, we say so in the reply.
-CONFIDENTIAL = ("We won't publish or pass on what you send. We may already be working on something similar; "
-                "if we are, we'll tell you when we reply, so you know where you stand.")
+# The feedback form's answer (while Pitch Review is on): private, and never
+# published or passed on.
+CONFIDENTIAL = "This form is private: we won't publish or pass on what you send."
 
 
 def test_orbyt_says_the_same_thing_about_what_you_send_everywhere(client):
     """One sentence about ideas, wherever it comes up: not "aren't
-    confidential" in one place and "nothing is made public" in another."""
+    confidential" in one place and "nothing is made public" in another.
+    1.31.0: ideas are shown publicly on the showcase by their builders; the
+    messages to MTRX Horizyn stay private."""
     page = " ".join(client.get("/orbyt").text.split()).replace("&#39;", "'")
-    # Said once, on the Pitch form, just before Send (1.15.0: no longer
-    # also in "How Orbyt works").
-    assert page.count(CONFIDENTIAL) == 1
-    pitch = page.split('id="v-pitch"', 1)[1].split("</section>", 1)[0]
-    assert CONFIDENTIAL in pitch
-    for gone in ("aren't confidential", "made public", "never share it"):
+    for gone in ("aren't confidential", "never share it"):
         assert gone not in page, gone
     pack = (ROOT / "static/js/pilot-mtrx-pack.js").read_text()
-    assert "aren't confidential" not in pack and "won't publish or pass on what is sent" in pack
-    assert "It may already be working on something similar; if so, it says so in its reply." in pack
+    assert "aren't confidential" not in pack
+    assert "Those messages are kept only to reply, for up to 365 days, and never passed on." in pack
+    assert "listings are public, and people may copy ideas" in pack
     assert "Nobody pays or gets paid" not in pack
 
 
-def test_orbyt_always_says_it_is_for_working_with_mtrx_horizyn(client):
+def test_orbyt_always_says_what_it_is(client):
+    """1.31.0: Orbyt is the showcase first, and still where to work with
+    MTRX Horizyn: every link to it says one or the other."""
     for path in ("/", "/genesis", "/orbyt", "/privacy", "/terms", "/partners", "/bundle"):
         page = client.get(path).text
         for link in re.findall(r'<a href="/orbyt"[^>]*>(.*?)</a>', page, re.DOTALL):
-            assert "Work with MTRX Horizyn" in link or "work with us" in link, (path, link)
+            assert "howcase" in link or "work with us" in link, (path, link)
     page = client.get("/orbyt").text
-    assert "<title>Orbyt · Work with MTRX Horizyn</title>" in page
-    assert '<p class="eyebrow v-eyebrow">Work with MTRX Horizyn</p>' in page
+    assert "<title>Orbyt · Projects built in Genesis</title>" in page
+    assert '<p class="eyebrow v-eyebrow">The Orbyt showcase</p>' in page
+    assert "Show yours, or work with MTRX Horizyn" in page
 
 
 # ---------------------------------------------------------------- 1.16.0: review fixes
@@ -918,9 +931,9 @@ def test_app_names_never_break_inside_a_word_on_phones(client, width):
 
 def test_orbyt_is_shorter_and_its_examples_say_so(client):
     page = client.get("/orbyt").text
-    # The idea name's placeholder is clearly an example, like the others.
-    assert 'placeholder="e.g. Nova"' in page and 'placeholder="Nova"' not in page
-    assert 'placeholder="e.g. Homework reminders"' in page and 'placeholder="e.g. Students"' in page
+    # Placeholders are clearly examples (the publish form's and the feedback
+    # form's show while they're on: tests/test_showcase.py, test_orbyt_review.py).
+    assert 'placeholder="Nova"' not in page
     # Investors and buyers: one "Business enquiries" row, a button each,
     # and either one lights the row up.
     more = page.split('<nav class="v-paths v-paths-more"', 1)[1].split("</nav>", 1)[0]
@@ -938,27 +951,15 @@ def test_orbyt_is_shorter_and_its_examples_say_so(client):
 
 # ---------------------------------------------------------------- 1.17.0
 
-def test_the_pitch_form_has_a_short_faq_above_send_that_promises_no_more_than_the_terms(client):
+def test_the_faq_is_only_on_the_feedback_form(client):
+    """The short FAQ above Send (1.17.0) belongs to the private "get feedback
+    first" form, which is on the page only while Pitch Review is on
+    (tests/test_orbyt_review.py checks it there)."""
     page = client.get("/orbyt").text
-    pitch = page.split('id="v-pitch"', 1)[1].split("</section>", 1)[0]
-    before_send = pitch.split('<div class="v-send">', 1)[0]
-    faq = before_send.split('<div class="v-faq" id="faq">', 1)[1].split("</div>", 1)[0]
-    questions = re.findall(r"<summary>([^<]+)</summary>", faq)
-    assert questions == ["Who owns my idea?", "What happens after I send?", "Will you build it without me?"]
-    flat = " ".join(faq.split()).replace("&#39;", "'")
-    assert "Your idea stays yours: we never take a share of it without a written agreement" in flat
-    assert "parent or guardian" in flat
-    # The same words the terms use: sending creates no agreement.
-    terms = " ".join(client.get("/terms").text.split()).replace("&#39;", "'")
-    assert "doesn't create a partnership, an agreement or any obligation for either of us" in terms
-    assert "doesn't create a partnership, an agreement or any obligation for either of us" in flat
-    assert CONFIDENTIAL in flat
-    # Above the 7-day line and Send, and only on the Pitch form.
-    assert before_send.index('id="faq"') < before_send.index('class="v-reply"')
-    assert page.count('class="v-faq"') == 1
-    for word in ("guarantee", "we will build", "royalt"):
-        assert word not in flat.lower(), word
+    assert 'class="v-faq"' not in page and 'id="v-pitch"' not in page
 
+
+# ---------------------------------------------------------------- 1.17.0 (continued)
 
 def test_the_phone_page_is_shorter_how_it_works_is_one_line_and_the_apps_fold(client):
     page = client.get("/orbyt").text
@@ -996,19 +997,18 @@ def test_a_direct_link_to_a_form_scrolls_instantly_and_again_after_load():
 # ---------------------------------------------------------------- 1.19.0
 
 def test_orbyt_says_up_to_365_days_everywhere_it_says_how_long(client):
-    """The FAQ said "then delete it" with no number while the form's footer
-    and the privacy page said 365 days. Every place that says how long a
-    message is kept now says "up to 365 days" (the same KEEP_DAYS)."""
+    """Every place that says how long a message to MTRX Horizyn is kept says
+    "up to 365 days" (the same KEEP_DAYS)."""
     from horizon import vortex
     assert vortex.KEEP_DAYS == 365
     page = " ".join(client.get("/orbyt").text.split()).replace("&#39;", "'")
-    faq = page.split('<div class="v-faq" id="faq">', 1)[1].split("</div>", 1)[0]
-    assert "We keep your message only to reply, for up to 365 days, then delete it." in faq
     for line in re.findall(r"[^.]*\bkeep[^.]*\.", page.split("<main", 1)[1]):
         if "message" in line or "what you send" in line:
+            if "builder" in line or "don't keep the message" in line:
+                continue   # a message to a builder isn't kept at all (the showcase)
             assert "365 days" in line, line
     pilot = (ROOT / "static/js/pilot-mtrx.js").read_text()
-    assert "We keep your message only to reply, for up to 365 days." in pilot
+    assert "keeps messages you send MTRX Horizyn only to reply, for up to 365 days" in pilot
     privacy = " ".join(client.get("/privacy").text.split())
     assert "for up to 365 days" in privacy
 
@@ -1028,17 +1028,17 @@ def test_a_phone_shows_how_it_works_as_three_short_columns(client):
     assert "flex-wrap" not in phone
 
 
-def test_a_computer_hero_shows_an_example_pitch(client):
-    """The desktop hero's right half was a lone swirl: now a short, made-up
-    example pitch (the same three lines the Pitch form asks for) and a link
-    to the form. Shown from 901px; a phone keeps the small swirl."""
+def test_a_computer_hero_shows_an_example_listing(client):
+    """The desktop hero's right half: a short, made-up example listing
+    (1.31.0; it was an example pitch) and a link to Show your project.
+    Shown from 901px; a phone keeps the small swirl."""
     page = client.get("/orbyt").text
     hero = page.split('<section class="v-hero panel">', 1)[1].split("</section>", 1)[0]
     example = hero.split('<figure class="v-example">', 1)[1].split("</figure>", 1)[0]
-    assert "<figcaption>Example pitch</figcaption>" in example
-    for label in ("Idea", "In one line", "Who it's for"):
+    assert "<figcaption>Example listing</figcaption>" in example
+    for label in ("Project", "In one line", "Looking for"):
         assert f"<dt>{label}</dt>" in example, label
-    assert '<a class="v-example-go" href="#pitch">Write mine' in example
+    assert '<a class="v-example-go" href="#show">Show mine' in example
     assert "7 days" not in example
     css = (ROOT / "static/css/vortex.css").read_text()
     assert ".v-example { display: none; }" in css

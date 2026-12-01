@@ -1,11 +1,17 @@
 # Orbyt Pitch Review
 
-**Orbyt stays free.** Pitching an idea, partnering and business enquiries never cost anything,
-and every pitch gets a reply from a real person either way.
+**Orbyt stays free.** Showing a project on the showcase, contacting a builder, partnering and
+business enquiries never cost anything.
+
+**1.31.0: "Get feedback on your listing before you publish."** Builders no longer pitch their ideas
+to MTRX Horizyn: they show them on Orbyt's showcase and keep 100% of them. Pitch Review is now the
+optional feedback before they do. While it is on, Orbyt has a private **Get feedback first** form
+(what this doc calls the pitch form: the idea's name, one line, who it's for; never published),
+linked from the publish form, and a pitch is accepted only then. Everything below works as before.
 
 **Pitch Review** is an optional, paid extra for a pitch that has already been sent. A real
 person at MTRX Horizyn writes a personal review of the idea: what's strong, what to fix, the next
-3 steps, and whether it might fit Orbyt. It is emailed within **5 days** (a setting), for **one
+3 steps, and whether it's ready to show on Orbyt. It is emailed within **5 days** (a setting), for **one
 payment** (not a subscription), bought by a **grown-up (18+)**. If the review is late, or the idea
 can't be reviewed, the buyer gets a **full refund**, which you make by hand in Stripe.
 
@@ -82,7 +88,7 @@ live mode.
 6. **Switch on.** Set **`ORBYT_REVIEW_ENABLED=1`**. If anything is missing, the server's log says
    what at start ("Pitch Review is switched on but stays off until this is done: ..."), and so
    does the console's Pitch Reviews section.
-7. **Try it** (test mode): send a pitch on `/orbyt`, tick 18+, press **Get a Pitch Review**, pay
+7. **Try it** (test mode): send an idea with **Get feedback first** on `/orbyt#pitch`, tick 18+, press **Get a Pitch Review**, pay
    with card `4242 4242 4242 4242`, and check: the thanks page shows, the confirmation email
    arrives with a due date, you get the "a paid Pitch Review is due" email, the review is in the
    console's **Pitch Reviews** section, and Developers → Webhooks shows the delivery succeeded.
@@ -154,7 +160,7 @@ or the buyer's. Some free tiers may use what they're sent to improve their servi
 page says so. If that worries you, choose a service (or a paid plan) that doesn't.
 
 **How a review is written and checked.** A careful prompt asks for the same four parts as a
-person's review (what's strong, what to fix, the next 3 steps, and whether it might fit Orbyt),
+person's review (what's strong, what to fix, the next 3 steps, and whether it's ready to show on Orbyt),
 kind and encouraging, in plain words a child can follow, 250 to 400 words, never promising money,
 investment, a partnership or that MTRX Horizyn will build it, never asking for personal details,
 and with no links except mtrxhorizyn.com pages. Before it is emailed, the server checks the length,
@@ -184,7 +190,7 @@ In AI mode this is only for a review the AI handed back to you. In person mode, 
    send the review to (the grown-up who paid), when it was paid and when it's due; a late one is
    marked in red.
 3. Press **Write the review** (it opens your email app to that address) and write: what's
-   strong, what to fix, the next 3 steps, and whether it might fit Orbyt.
+   strong, what to fix, the next 3 steps, and whether it's ready to show on Orbyt.
 4. Press **Mark sent**.
 
 **Refunds are by hand.** If a review will be late, or you can't review the idea (too unclear,

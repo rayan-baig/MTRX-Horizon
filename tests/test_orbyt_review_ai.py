@@ -45,7 +45,7 @@ def good_review(extra: str = "") -> str:
             "1. Ask five classmates what they forget most often, and write their answers down.\n"
             "2. Draw the three main screens on paper and show them to two friends.\n"
             "3. Keep planning it for free at mtrxhorizyn.com/genesis and tick off the Spark steps.\n\n"
-            f"Might it fit Orbyt?\nIt is close to the helpful tools MTRX Horizyn likes. {para}"
+            f"Ready to show on Orbyt?\nIt is close to the helpful tools MTRX Horizyn likes. {para}"
             "Any next step would come in a separate reply from the team.")
 
 
@@ -311,7 +311,7 @@ def test_the_checks_on_an_ai_review():
     marked = good_review().replace("What's strong", "## **What's strong**").replace("What to fix", "**What to fix:**")
     assert a.check(a.tidy(marked)) == (True, "")
     bad = {
-        "too short": "What's strong\nNice.\nWhat to fix\nMore.\nYour next 3 steps\n1. a\n2. b\n3. c\nMight it fit Orbyt?\nMaybe.",
+        "too short": "What's strong\nNice.\nWhat to fix\nMore.\nYour next 3 steps\n1. a\n2. b\n3. c\nReady to show on Orbyt?\nMaybe.",
         "missing part": good_review().replace("What to fix\n", ""),
         "two steps": good_review().replace("3. Keep planning", "Keep planning"),
         "email": good_review(" Email help@other.example for help."),
@@ -507,7 +507,7 @@ def test_in_ai_mode_every_page_says_plainly_that_ai_writes_it(client, ai):
     for path in ("/orbyt", "/terms", "/privacy", "/orbyt/review/thanks"):
         assert "within about an hour" not in flat(client.get(path).text), path
     sent = page.split('<section class="panel v-sent"', 1)[1].split("</section>", 1)[0]
-    for words in ("get an AI-written review", "(and whether it might fit Orbyt), usually within an hour", "Written by AI.",
+    for words in ("get an AI-written review", "(and whether it's ready to show on Orbyt), usually within an hour", "Written by AI.",
                   "never your name or email) goes to an AI service", "I'm 18 or over, and I'm the one paying",
                   'id="v-review-ai"', "I agree the idea is sent to an AI service to write the review",
                   "Full refund if it isn't with you within 5 days", 'href="/privacy#pitch-review"'):
@@ -574,7 +574,7 @@ process.stdout.write(JSON.stringify({{ answer: chip ? chip.answer({{ label: chip
 def test_pilot_says_who_writes_it_in_each_mode():
     base = {"review": "on", "reviewPrice": "$19", "reviewDays": "5", "apps": "[]"}
     ai_mode = node_answer({**base, "reviewMode": "ai"})
-    assert "**AI-written review**" in ai_mode["answer"] and "of your idea, usually within an hour" in ai_mode["answer"]
+    assert "**AI-written review**" in ai_mode["answer"] and "of it, usually within an hour" in ai_mode["answer"]
     assert "goes to an AI service" in ai_mode["answer"] and "agrees to that at checkout" in ai_mode["answer"]
     assert "If it isn't with you within 5 days" in ai_mode["answer"] and "real person" not in ai_mode["answer"]
     assert ai_mode["facts"]["reviewAi"] is True

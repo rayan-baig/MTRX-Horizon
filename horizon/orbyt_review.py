@@ -1,10 +1,16 @@
 """Orbyt Pitch Review: an optional, paid extra after a pitch is sent.
 
-Orbyt stays free. Pitching, partnering and business enquiries never cost
-anything, and every pitch gets a reply either way. A Pitch Review is a
+1.31.0: builders no longer pitch to MTRX Horizyn; they show their own project
+on Orbyt's showcase (showcase.py). Pitch Review is now "get feedback on your
+listing before you publish": while it is on, Orbyt has a private "get
+feedback first" form (a pitch, never published), and a pitch is accepted only
+then (vortex.pitch_open).
+
+Orbyt stays free. Showing a project, partnering and business enquiries never
+cost anything, and every pitch gets a reply either way. A Pitch Review is a
 one-time add-on to a pitch that has already been sent: a real person at
 MTRX Horizyn writes a personal review of the idea (what's strong, what to
-fix, the next 3 steps, and whether it might fit Orbyt) and emails it within
+fix, the next 3 steps, and whether it's ready to show on Orbyt) and emails it within
 ORBYT_REVIEW_DAYS days (5). If it's late, or the idea can't be reviewed, the
 buyer gets a full refund, which the owner makes by hand in Stripe.
 
@@ -359,7 +365,7 @@ def buyer_email(order: dict) -> tuple[str, str]:
         body = (f"Thank you for buying a Pitch Review{idea}.\n\n"
                 f"Your review is written by AI from the pitch that was sent, and emailed to this address,\n"
                 f"usually within an hour: what's strong, what to fix, the next 3 steps, and whether the\n"
-                f"idea might fit Orbyt. To write it, the idea's words (never anyone's name or email\n"
+                f"idea is ready to show on Orbyt. To write it, the idea's words (never anyone's name or email\n"
                 f"address) are sent to an AI service, as agreed at checkout.\n\n"
                 + (f"Paid: {paid}, once. It is not a subscription.\n\n" if paid else
                    "It is a one-time payment, not a subscription.\n\n")
@@ -374,7 +380,7 @@ def buyer_email(order: dict) -> tuple[str, str]:
     body = (f"Thank you for buying a Pitch Review{idea}.\n\n"
             f"A real person at MTRX Horizyn will read the pitch and email a personal review to this\n"
             f"address by {due_text(order['due_at'])}: what's strong, what to fix, the next 3 steps,\n"
-            f"and whether the idea might fit Orbyt.\n\n"
+            f"and whether the idea is ready to show on Orbyt.\n\n"
             + (f"Paid: {paid}, once. It is not a subscription.\n\n" if paid else
                "It is a one-time payment, not a subscription.\n\n")
             + "If the review is late, or we can't review the idea, you get a full refund. Refunds are\n"

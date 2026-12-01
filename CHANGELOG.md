@@ -4,6 +4,57 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.31.0 (1 December 2026)
+
+**Orbyt is now a showcase: builders keep 100% of their idea.** Nobody who builds something in Genesis
+should have to hand it to us. So Orbyt no longer asks people to pitch their idea to MTRX Horizyn: a
+builder shows their own project, and investors and partners contact the builder directly. MTRX Horizyn
+takes no cut, no equity and no ownership, doesn't see or join any deal, and no money moves through the
+site.
+
+- **"Built in Genesis: projects looking for investors and partners"** is the first thing on Orbyt: a card
+  for each approved project (its name, one line, stage, what the builder is looking for, their display
+  name and link), a details view, filters by "looking for" and by stage, and a plain "No projects here
+  yet" when there are none. Each project has its own link (`/orbyt#p-...`) the builder can send to
+  investors. It fits 320px phones to computers.
+- **Show your project.** On a Genesis project, **Show it on Orbyt** (it was "Pitch this in Orbyt") opens
+  the publish form with the project filled in: only its id is handed over, and nothing is sent until the
+  builder presses the button. The form asks for the name, a one-line pitch, who it's for, a short
+  description, the stage (idea, prototype, launched), what they're looking for (investors, a co-founder,
+  partners, feedback), an optional https link, a display name and an email that is never shown, and three
+  ticks: 18 or over (under-18s are asked to have a parent or guardian publish it), "this is my own idea",
+  and "nothing confidential: this is public". The server checks every field again.
+- **The owner checks each listing first.** A new listing waits until it's approved in the console's new
+  **Orbyt showcase** section (Approve, Reject, Remove, and the number waiting on the sidebar). The builder
+  is emailed when it arrives and when it's approved, each time with a private manage link to edit, hide or
+  delete it, or turn messages off (only a fingerprint of each link is kept). Editing the public text sends
+  it back for a check. While email isn't set up, Orbyt says plainly that publishing is closed for now.
+- **Contact the builder.** Name, organisation (optional), email, investor / partner / other, and a message,
+  passed on by email with the sender as the reply address. The builder's email is never on a page or in an
+  answer. Same-site only, a few an hour per address and a fair number a day per builder, the hidden field
+  for bots, the "mostly links" check and the 16 KB limit, as for Orbyt's other forms. Only a short record
+  is kept (which listing, when, and investor/partner/other), for 90 days.
+- **Plain promises** near the showcase, in the publish form and in the emails: you keep 100% of your idea;
+  no money moves through Orbyt and nothing there is an offer of shares or any investment; listings are
+  public, so share only what you're happy to make public.
+- **Terms and privacy.** The terms have an "Orbyt showcase" section (listings stay the builder's, shown
+  only with their permission until removed, checked and removable, 18+, no investment offers, deals are
+  between the people involved). The privacy page says what a listing keeps, that the email is used only to
+  pass on messages and send the manage link, and how long everything is kept (rejected listings 30 days,
+  hidden ones a year, message records 90 days). The words about messages to MTRX Horizyn itself (partner,
+  invest, buy) stay.
+- **The old "Pitch an idea" path is gone.** Its card is now **Show your project**, with **Browse projects**
+  beside it. Partner with us, Investors and Buy the company or an app are as they were. Pitches already in
+  the inbox still show there (as "Idea for feedback").
+- **Pitch Review is now "Get feedback on your listing before you publish".** While it's on (it's off by
+  default), a private "Get feedback first" form takes the old pitch form's place, linked from the publish
+  form, and the paid review says whether the project is ready to show on Orbyt. Its checkout, Stripe
+  webhook and console are unchanged. While it's off, a pitch is refused.
+- **Every page that said "pitch it to us" now describes the showcase:** the home page (its "today" line,
+  the Orbyt tile and fact, the menu), Genesis's Launch step, the Orbyt app page and its demo, the footer
+  links, Pilot's built-in answers (who owns it, the 18+ rule, what it costs, how to show a project) and
+  its knowledge pack, the page titles and descriptions.
+
 ## 1.30.0 (25 November 2026)
 
 - **Every app has a very simple page, then a hands-on demo.** Clicking an app on the home page

@@ -991,19 +991,21 @@
   });
 
   // ---------------------------------------------------------------- Orbyt
-  // Opens /orbyt with this project ready to pitch. Only its id is handed
-  // over, through this tab's sessionStorage (GenesisStore.offerToVortex),
-  // so the idea never goes into the address. Nothing is sent from here.
+  // "Show it on Orbyt" opens Orbyt's publish form (/orbyt#show) with this
+  // project filled in, for the builder to show investors and partners and
+  // keep 100% of it. Only its id is handed over, through this tab's
+  // sessionStorage (GenesisStore.offerToVortex), so the idea never goes into
+  // the address. Nothing is sent until the builder presses the button there.
 
   // Orbyt's address ("/orbyt", or its own once moved, hosts.py).
   const orbyt = $("genesis").dataset.orbyt || "/orbyt";
-  const orbytAt = (() => { try { return new URL(`${orbyt}#pitch`, window.location.href); } catch (_) { return null; } })();
+  const orbytAt = (() => { try { return new URL(`${orbyt}#show`, window.location.href); } catch (_) { return null; } })();
   const orbytElsewhere = Boolean(orbytAt) && orbytAt.origin !== window.location.origin;
 
   function vortexLink(p) {
-    const link = el("a", { class: "g-vortex", href: orbytAt ? orbytAt.href : "/orbyt#pitch" },
+    const link = el("a", { class: "g-vortex", href: orbytAt ? orbytAt.href : "/orbyt#show" },
       el("span", { class: "g-vortex-swirl", "aria-hidden": "true" }),
-      el("span", { text: "Pitch this in Orbyt" }), el("span", { "aria-hidden": "true", text: " →" }));
+      el("span", { text: "Show it on Orbyt" }), el("span", { "aria-hidden": "true", text: " →" }));
     link.addEventListener("click", (event) => {
       flushNotes();
       let session = null;
@@ -1016,13 +1018,14 @@
 
   // Orbyt on its own address (1.26.0) can't read this address's projects.
   // So Orbyt opens in a new tab, says it's ready, and this page hands it the
-  // three idea fields by message, only to Orbyt's own address: never in an
-  // address, never the notes or ticks, and nothing is sent until Send is
-  // pressed there. A blocked new tab just opens Orbyt here, empty.
+  // idea fields (name, pitch, who it's for and stage) by message, only to
+  // Orbyt's own address: never in an address, never the notes or ticks, and
+  // nothing is sent until the button is pressed there. A blocked new tab
+  // just opens Orbyt here, empty.
   function handOver(event, p) {
     event.preventDefault();
     const q = (store.usable ? store.load() : projects).find((r) => r.id === p.id) || p;
-    const fields = { name: q.name, pitch: q.pitch, audience: q.audience };
+    const fields = { name: q.name, pitch: q.pitch, audience: q.audience, stage: q.stage, launched: S.progress(q).launched };
     const tab = window.open(orbytAt.href, "_blank");
     if (!tab) { window.location.assign(orbytAt.href); return; }
     const listen = (e) => {

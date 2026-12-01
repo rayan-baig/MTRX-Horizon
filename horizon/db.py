@@ -125,6 +125,46 @@ CREATE TABLE IF NOT EXISTS vortex_messages (
     archived_at REAL
 );
 CREATE INDEX IF NOT EXISTS vortex_messages_at ON vortex_messages (at);
+-- The Orbyt showcase (showcase.py): a builder's own project, shown publicly
+-- once the owner approves it. The email is never shown: it is only for
+-- relaying messages to the builder and sending their manage link. Rejected
+-- listings go after 30 days, listings their builder hid after a year.
+CREATE TABLE IF NOT EXISTS showcase_listings (
+    id TEXT PRIMARY KEY,
+    status TEXT NOT NULL DEFAULT 'pending',
+    name TEXT NOT NULL,
+    line TEXT NOT NULL,
+    audience TEXT NOT NULL,
+    description TEXT NOT NULL,
+    stage TEXT NOT NULL,
+    looking TEXT NOT NULL,
+    link TEXT NOT NULL DEFAULT '',
+    builder TEXT NOT NULL,
+    email TEXT NOT NULL,
+    contact_on INTEGER NOT NULL DEFAULT 1,
+    hidden INTEGER NOT NULL DEFAULT 0,
+    hidden_at REAL,
+    created_at REAL NOT NULL,
+    updated_at REAL NOT NULL,
+    approved_at REAL,
+    decided_at REAL
+);
+CREATE INDEX IF NOT EXISTS showcase_listings_status ON showcase_listings (status, hidden);
+-- Each listing's private manage links: only the SHA-256 of each.
+CREATE TABLE IF NOT EXISTS showcase_tokens (
+    token_hash TEXT PRIMARY KEY,
+    listing_id TEXT NOT NULL,
+    created_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS showcase_tokens_listing ON showcase_tokens (listing_id);
+-- A message relayed to a builder: which listing, when, and investor,
+-- partner or other. Never the words, the sender's name or email. 90 days.
+CREATE TABLE IF NOT EXISTS showcase_contacts (
+    listing_id TEXT NOT NULL,
+    at REAL NOT NULL,
+    role TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS showcase_contacts_listing ON showcase_contacts (listing_id, at);
 -- The app catalog (catalog.py): every app MTRX Horizyn makes, and whether it
 -- is released to the public. Only released apps are shown on the site. The
 -- owner adds and changes them in the console. Nothing about any visitor.

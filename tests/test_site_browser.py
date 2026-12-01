@@ -92,7 +92,7 @@ def test_pilot_shows_genesis_projects_from_this_browser_with_no_key(site, browse
 
 
 def test_orbyt_cards_line_up_and_the_bundle_bar_has_room(site, browser):
-    """A computer: "Pitch →", "Join →" and "Partner →" on one line, and a
+    """A computer: "Show →", "Join →" and "Partner →" on one line, and a
     12-16px gap between the Kitchen Safety Bundle bar and the app cards."""
     context = _computer(browser)
     page = context.new_page()
@@ -273,8 +273,11 @@ def moved_site(tmp_path_factory):
     from tests.test_browser import _free_port, _serve
     port = _free_port()
     main = f"http://localhost:{port}"
+    # 1.31.0: email set up (a closed port, so nothing is ever sent), so the
+    # showcase's publish form is open for "Show it on Orbyt".
     extra = {"MTRX_APP_SUBDOMAINS": "1", "MTRX_PUBLIC_URL": main,
-             "MTRX_GENESIS_HOST": f"genesis.localhost:{port}", "MTRX_ORBYT_HOST": f"orbyt.localhost:{port}"}
+             "MTRX_GENESIS_HOST": f"genesis.localhost:{port}", "MTRX_ORBYT_HOST": f"orbyt.localhost:{port}",
+             "MTRX_SMTP_HOST": "127.0.0.1", "MTRX_SMTP_PORT": str(_free_port()), "MTRX_ALERT_FROM": "site@example.com"}
     for _ in _serve(tmp_path_factory, extra, port):
         yield {"main": main, "genesis": f"http://genesis.localhost:{port}", "orbyt": f"http://orbyt.localhost:{port}"}
 
@@ -340,10 +343,11 @@ def test_a_new_visitor_lands_where_they_were_going_and_a_made_up_link_moves_noth
     context.close()
 
 
-def test_pitch_this_in_orbyt_brings_the_idea_to_orbyts_own_address(moved_site, browser):
-    """Orbyt on its own address can't read Genesis's projects: "Pitch this in
-    Orbyt" opens it in a new tab and hands it the idea by message, never in
-    an address. The Pitch Review's cancelled-checkout return works there."""
+def test_show_it_on_orbyt_brings_the_project_to_orbyts_own_address(moved_site, browser):
+    """Orbyt on its own address can't read Genesis's projects: "Show it on
+    Orbyt" opens its publish form in a new tab and hands it the project by
+    message, never in an address. The Pitch Review's cancelled-checkout
+    return works there."""
     context = _computer(browser)
     page = context.new_page()
     page.goto(f"{moved_site['genesis']}/", wait_until="load")
@@ -356,9 +360,11 @@ def test_pitch_this_in_orbyt_brings_the_idea_to_orbyts_own_address(moved_site, b
         page.click(".g-vortex")
     orbyt = opened.value
     orbyt.wait_for_load_state("load")
-    assert orbyt.url == f"{moved_site['orbyt']}/#pitch"
-    orbyt.wait_for_function("() => document.querySelector('form[data-kind=pitch] [name=idea]').value === 'Paw Board'")
-    assert "Paw Board" in orbyt.inner_text("#v-genesis-note")
+    assert orbyt.url == f"{moved_site['orbyt']}/#show"
+    orbyt.wait_for_function("() => document.querySelector('#sc-publish [name=name]').value === 'Paw Board'")
+    assert orbyt.input_value("#sc-publish [name=line]") == "A noticeboard app for lost pets on my street"
+    assert orbyt.is_checked('#sc-publish input[name="stage"][value="idea"]')
+    assert orbyt.is_visible("#v-show") and "Paw Board" in orbyt.inner_text("#v-genesis-note")
     assert "Paw" not in orbyt.url
     orbyt.goto(f"{moved_site['orbyt']}/#review-cancelled", wait_until="load")
     orbyt.reload(wait_until="load")
@@ -461,15 +467,16 @@ def test_genesis_one_project_card_on_a_computer_has_no_stretched_gaps(site, brow
     context.close()
 
 
-def test_orbyt_first_path_card_shows_whole_on_a_small_phone(site, browser):
-    """375x667 (and 320x568): "Pitch an idea", the first path card, is whole
-    on the first screen, with room to spare for a browser's own bars."""
+def test_orbyt_first_buttons_show_whole_on_a_small_phone(site, browser):
+    """375x667 (and 320x568): the hero's "Show your project" and "Browse
+    projects" (1.31.0: the showcase comes first) are whole on the first
+    screen, with room to spare for a browser's own bars."""
     for width, height, most in ((375, 667, 500), (320, 568, 520)):
         context = browser.new_context(viewport={"width": width, "height": height}, is_mobile=True, has_touch=True)
         page = context.new_page()
         page.goto(f"{site}/orbyt", wait_until="load")
         page.evaluate("document.fonts.ready")
-        card = page.eval_on_selector(".v-path.path-pitch", "e => e.getBoundingClientRect().toJSON()")
+        card = page.eval_on_selector(".v-hero-go", "e => e.getBoundingClientRect().toJSON()")
         assert card["bottom"] <= most, (width, card)
         assert page.is_visible(".v-intro") and not page.is_visible(".v-promises")
         context.close()
@@ -569,7 +576,7 @@ def test_pilot_explains_the_page_with_no_key_and_answers_typed_questions(site, b
     for path, summary, asked, said in (
             ("/", "This is MTRX Horizyn's home page.", "Is my data safe?", "MTRX Horizyn keeps very little"),
             ("/genesis", "This is Genesis.", "Give me an idea", "Try this example"),
-            ("/orbyt", "This is Orbyt", "I'm 13, can I pitch?", "at 13 you can send a pitch yourself")):
+            ("/orbyt", "This is Orbyt", "I'm 13, can I pitch?", "At 13, ask a parent or guardian to publish your project for you")):
         page.goto(f"{site}{path}", wait_until="networkidle")
         page.wait_for_selector(".pilot-launcher", state="attached", timeout=10000)
         page.evaluate("() => window.Pilot.open()")
@@ -611,13 +618,11 @@ def test_orbyt_send_error_shows_whole_under_the_bar(site, browser):
         page = context.new_page()
         page.route("**/api/vortex/send", lambda route: route.fulfill(status=429, content_type="application/json",
                                                                       body='{"ok": false, "error": "' + why + '"}'))
-        page.goto(f"{site}/orbyt#pitch", wait_until="load")
-        form = 'form[data-kind="pitch"]'
-        page.fill(f'{form} input[name="name"]', "Ada")
-        page.fill(f'{form} input[name="email"]', "ada@example.com")
-        page.fill(f'{form} input[name="idea"]', "Nova")
-        page.fill(f'{form} input[name="pitch"]', "Homework reminders")
-        page.fill(f'{form} input[name="audience"]', "Students")
+        page.goto(f"{site}/orbyt#invest", wait_until="load")
+        form = 'form[data-kind="invest"]'
+        page.fill(f'{form} input[name="name"]', "Sam")
+        page.fill(f'{form} input[name="email"]', "sam@example.com")
+        page.fill(f'{form} textarea[name="message"]', "I'd like to talk about MTRX Horizyn.")
         page.click(f'{form} button[type="submit"]')
         page.wait_for_function(f"() => document.querySelector('{form} [data-error]').textContent.length > 0")
         page.wait_for_timeout(200)
@@ -655,13 +660,11 @@ def test_orbyt_send_error_stays_whole_under_the_bar_over_many_failed_sends(site,
             else:
                 route.fulfill(status=500, content_type="text/plain", body="Internal Server Error")
         page.route("**/api/vortex/send", answer)
-        page.goto(f"{site}/orbyt#pitch", wait_until="load")
-        form = 'form[data-kind="pitch"]'
-        page.fill(f'{form} input[name="name"]', "Ada")
-        page.fill(f'{form} input[name="email"]', "ada@example.com")
-        page.fill(f'{form} input[name="idea"]', "Nova")
-        page.fill(f'{form} input[name="pitch"]', "Homework reminders")
-        page.fill(f'{form} input[name="audience"]', "Students")
+        page.goto(f"{site}/orbyt#invest", wait_until="load")
+        form = 'form[data-kind="invest"]'
+        page.fill(f'{form} input[name="name"]', "Sam")
+        page.fill(f'{form} input[name="email"]', "sam@example.com")
+        page.fill(f'{form} textarea[name="message"]', "I'd like to talk about MTRX Horizyn.")
         for i, kind in enumerate(["429", "500", "offline", "429", "offline", "500", "500", "429"]):
             state["kind"] = kind
             # From wherever the visitor is: the Send button, or the page's end.

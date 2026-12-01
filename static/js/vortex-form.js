@@ -82,8 +82,9 @@
     return filled;
   }
 
-  // The project Genesis handed over in this tab ("Pitch this in Chroma
-  // Vortex"), read from this browser's own Genesis storage, or null.
+  // The project Genesis handed over in this tab ("Show it on Orbyt"; the
+  // showcase's publish form uses it, static/js/showcase.js), read from this
+  // browser's own Genesis storage, or null.
   function handedOver(store, session, local, now) {
     const id = store.takeVortexOffer(session, now);
     if (!id) return null;

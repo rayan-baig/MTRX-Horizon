@@ -1,14 +1,29 @@
-// The Orbyt page: four paths (investors and buying share one row,
-// "Business enquiries"), each a short form, and the released
-// apps, each with a button that opens the Partner form with that app picked. A form is sent
-// only when Send is pressed, to /api/vortex/send, with no cookie. Every
-// word a visitor typed is placed with textContent, never as HTML.
+// The Orbyt page's messages to MTRX Horizyn: Partner, and Business
+// enquiries (investors and buying share one row), each a short form, the
+// private "get feedback first" form while Pitch Review is on, and the
+// released apps, each with a button that opens the Partner form with that
+// app picked. A form is sent only when Send is pressed, to /api/vortex/send,
+// with no cookie. Every word a visitor typed is placed with textContent,
+// never as HTML. It also opens the panel the address names, Show your
+// project (#show) included; the showcase itself is static/js/showcase.js.
 (() => {
-  const S = window.GenesisStore;
   const V = window.VortexForm;
   const $ = (id) => document.getElementById(id);
   const forms = {};
-  for (const kind of V.KINDS) forms[kind] = document.querySelector(`form[data-kind="${kind}"]`);
+  for (const kind of V.KINDS) {
+    const form = document.querySelector(`form[data-kind="${kind}"]`);
+    if (form) forms[kind] = form;
+  }
+  // The paths whose form is on this page (the feedback form only while
+  // Pitch Review is on), and every panel an address can open.
+  const KINDS = V.KINDS.filter((k) => forms[k]);
+  const PANELS = [...KINDS, ...($("v-show") ? ["show"] : [])];
+  // The panel the address names: "#show", or a form's path ("#partner/...").
+  function panelOf(hash) {
+    if (hash === "#show" && PANELS.includes("show")) return "show";
+    const kind = V.fromHash(hash).kind;
+    return kind && KINDS.includes(kind) ? kind : null;
+  }
   let sending = false;
   let sentKind = null;
 
@@ -29,7 +44,7 @@
 
   function inputs(form) {
     const out = {};
-    for (const name of [...new Set(V.KINDS.flatMap(V.fieldsOf)), "partnership", V.TRAP]) {
+    for (const name of [...new Set(KINDS.flatMap(V.fieldsOf)), "partnership", V.TRAP]) {
       const input = form.elements.namedItem(name);
       if (input && "value" in input) out[name] = input;
     }
@@ -115,7 +130,6 @@
     if (res && res.ok && data.ok) {
       showSent(kind, data.email || vals.email.trim(), typeof data.review === "string" ? data.review : "");
       form.reset();
-      $("v-genesis-note").textContent = "";
       return;
     }
     const why = res ? data.error || "That didn't send. Please try again in a minute."
@@ -182,7 +196,7 @@
     sentKind = kind;
     sentTitle.textContent = "Sent.";
     offerReview(kind === "pitch" ? ticket : "");
-    for (const k of V.KINDS) $(`v-${k}`).hidden = true;
+    for (const k of PANELS) $(`v-${k}`).hidden = true;
     $("v-sent-line").textContent = V.sentLine(email);
     $("v-next-step").textContent = V.nextLine(new Date());
     // A useful next step for this path, while the visitor waits for a reply.
@@ -316,7 +330,7 @@
     });
   }
 
-  for (const kind of V.KINDS) {
+  for (const kind of KINDS) {
     forms[kind].addEventListener("submit", (event) => submit(kind, event));
     forms[kind].addEventListener("input", (event) => {
       const name = event.target.name;
@@ -325,61 +339,13 @@
     counters(forms[kind]);
   }
 
-  // ---------------------------------------------------------------- Genesis
-  // Projects are read from this browser's own Genesis storage, and only fill
-  // in the form. Nothing is sent until Send is pressed.
-
-  function useProject(project) {
-    const filled = V.fill(inputs(forms.pitch), V.fromGenesis(project));
-    filled.forEach((name) => say(forms.pitch, name, ""));
-    $("v-genesis-list").hidden = true;
-    $("v-genesis-note").textContent =
-      `Filled in from your Genesis project “${project.name}”. Check it over: nothing is sent until you press Send.`;
-  }
-
-  // Genesis's address ("/genesis", or its own once moved, hosts.py). On
-  // another address its saved projects can't be read from here: the
-  // visitor brings one with its "Pitch this in Orbyt" button instead.
-  const genesis = $("vortex").dataset.genesis || "/genesis";
-  const genesisElsewhere = (() => { try { return new URL(genesis, window.location.href).origin !== window.location.origin; } catch (_) { return false; } })();
-
-  function drawPicker() {
-    const list = $("v-genesis-list");
-    if (genesisElsewhere) {
-      list.replaceChildren(el("p", { class: "v-genesis-empty" },
-        el("span", { text: "Your Genesis projects are kept on Genesis's own address. Open one there and press " }),
-        el("b", { text: "Pitch this in Orbyt" }), el("span", { text: ": it arrives here filled in. " }),
-        el("a", { href: genesis, text: "Open Genesis" }), el("span", { text: "." })));
-      return;
-    }
-    const projects = S.open(storage("localStorage")).load().sort((a, b) => b.updated - a.updated);
-    if (!projects.length) {
-      list.replaceChildren(el("p", { class: "v-genesis-empty" },
-        el("span", { text: "No Genesis projects in this browser yet. " }),
-        el("a", { href: genesis, text: "Start one in Genesis" }), el("span", { text: "." })));
-      return;
-    }
-    list.replaceChildren(el("p", { class: "v-genesis-head", text: "Your Genesis projects, from this browser:" }),
-      el("ul", {}, ...projects.map((p) => {
-        const pick = el("button", { type: "button", class: "v-genesis-pick" },
-          el("b", { text: p.name }), el("span", { text: p.pitch }));
-        pick.addEventListener("click", () => useProject(p));
-        return el("li", {}, pick);
-      })));
-  }
-
-  $("v-from-genesis").addEventListener("click", () => {
-    const list = $("v-genesis-list");
-    if (list.hidden) drawPicker();
-    list.hidden = !list.hidden;
-  });
-
   // ---------------------------------------------------------------- which path
 
   // A link from another page can open a form with choices made (see
   // V.fromHash): only apps this form offers are picked.
   function preset(kind, asked) {
     const form = forms[kind];
+    if (!form) return;
     const offered = choices(form);
     const apps = asked.apps.filter((a) => offered.includes(a));
     if (apps.length) {
@@ -395,8 +361,8 @@
 
   function route(smooth) {
     const asked = V.fromHash(window.location.hash);
-    const kind = asked.kind;
-    if (kind && (asked.apps.length || asked.partnership)) {
+    const kind = panelOf(window.location.hash);
+    if (kind && kind === asked.kind && (asked.apps.length || asked.partnership)) {
       preset(kind, asked);
       // The plain path stays in the address, so reloading keeps what the
       // visitor has changed since.
@@ -404,10 +370,11 @@
     }
     sentKind = null;
     $("v-sent").hidden = true;
-    for (const k of V.KINDS) {
+    for (const k of PANELS) {
       $(`v-${k}`).hidden = k !== kind;
       // A path's card, or its button in the Business enquiries row.
       const card = document.querySelector(`[data-path="${k}"]`);
+      if (!card) continue;
       card.classList.toggle("on", k === kind);
       if (k === kind) card.setAttribute("aria-current", "true");
       else card.removeAttribute("aria-current");
@@ -419,7 +386,7 @@
     if (kind) jump(kind, smooth);
   }
 
-  // To a form. On arrival (/orbyt#pitch) the jump is "instant": "auto"
+  // To a form. On arrival (/orbyt#partner) the jump is "instant": "auto"
   // follows the page's smooth-scroll style, and a smooth scroll that early
   // was often cut short by the page still settling, leaving the visitor at
   // the top (1.17.0). It is done again once the page has loaded, in case
@@ -465,28 +432,7 @@
     route(true);
   });
 
-  // Arrived from Genesis with a project ready to pitch, from this browser's
-  // own Genesis storage.
-  const offered = V.handedOver(S, storage("sessionStorage"), storage("localStorage"));
-  if (offered && window.location.hash !== "#pitch") history.replaceState(null, "", "#pitch");
-  // Genesis on its own address (1.26.0): its "Pitch this in Orbyt" opens
-  // this page in a new tab, which says it's ready, and Genesis answers with
-  // the project's three idea fields by message. Only from Genesis's own
-  // address, and only from the tab that opened this one.
-  if (genesisElsewhere && window.opener && window.location.hash === "#pitch") {
-    const from = new URL(genesis, window.location.href).origin;
-    const take = (e) => {
-      if (e.origin !== from || e.source !== window.opener || !e.data || e.data.type !== "genesis-pitch") return;
-      const p = e.data.project || {};
-      const text = (v) => (typeof v === "string" ? v : "");
-      if (text(p.name) || text(p.pitch)) useProject({ name: text(p.name), pitch: text(p.pitch), audience: text(p.audience) });
-      window.removeEventListener("message", take);
-    };
-    window.addEventListener("message", take);
-    try { window.opener.postMessage({ type: "orbyt-ready" }, from); } catch (_) { /* Genesis closed */ }
-  }
   route(false);
-  if (offered) useProject(offered);
 
   // Back from cancelling Stripe's checkout for a Pitch Review: the pitch was
   // sent before checkout, so say so, and that nothing was charged, then offer
@@ -495,7 +441,7 @@
     const kept = keptTicket();
     sentKind = "pitch";
     offerReview(kept ? kept.ticket : "");
-    for (const k of V.KINDS) $(`v-${k}`).hidden = true;
+    for (const k of PANELS) $(`v-${k}`).hidden = true;
     $("v-sent-line").textContent = kept ? CANCELLED : CANCELLED_UNKNOWN;
     sentTitle.textContent = kept ? "Sent." : "Checkout cancelled.";
     $("v-next-step").textContent = kept ? V.nextLine(new Date(kept.at)) : "";
@@ -522,7 +468,7 @@
   // top is checked against the top of the screen (0 to 140 px, under the bar)
   // and put back, unless the visitor has scrolled, tapped or pressed a key
   // since: then the page is theirs (1.19.0).
-  const arrived = V.fromHash(window.location.hash).kind;
+  const arrived = panelOf(window.location.hash);
   if (arrived) {
     let moved = false;
     let done = false;
@@ -531,7 +477,7 @@
     touches.forEach((type) => window.addEventListener(type, visitor, { passive: true, once: true }));
     const again = () => {
       if (done || moved || sentKind || errorShown) return;
-      const kind = V.fromHash(window.location.hash).kind;
+      const kind = panelOf(window.location.hash);
       if (kind !== arrived) return;
       const top = $(`v-${kind}`).getBoundingClientRect().top;
       if (top < 0 || top > 140) jump(kind, false);

@@ -8,8 +8,9 @@ The website for MTRX Horizyn, the parent company of **RankUp**, **CyberLogix AI*
 - **Genesis** (`/genesis`, or `genesis.mtrxhorizyn.com` once
   [moved](#genesis-and-orbyt-on-their-own-addresses)) is where anyone can turn an idea into a
   project and take it from Spark to Launch. See [Genesis](#genesis).
-- **Orbyt** (`/orbyt`, or `orbyt.mtrxhorizyn.com` once moved) is where people pitch an idea,
-  partner with the company, or write as an investor or buyer.
+- **Orbyt** (`/orbyt`, or `orbyt.mtrxhorizyn.com` once moved) is the showcase where builders show
+  their own Genesis project to investors and partners (and keep 100% of it), and where people partner
+  with the company or write as an investor or buyer. See [Orbyt](#orbyt).
 - **Pilot** is the AI assistant on every public page: a small robot in the corner that runs on
   the visitor's own AI key, from their browser. See [docs/PILOT.md](docs/PILOT.md).
 - **The control console** (`/console`) shows how the apps and this server are doing. It has
@@ -173,7 +174,7 @@ switch it on they stay at `mtrxhorizyn.com/genesis` and `mtrxhorizyn.com/orbyt`.
 That's all. From then on:
 
 - `mtrxhorizyn.com/genesis` and `mtrxhorizyn.com/orbyt` (and anything after them, such as
-  `/orbyt#pitch`) send visitors to the new addresses, so old links and bookmarks still work.
+  `/orbyt#show`) send visitors to the new addresses, so old links and bookmarks still work.
 - Every link on the site, Pilot's answers, the sitemap, link previews, the Pro key email and
   Stripe's "back to the site" addresses use the new ones.
 - **Nobody loses their Genesis projects.** Genesis keeps projects in the visitor's own browser,
@@ -486,28 +487,68 @@ Both show on the console's **Numbers** section.
 
 ## Orbyt
 
-`/orbyt` (the old `/vortex` and `/chroma-vortex` addresses redirect there) is the official place to work with MTRX
-Horizyn, linked from the home page's menu and footer, the other pages and the sitemap. It has
-four paths, each a short form (four cards across, two by two on tablets, and one row each on
-phones). The top says in a line what it is for, with three promises (about 2 minutes, a real
-person reads every message, pitching and enquiries are free), and three "how it works" steps sit
-under the paths. After sending, each path suggests one next step (Genesis for an idea, the
-partner page for a partner, the apps for investors and buyers).
+`/orbyt` (the old `/vortex` and `/chroma-vortex` addresses redirect there) is two things: the
+**showcase**, where people who built a project in Genesis show it to investors and partners, and the
+official place to work with MTRX Horizyn itself. It is linked from the home page's menu and footer, the
+other pages and the sitemap.
+
+### The showcase (1.31.0)
+
+The builder keeps 100% of their idea. MTRX Horizyn takes no cut, no equity and no ownership, doesn't see
+or join any deal, and **no money moves through the site** (`horizon/showcase.py`). The page says three
+plain promises near the showcase and again in the publish form: you keep 100%; nothing here is an offer to
+sell or buy shares or any investment, and any deal is between the two people; listings are public, so
+share only what you're happy to make public.
+
+- **Browse.** "Built in Genesis: projects looking for investors and partners" is the first thing on Orbyt:
+  a card for each approved listing (name, one line, stage, what they're looking for, the builder's display
+  name and link), **Details and contact** on each card, and filters by "looking for" and by stage. Each
+  listing has its own address, `/orbyt#p-<id>`, which the builder can send to investors.
+- **Show your project** (`/orbyt#show`). On a Genesis project, **Show it on Orbyt** opens this form filled
+  in from the project (only its id is handed over, through the tab's `sessionStorage`; nothing is sent
+  until the builder presses the button). Fields: the project's name, a one-line pitch, who it's for, a
+  short description (1,200 characters), the stage (idea, prototype, launched), what they're looking for
+  (investors, a co-founder, partners, feedback), an optional `https://` link, a display name and an email
+  that is **never shown**. Three ticks are required: "I'm 18 or over" (people they don't know can contact
+  them, so under-18s are asked to have a parent or guardian publish it), "this is my own idea and I have the
+  right to share it", and "nothing confidential: this is public". `POST /api/showcase/publish` checks every
+  field again: lengths, a plain email, the fixed lists, an https link to a named host (no login, IP address
+  or port), no email addresses in the public text, and not mostly links.
+- **The owner checks each listing.** A new listing is **pending** until you approve it in the console's
+  **Orbyt showcase** section (Approve, Reject, Remove; the number waiting is on the sidebar). Only approved
+  listings that the builder hasn't hidden are public. The builder is emailed when it arrives and when it's
+  approved (or not), each time with a **private manage link** (`/orbyt/manage#<id>.<token>`; the part after
+  `#` never reaches a server log, and only a SHA-256 of each token is kept). With it they can edit the
+  listing, hide or show it, turn messages off or on, or delete it. **Editing the public text sends it back
+  to pending.** You get a short notice naming only the project.
+- **Contact the builder.** Name, organisation (optional), email, investor / partner / other, and a message.
+  `POST /api/showcase/contact` emails it to the builder with the sender's address as Reply-To; the builder's
+  email is never in any page or answer. The same protections as Orbyt's other forms: same-site only, the
+  16 KB body limit, 5 an hour and 20 a day per address, 20 a day per listing, the hidden field for bots, and
+  the "mostly links" refusal. The message isn't kept: only which listing, when and investor/partner/other,
+  for 90 days.
+- **Kept, and for how long:** a listing until the builder deletes it or you remove it; rejected listings
+  are deleted 30 days after, and hidden ones after a year (the upkeep job, `showcase.forget_old`). The
+  privacy page and the terms ("Orbyt showcase") say so.
+
+**Publishing needs email.** It opens only once email works (`MTRX_SMTP_HOST` with its login, and
+`MTRX_ALERT_FROM` or `MTRX_ALERT_EMAIL` as the from address) and `MTRX_PUBLIC_URL` is set, so every
+builder gets their manage link. Until then the page says "Publishing is closed for now", contact is closed
+too, and the console's Orbyt showcase section says what's missing.
+
+### Working with MTRX Horizyn
+
+Under the showcase, the paths to MTRX Horizyn itself: **Partner with us**, and one **Business enquiries**
+row for investors and buyers. After sending, each path suggests one next step (the partner page for a
+partner, the apps for investors and buyers).
 
 - **Partner with us**: name, organisation, email, which apps (any released app, see below),
   the kind of partnership (resell, integrate, refer customers, refer my customers (repair /
   food safety), co-marketing, something else) and a message. An address such as
   `/orbyt#partner/cyberlogix/refer-trade` opens it with those choices made (the partner page's
-  Apply button). Like Pitch, it asks anyone under 13 to have a parent or guardian send it
-  (Investors and Buy don't); each app card under **Our apps** has **Get early access** (while the
-  early access list is open) beside **Partner on this**.
-- **Pitch an idea**: name, email, the idea's name, a one-line pitch, who it's for, and an
-  optional message. **Bring a project from Genesis** lists the visitor's Genesis projects from
-  their own browser and fills in the idea fields. On a Genesis project, **Pitch this in
-  Orbyt** opens `/orbyt#pitch` with that project filled in: only the project's id is handed
-  over, through the tab's `sessionStorage`, so the idea never appears in an address or a log.
-  Nothing is sent until the visitor presses Send. The path asks anyone under 13 to have a parent
-  or guardian send it.
+  Apply button). It asks anyone under 13 to have a parent or guardian send it (Investors and Buy
+  don't); each app card under **Our apps** has **Get early access** (while the early access list is
+  open) beside **Partner on this**.
 - **Investors**: name, organisation (optional), email and message, under a plain notice that
   no shares are sold and nobody is asked for money here, and nothing on the site is an
   investment.
@@ -516,10 +557,12 @@ partner page for a partner, the apps for investors and buyers).
   "This only starts a conversation. No shares, apps or companies are bought or sold here, and no deal
   happens on this page." Kept as the `buy` kind,
   with the choices in the `apps` column (`company` for the whole company).
+- **Pitching an idea to MTRX Horizyn has closed** (1.31.0). A pitch (`kind: "pitch"`) is accepted only by
+  the private "Get feedback first" form, which is on the page only while Pitch Review is on (below).
+  Pitches already kept still show in the inbox, as "Idea for feedback".
 
 Below the forms, **Our apps** has a card for each released app: its name, its one line, **Open**
-when it has an address, and **Partner on this** and **Ask about buying**, which open that form
-with the app already picked.
+when it has an address, and **Partner on this**, which opens that form with the app already picked.
 
 A form goes to `POST /api/vortex/send` (same-site only, like every change, and within the usual
 16 KB body limit). Every field is checked on the server: lengths, a plain email address, and the
@@ -542,12 +585,14 @@ unread, archive and delete. Opening a message marks it read.
 
 ### Orbyt Pitch Review: the optional paid extra
 
-**Orbyt stays free**: pitching, partnering and business enquiries never cost anything, and every
-pitch gets a reply. **Pitch Review** ([docs/ORBYT-PITCH-REVIEW.md](docs/ORBYT-PITCH-REVIEW.md)) is
-an optional extra offered on the Sent screen after a pitch: for one payment (default `$19`, not a
-subscription), a real person at MTRX Horizyn writes a personal review of the idea (what's strong,
-what to fix, the next 3 steps, and whether it might fit Orbyt) and emails it within 5 days, or the
-buyer gets a full refund (also if the idea can't be reviewed). A grown-up pays: an "I'm 18 or over"
+**Orbyt stays free**: showing a project, contacting a builder, partnering and business enquiries never
+cost anything. **Pitch Review** ([docs/ORBYT-PITCH-REVIEW.md](docs/ORBYT-PITCH-REVIEW.md)) is now
+**"Get feedback on your listing before you publish"** (1.31.0): while it's on, a private "Get feedback
+first" form (the old pitch form, never published) is on Orbyt, linked from the publish form, and the
+review is offered on its Sent screen: for one payment (default `$19`, not a subscription), a real person
+at MTRX Horizyn writes a personal review of the idea (what's strong, what to fix, the next 3 steps, and
+whether it's ready to show on Orbyt) and emails it within 5 days, or the buyer gets a full refund (also if
+the idea can't be reviewed). A grown-up pays: an "I'm 18 or over"
 tick, then Stripe Checkout, where the grown-up gives their own email.
 
 It is **off until `ORBYT_REVIEW_ENABLED=1`**, its Stripe settings are set, email works and
@@ -775,6 +820,8 @@ needs changing. The line shows counts only, never anyone's address.
 - `templates/genesis.html`, `static/js/genesis*.js`, `static/css/genesis.css`: Genesis
 - `horizon/vortex.py`, `templates/vortex.html`, `static/js/vortex*.js`, `static/css/vortex.css`:
   Orbyt
+- `horizon/showcase.py`, `templates/showcase_manage.html`, `static/js/showcase*.js`: the Orbyt
+  showcase (listings, the manage link, Contact the builder)
 - `horizon/orbyt_review.py`, `templates/orbyt_review_thanks.html`: Orbyt Pitch Review, the optional
   paid extra (`docs/ORBYT-PITCH-REVIEW.md`)
 - `horizon/catalog.py`: the app catalog, and which apps are released

@@ -1,8 +1,15 @@
-"""Orbyt: the official place to partner with MTRX Horizyn, pitch an
-idea, reach the company as an investor, or ask about buying the company or
-one of its apps.
+"""Orbyt's messages to MTRX Horizyn itself: partner with one of its apps,
+reach the company as an investor, or ask about buying the company or one of
+its apps.
 
-A visitor picks one of four paths on /orbyt and sends a short form. Each
+Builders don't pitch their ideas to MTRX Horizyn any more (1.31.0): they show
+their own project on Orbyt's showcase (showcase.py) and keep 100% of it. The
+"pitch" kind stays for two things only: messages already kept as pitches,
+which still show in the console's inbox, and the private "get feedback before
+you publish" form, which is on the page only while the paid Pitch Review is
+on (orbyt_review.py). While it is off, a pitch is refused.
+
+A visitor picks one of the paths on /orbyt and sends a short form. Each
 message is checked here, kept in the `vortex_messages` table so the owner
 can read it in the console and reply, and deleted after KEEP_DAYS.
 
@@ -30,7 +37,7 @@ LOG = logging.getLogger("horizon")
 
 KEEP_DAYS = 365
 
-KINDS = {"partner": "Partner with us", "pitch": "Pitch an idea", "invest": "Investors",
+KINDS = {"partner": "Partner with us", "pitch": "Idea for feedback", "invest": "Investors",
          "buy": "Buy the company or an app"}
 # The apps a visitor can choose are the released ones in the app catalog
 # (catalog.py), read fresh for every form. Buying can also be about the
@@ -79,6 +86,8 @@ SENT = "Sent."
 BUSY = ("You've sent a few messages already. Please wait a while before sending another, "
         "or add anything you forgot when we reply.")
 LINKY = "That message is mostly links. Tell us in your own words, with a link or two at most."
+NO_PITCH = ("Pitching an idea to MTRX Horizyn has closed. Show your project on Orbyt instead: you keep 100% of "
+            "it, and investors and partners contact you directly.")
 
 
 class Refused(ValueError):
@@ -281,6 +290,13 @@ def tell_owner(row: dict, wait: bool = False):
 
 # ---------------------------------------------------------------- sending
 
+def pitch_open() -> bool:
+    """Whether a pitch may be sent: only the "get feedback before you
+    publish" form sends one, and it is on the page only while Pitch Review
+    is (orbyt_review.ready)."""
+    return orbyt_review.ready()
+
+
 def send(who: str, body: dict) -> tuple[int, dict]:
     """The whole send: check, count, store, tell. Returns (status, JSON).
     Never puts what the visitor wrote into a log."""
@@ -288,6 +304,8 @@ def send(who: str, body: dict) -> tuple[int, dict]:
         # A bot filled in the hidden field. It is told "sent", so it learns
         # nothing, and nothing is kept.
         return 200, {"ok": True, "message": SENT}
+    if body.get("kind") == "pitch" and not pitch_open():
+        return 400, {"error": NO_PITCH, "field": "kind"}
     try:
         row = read_form(body)
     except Refused as why:

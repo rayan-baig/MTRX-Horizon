@@ -44,6 +44,7 @@
       <a href="#numbers"><span class="ico ico-numbers"></span>Numbers</a>
       <a href="#projects"><span class="ico ico-projects"></span>Projects</a>
       <a href="#vortex"><span class="ico ico-vortex"></span>Orbyt<span class="side-badge" id="vx-unread" hidden></span></a>
+      <a href="#showcase"><span class="ico ico-vortex"></span>Orbyt showcase<span class="side-badge" id="sc-pending" hidden></span></a>
       {% if reviews %}<a href="#reviews"><span class="ico ico-vortex"></span>Pitch Reviews<span class="side-badge" id="rv-badge" hidden></span></a>{% endif %}
       {% if early %}<a href="#early"><span class="ico ico-users"></span>Early access</a>{% endif %}
       {% if creators %}<a href="#creators"><span class="ico ico-key"></span>Creators<span class="side-badge" id="cr-waiting" hidden></span></a>{% endif %}
@@ -205,9 +206,27 @@
           <button type="button" data-box="archived">Archived <span id="vx-count-archived"></span></button>
         </div>
       </div>
-      <p class="vx-note">Partners, ideas, investors and buyers, from <a href="{{ app_url('orbyt') }}" target="_blank" rel="noopener">Orbyt</a>.
+      <p class="vx-note">Partners, investors and buyers (and ideas sent for feedback), from <a href="{{ app_url('orbyt') }}" target="_blank" rel="noopener">Orbyt</a>.
         Open a message to read it. Each one is deleted <span id="vx-keep">365</span> days after it arrived.</p>
       <ul class="vx-list" id="vx-list"></ul>
+    </section>
+
+    {#- The Orbyt showcase (horizon/showcase.py): builders' own listings,
+        waiting ones first, with Approve, Reject and Remove. Only approved
+        listings are public. Everything is placed with textContent. -#}
+    <section class="panel showcase-mod" id="showcase" aria-labelledby="sc-title">
+      <div class="panel-head">
+        <h2 id="sc-title"><span class="ico ico-vortex"></span>Orbyt showcase</h2>
+        <a class="hint" href="{{ app_url('orbyt', '#projects') }}" target="_blank" rel="noopener">See the showcase</a>
+      </div>
+      <p class="ca-note" id="sc-note">Builders' own projects. Check each new or edited listing, then approve it (it goes
+        public and the builder is emailed) or reject it. Remove deletes a listing for good. Approve only a builder's own
+        project, with nothing private in it and nothing that reads as an offer of shares or an investment.</p>
+      <ul class="ea-warn" id="sc-warn"></ul>
+      <h3 class="ea-sub">Waiting for a check <span id="sc-count"></span></h3>
+      <ul class="cr-list" id="sc-waiting"></ul>
+      <h3 class="ea-sub">Everything else</h3>
+      <ul class="cr-list" id="sc-rest"></ul>
     </section>
 
     {% if reviews -%}
@@ -217,9 +236,9 @@
     <section class="panel reviews" id="reviews" aria-labelledby="rv-title">
       <div class="panel-head">
         <h2 id="rv-title"><span class="ico ico-vortex"></span>Pitch Reviews</h2>
-        <a class="hint" href="{{ app_url('orbyt', '#pitch') }}" target="_blank" rel="noopener">Open the pitch form</a>
+        <a class="hint" href="{{ app_url('orbyt', '#pitch') }}" target="_blank" rel="noopener">Open the feedback form</a>
       </div>
-      <p class="ca-note" id="rv-note">Paid reviews of pitches sent in Orbyt. Read the pitch, email your review to the
+      <p class="ca-note" id="rv-note">Paid reviews of ideas sent for feedback in Orbyt. Read the pitch, email your review to the
         buyer, then press <b>Mark sent</b>. A late review, or one you can't write, gets a full refund: do it by hand in
         Stripe (Payments, then Refund).</p>
       <ul class="ea-warn" id="rv-warn"></ul>

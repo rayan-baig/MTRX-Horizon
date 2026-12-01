@@ -129,7 +129,7 @@ has one of:
 | `answer: (ctx) => text` | the same, from a function (it may return a promise; Pilot waits up to 8 seconds). `ctx` is `{ screen, facts, ready, label }`: this screen (`screen()`), the config's `facts`, whether a key is set, and the pill's words. A function that throws or returns nothing shows "Pilot couldn't find that answer just now." |
 
 **Genesis and Orbyt on their own addresses (MTRX site 1.26.0).** The site's config
-(`static/js/pilot-mtrx.js`) writes its answers with main-site paths (`/genesis#new`, `/orbyt#pitch`,
+(`static/js/pilot-mtrx.js`) writes its answers with main-site paths (`/genesis#new`, `/orbyt#show`,
 `/privacy`) and sends each to its right address from the facts on Pilot's script tag
 (`data-genesis`, `data-orbyt`, `data-site`). A link to another of the three addresses opens in a
 new tab, as any link to another site does, and a `link` pill can't point there at all: the core

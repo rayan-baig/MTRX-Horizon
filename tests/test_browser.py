@@ -36,8 +36,9 @@ def _serve(tmp_path_factory, extra: dict, port: int | None = None):
     tmp = tmp_path_factory.mktemp("browser")
     port = port or _free_port()
     env = {k: v for k, v in os.environ.items() if not k.startswith(("MTRX_", "ORBYT_REVIEW_")) and not k.endswith("_URL")}
-    env.update(MTRX_DB_PATH=str(tmp / "horizon.db"), MTRX_KNOCK="logo logo omniarmor rankup", MTRX_DEV="1",
-               MTRX_SETUP_TOKEN="a-browser-test-setup-code-123456", **extra)
+    # `extra` may name its own database (tests/test_showcase_browser.py seeds one).
+    env.update({"MTRX_DB_PATH": str(tmp / "horizon.db"), "MTRX_KNOCK": "logo logo omniarmor rankup", "MTRX_DEV": "1",
+                "MTRX_SETUP_TOKEN": "a-browser-test-setup-code-123456", **extra})
     log = open(tmp / "server.log", "a")
     proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "horizon.main:app", "--host", "127.0.0.1",
                              "--port", str(port)], cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
@@ -95,9 +96,10 @@ def _lands_on_form(page, site, kind, settle_ms=2500):
         return page.evaluate(_FORM_PLACE, kind)
 
 
-@pytest.mark.parametrize("kind", ["pitch", "partner"])
+@pytest.mark.parametrize("kind", ["show", "partner"])
 def test_a_direct_link_to_an_orbyt_form_always_lands_on_it(site, browser, kind):
-    """/orbyt#pitch and /orbyt#partner open their form and scroll to it.
+    """/orbyt#show and /orbyt#partner open their panel and scroll to it
+    (1.31.0: Show your project took Pitch's place).
     1.16 scrolled with behavior "auto", which the page's smooth-scroll style
     turns into a smooth scroll; started that early it was often cut short,
     and the visitor was left at the top. Loaded many times, on a phone and a
@@ -119,7 +121,7 @@ def test_a_direct_link_to_an_orbyt_form_always_lands_on_it(site, browser, kind):
     assert not misses, misses
 
 
-@pytest.mark.parametrize("kind", ["pitch", "partner"])
+@pytest.mark.parametrize("kind", ["show", "partner"])
 def test_a_form_link_still_lands_when_the_fonts_arrive_late(site, browser, kind):
     """The race behind the flaky test above, made certain: the first jump runs
     before the fonts arrive; when they swap in, the text above the form
@@ -156,14 +158,14 @@ def test_a_form_link_leaves_a_visitor_who_scrolled_alone(site, browser):
         route.continue_()
 
     page.route("**/*.woff2", late)
-    page.goto(f"{site}/orbyt#pitch", wait_until="domcontentloaded")
+    page.goto(f"{site}/orbyt#show", wait_until="domcontentloaded")
     jumped = page.evaluate("window.scrollY")
     page.mouse.move(200, 400)
     page.mouse.wheel(0, -500)
     page.wait_for_function("y => window.scrollY < y", arg=jumped - 300, timeout=3000)
     page.wait_for_load_state("load")
     page.wait_for_timeout(2000)
-    where = page.evaluate(_FORM_PLACE, "pitch")
+    where = page.evaluate(_FORM_PLACE, "show")
     context.close()
     # Still well below the bar, where the visitor's scroll left it.
     assert where["top"] > 300, where
@@ -172,13 +174,11 @@ def test_a_form_link_leaves_a_visitor_who_scrolled_alone(site, browser):
 def test_after_sending_orbyt_says_what_happens_next_with_a_date(site, browser):
     context = browser.new_context(viewport={"width": 390, "height": 844})
     page = context.new_page()
-    page.goto(f"{site}/orbyt#pitch", wait_until="load")
-    page.fill('form[data-kind="pitch"] input[name="name"]', "Ada")
-    page.fill('form[data-kind="pitch"] input[name="email"]', "ada@example.com")
-    page.fill('form[data-kind="pitch"] input[name="idea"]', "Nova")
-    page.fill('form[data-kind="pitch"] input[name="pitch"]', "Homework reminders")
-    page.fill('form[data-kind="pitch"] input[name="audience"]', "Students")
-    page.click('form[data-kind="pitch"] button[type="submit"]')
+    page.goto(f"{site}/orbyt#invest", wait_until="load")
+    page.fill('form[data-kind="invest"] input[name="name"]', "Sam")
+    page.fill('form[data-kind="invest"] input[name="email"]', "sam@example.com")
+    page.fill('form[data-kind="invest"] textarea[name="message"]', "I'd like to talk about MTRX Horizyn.")
+    page.click('form[data-kind="invest"] button[type="submit"]')
     page.wait_for_selector("#v-sent:not([hidden])", timeout=10000)
     line = page.text_content("#v-next-step")
     assert line.startswith("What happens next: a real person reads your message and emails you back by ")
@@ -209,7 +209,7 @@ def test_pilot_answers_its_own_pills_with_no_key_and_sends_nothing(site, browser
     page.click('.pilot-pill:has-text("What is Orbyt?")')
     page.wait_for_selector(".pilot-from-pilot .pilot-md")
     assert page.is_hidden(".pilot-settings-view"), "no key wall"
-    assert "official place to work with MTRX Horizyn" in page.inner_text(".pilot-log")
+    assert "the showcase for projects built in Genesis" in page.inner_text(".pilot-log")
     assert page.inner_text(".pilot-more").startswith("Want more? Add your AI key to ask anything.")
     assert page.eval_on_selector('.pilot-log a[href$="/orbyt"]', "a => a.target") == ""
     page.click(".pilot-clear")
@@ -895,7 +895,7 @@ def test_pilot_with_no_key_answers_in_the_chat_instead_of_jumping_to_key_setting
     # A built-in answer from the row works with no key.
     page.click('.pilot-nokey-row .pilot-pill:has-text("What is Orbyt?")')
     page.wait_for_selector(".pilot-from-pilot .pilot-md")
-    assert "official place to work with MTRX Horizyn" in page.inner_text(".pilot-log")
+    assert "the showcase for projects built in Genesis" in page.inner_text(".pilot-log")
     # "Add my AI key" opens key settings, which say the message is waiting.
     page.fill(".pilot-input", "Write me a poem about the sea")
     page.press(".pilot-input", "Enter")
@@ -914,7 +914,7 @@ def test_pilot_with_no_key_answers_in_the_chat_instead_of_jumping_to_key_setting
     context.close()
 
 
-@pytest.mark.parametrize("path,typed,expect", [("/", "what is orbyt", "official place to work with MTRX Horizyn"),
+@pytest.mark.parametrize("path,typed,expect", [("/", "what is orbyt", "the showcase for projects built in Genesis"),
                                                ("/genesis", "show my projects", "Here's what I can tell you without an AI key:")])
 def test_pilot_typing_a_buttons_own_words_gets_its_answer(site, browser, path, typed, expect):
     """Core 1.4.3 (MTRX round-9 review): typing a pill's or a suggestion's

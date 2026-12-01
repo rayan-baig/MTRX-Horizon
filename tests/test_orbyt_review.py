@@ -134,8 +134,11 @@ def test_while_off_nothing_about_it_shows_anywhere(client, off, stripe):  # noqa
     for path in PATHS:
         assert client.post(path, json={}, headers=ORIGIN).status_code == 404, path
     assert client.get("/orbyt/review/thanks").status_code == 404
-    # A pitch is sent as always, with no ticket.
-    assert "review" not in pitch(client)
+    # 1.31.0: no pitch at all while it's off (the "get feedback first" form
+    # is on the page only while Pitch Review is), so no ticket.
+    refused = client.post("/api/vortex/send", json=PITCH, headers=ORIGIN)
+    assert refused.status_code == 400 and "review" not in refused.json()
+    assert 'data-kind="pitch"' not in client.get("/orbyt").text
     assert stripe["calls"] == []
     owner(client)
     console = client.get("/console").text
@@ -150,22 +153,38 @@ def test_switched_on_without_every_setting_it_stays_off(client, review, monkeypa
     assert orbyt_review.enabled() and not orbyt_review.ready()
     assert orbyt_review.problems() and any("Pitch Review is switched on" in line for line in ready.worth_a_look())
     assert "Pitch Review" not in client.get("/orbyt").text
-    assert "review" not in pitch(client)
+    assert client.post("/api/vortex/send", json=PITCH, headers=ORIGIN).status_code == 400
     assert client.post("/api/orbyt/review/checkout", json={}, headers=ORIGIN).status_code == 404
 
 
 # ---------------------------------------------------------------- the offer
 
 def test_when_on_orbyt_offers_it_only_after_a_pitch_is_sent(client, review):
+    """1.31.0: offered as feedback before publishing a listing. The private
+    "get feedback first" form is on the page only while it is on, linked
+    from Show your project's form when that is open."""
     page = client.get("/orbyt").text
     text = flat(page)
+    feedback = text.split('id="v-pitch"', 1)[1].split("</section>", 1)[0]
+    assert "Get feedback on your listing before you publish" in feedback
+    assert "It isn't published, and you keep 100% of your idea." in feedback
+    assert "If you're under 13, ask a parent or guardian to send this for you." in feedback
+    assert 'placeholder="e.g. Nova"' in feedback and 'placeholder="e.g. Homework reminders"' in feedback
+    # The FAQ: who owns it, what happens after, that it's private, then the review.
+    faq_html = page.split('<div class="v-faq" id="faq">', 1)[1].split("</div>", 1)[0]
+    assert re.findall(r"<summary>([^<]+)</summary>", faq_html) == [
+        "Who owns my idea?", "What happens after I send?", "Is this published?", "What's a Pitch Review?"]
+    assert "We keep your message only to reply, for up to 365 days, then delete it." in flat(faq_html)
+    assert "This form is private: we won't publish or pass on what you send." in flat(faq_html)
+    assert "doesn't create a partnership, an agreement or any obligation for either of us" in flat(faq_html)
     # The FAQ answers "What's a Pitch Review?" with no more than the terms say.
     faq = text.split('<div class="v-faq" id="faq">', 1)[1].split("</div>", 1)[0]
     assert "What's a Pitch Review?" in faq
-    for words in ("optional extra you can add after sending your pitch", "what's strong, what to fix, your next 3 steps",
+    for words in ("optional extra you can add after sending", "what's strong, what to fix, your next 3 steps",
+                  "whether it's ready to show on Orbyt",
                   "emailed within 5 days", "one payment of $19 (not a subscription)", "paid by a grown-up",
                   "If it's late, or we can't review your idea, you get a full refund",
-                  "Pitching is free, and every pitch gets a reply with or without one"):
+                  "Sending is free, and we reply with or without one"):
         assert words in faq, words
     # The offer sits on the Sent screen, hidden until a pitch is sent.
     sent = text.split('<section class="panel v-sent"', 1)[1].split("</section>", 1)[0]
@@ -198,8 +217,9 @@ def test_the_legal_pages_say_what_is_paid_what_you_get_and_the_refunds(client, r
     from horizon import main
     terms = flat(client.get("/terms").text)
     assert '<h2 id="pitch-review">Orbyt Pitch Review</h2>' in terms
-    for words in ("Pitching in Orbyt is free", "one payment of $19 (not a subscription",
-                  "what's strong, what to fix, your next 3 steps and whether it might fit Orbyt",
+    for words in ("Showing a project on Orbyt is free. A Pitch Review is optional feedback before you publish",
+                  "one payment of $19 (not a subscription",
+                  "what's strong, what to fix, your next 3 steps and whether it's ready to show on Orbyt",
                   "within 5 days of the payment", "bought by an adult (18 or over)",
                   "If the review is late, or we can't review your idea, you get a full refund.",
                   "Refunds are made by hand through Stripe", "isn't an offer to invest in, buy, build or partner",
@@ -213,7 +233,7 @@ def test_the_legal_pages_say_what_is_paid_what_you_get_and_the_refunds(client, r
                   "after 400 days"):
         assert words in privacy, words
     for page in (terms, privacy):
-        assert f"Last updated {main.REVIEW_LEGAL_UPDATED}" in page
+        assert f"Last updated {main.LEGAL_UPDATED}" in page
     # The days and the price follow the settings.
     monkeypatch.setenv("ORBYT_REVIEW_DAYS", "7")
     monkeypatch.setenv("ORBYT_REVIEW_PRICE_TEXT", "£15")

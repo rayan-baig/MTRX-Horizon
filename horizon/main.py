@@ -27,7 +27,7 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import pass_context
 
 from . import (app_pages, catalog, config, costs, creators, db, early_access, errors, genesis_ai, genesis_pro, growth,
-               health, hosts, lock, news, numbers, offers, orbyt_review, ready, stats, upkeep, vortex)
+               health, hosts, lock, news, numbers, offers, orbyt_review, ready, showcase, stats, upkeep, vortex)
 
 DEVICE_COOKIE = "mh_d"
 # Browsers keep a cookie for 400 days at most.
@@ -570,26 +570,19 @@ def _projects(extra: list, urls: dict) -> list:
                    for a in extra if a["name"] not in known]
 
 
-# The date the privacy page and the terms last changed in substance (Pilot,
-# in 1.12.0, changed every version of the page).
-LEGAL_UPDATED = "20 November 2026"
-# The same, while Genesis Pro is on: its parts of both pages are shown only then.
-PRO_LEGAL_UPDATED = "20 November 2026"
-# The same, while the early access list or the creator program is on.
-GROWTH_LEGAL_UPDATED = "20 November 2026"
-# The same, while Orbyt Pitch Review is on.
-REVIEW_LEGAL_UPDATED = "22 November 2026"
+# The date the privacy page and the terms last changed in substance. The
+# Orbyt showcase (1.31.0) changed both for everyone, whatever is switched on,
+# so one date covers every version of the pages.
+LEGAL_UPDATED = "1 December 2026"
 
 
 def _legal(request: Request, page: str) -> HTMLResponse:
     settings = config.get()
     early, makers = early_access.ready(), creators.enabled()
     review = orbyt_review.offer()
-    updated = (REVIEW_LEGAL_UPDATED if review else GROWTH_LEGAL_UPDATED if early or makers
-               else PRO_LEGAL_UPDATED if genesis_pro.ready() else LEGAL_UPDATED)
     return templates.TemplateResponse(request, f"{page}.html", {
         "page": page,
-        "updated": updated,
+        "updated": LEGAL_UPDATED,
         "early": early,
         "creators": makers,
         "early_days": early_access.KEEP_UNCONFIRMED // 86400,
@@ -597,6 +590,8 @@ def _legal(request: Request, page: str) -> HTMLResponse:
         # Read from the same settings the cookies are set with, so the page
         # cannot say one thing while the code does another.
         "vortex_days": vortex.KEEP_DAYS,
+        "showcase_days": {"contact": showcase.CONTACT_DAYS, "rejected": showcase.REJECTED_DAYS,
+                          "hidden": showcase.HIDDEN_DAYS},
         "pro": genesis_pro.ready(),
         "pro_backup_days": genesis_pro.BACKUP_KEEP_AFTER_END // 86400,
         # Orbyt Pitch Review: None, and nothing about it on either page, while it is off.
@@ -748,7 +743,67 @@ def vortex_page(request: Request):
         "early_apps": list(growth.APP_NAMES) if early_access.ready() else [],
         # Orbyt Pitch Review: None, and nothing about it on the page, while it is off.
         "review": orbyt_review.offer(),
+        # The showcase (showcase.py): approved listings, and whether
+        # publishing and contact are open (only while email works).
+        "showcase": _showcase_context(),
     })
+
+
+def _showcase_context() -> dict:
+    try:
+        listings = showcase.public()
+    except Exception:  # noqa: BLE001 - Orbyt keeps loading while the database can't be read
+        logging.getLogger("horizon").exception("Orbyt: couldn't read the showcase")
+        listings = []
+    return {
+        "listings": listings,
+        "open": showcase.ready(),
+        "limits": showcase.LIMITS,
+        "stages": showcase.STAGES,
+        "looking": showcase.LOOKING,
+        "roles": showcase.ROLES,
+        "promises": {"keep": showcase.PROMISE_KEEP, "money": showcase.PROMISE_MONEY,
+                     "public": showcase.PROMISE_PUBLIC},
+        "closed": showcase.CLOSED,
+        "contact_closed": showcase.CONTACT_CLOSED,
+        "contact_days": showcase.CONTACT_DAYS,
+    }
+
+
+# The showcase's manage page, opened from the link in a builder's email. The
+# listing's id and private token are after "#" in that link, so they never
+# reach this server's logs: the page's script sends them to
+# /api/showcase/manage, which checks them.
+@app.get("/orbyt/manage", response_class=HTMLResponse)
+def showcase_manage_page(request: Request):
+    return _quiet(templates.TemplateResponse(request, "showcase_manage.html", {
+        "page": "vortex", "contact": config.get().contact_email, "showcase": _showcase_context(),
+    }))
+
+
+# ---------------------------------------------------------------- the Orbyt showcase
+# Open to every visitor, with no cookie; same-site only, like every change
+# (see `guard`), within the 16 KB body limit, and counted per address.
+
+@app.post("/api/showcase/publish")
+async def showcase_publish(request: Request):
+    body = await _json(request)
+    status, answer = await run_in_threadpool(showcase.publish, client_ip(request), body)
+    return JSONResponse(answer, status_code=status)
+
+
+@app.post("/api/showcase/contact")
+async def showcase_contact(request: Request):
+    body = await _json(request)
+    status, answer = await run_in_threadpool(showcase.contact, client_ip(request), body)
+    return JSONResponse(answer, status_code=status)
+
+
+@app.post("/api/showcase/manage")
+async def showcase_manage(request: Request):
+    body = await _json(request)
+    status, answer = await run_in_threadpool(showcase.manage, client_ip(request), body)
+    return JSONResponse(answer, status_code=status)
 
 
 # ---------------------------------------------------------------- Orbyt Pitch Review
@@ -1490,6 +1545,34 @@ def vortex_act(request: Request, message_id: str, action: str):
     if action == "delete":
         db.log("Vortex message deleted", f"by {dev['name']}")
     return {"ok": True, "unread": vortex.unread()}
+
+
+# ---------------------------------------------------------------- the showcase, for the owner
+# Listings waiting for a check first, with Approve, Reject and Remove
+# (showcase.py). Never 404 to the owner: the console takes a 404 to mean
+# "signed out".
+
+@app.get("/api/console/showcase")
+def showcase_console(request: Request):
+    dev, denied = _owner_only(request)
+    if denied:
+        return denied
+    return showcase.console()
+
+
+@app.post("/api/console/showcase/{listing_id}/{action}")
+async def showcase_act(request: Request, listing_id: str, action: str):
+    dev, denied = _owner_only(request)
+    if denied:
+        return denied
+    if action not in showcase.ACTIONS:
+        return JSONResponse({"error": "That isn't something the console can do."}, status_code=400)
+    done, note = await run_in_threadpool(showcase.act, listing_id, action)
+    if not done:
+        return JSONResponse({"error": "That listing is already gone."}, status_code=409)
+    db.log(f"Orbyt listing {'approved' if action == 'approve' else 'rejected' if action == 'reject' else 'removed'}",
+           f"by {dev['name']}")
+    return {"ok": True, "note": note, **(await run_in_threadpool(showcase.console))}
 
 
 # ---------------------------------------------------------------- Pitch Reviews, for the owner

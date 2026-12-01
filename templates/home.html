@@ -52,7 +52,7 @@
     own tools work now; the apps' items are labelled "Preview" (or "In the
     demo" where an app has a public demo). -#}
 {%- macro news_today() -%}
-<p class="news-today">{% if demo %}Each Open button opens that app's own demo, with pretend data.{% else %}Today you can plan your own idea in Genesis (free), send it to us on Orbyt, or ask Pilot.
+<p class="news-today">{% if demo %}Each Open button opens that app's own demo, with pretend data.{% else %}Today you can plan your own idea in Genesis (free), show it to investors and partners on Orbyt, or ask Pilot.
   {%- if opened == 0 %} The apps are in development{% if early %}: <a href="#early-access">get early access</a>{% endif %}.{% endif %}{% endif %}</p>
 {%- endmacro -%}
 {%- macro news_list() -%}
@@ -106,7 +106,7 @@
     {% if live %}<a href="#activity">Analytics</a>{% endif %}
     <a href="#company">About</a>
     {% if not demo %}<a href="{{ app_url('genesis') }}" class="nav-genesis">Genesis</a>
-    <a href="{{ app_url('orbyt') }}" class="nav-vortex">Orbyt <small class="orbyt-sub">· Work with MTRX Horizyn</small></a>{% endif %}
+    <a href="{{ app_url('orbyt') }}" class="nav-vortex">Orbyt <small class="orbyt-sub">· Showcase</small></a>{% endif %}
   </nav>
   <div class="tools">
     <form class="search" role="search" id="search">
@@ -153,7 +153,7 @@
       {% if not demo %}<div class="ready-today" aria-label="Ready today">
         <p class="ready-k">Ready today</p>
         <a class="ready-tile ready-genesis" href="/apps/genesis"><b>Genesis</b><span>Plan your idea, free</span><i aria-hidden="true">→</i></a>
-        <a class="ready-tile ready-orbyt" href="/apps/orbyt"><b>Orbyt</b><span>Pitch it, or work with us</span><i aria-hidden="true">→</i></a>
+        <a class="ready-tile ready-orbyt" href="/apps/orbyt"><b>Orbyt</b><span>Show your project, or work with us</span><i aria-hidden="true">→</i></a>
       </div>{% endif %}
       <p class="lede">MTRX Horizyn is the parent company of {{ how_many }} apps, {{ apps_words }}{% if more %}, including{% else %}:{% endif %}
         <a href="#learn-rankup">RankUp</a>, a chores game for families;
@@ -241,7 +241,7 @@
           <span class="fact-k">Genesis</span><b class="fact-v">Free</b><span class="fact-s">Turn your idea into a plan</span></a></li>
         <li><a class="fact fact-orbyt" href="/apps/orbyt">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M3.5 15.5c-1.6-3 3-8.2 9.3-10.5 4.6-1.6 7.2-.9 7.7 1"/><path d="M20.5 8.5c1.6 3-3 8.2-9.3 10.5-4.6 1.6-7.2.9-7.7-1"/></svg>
-          <span class="fact-k">Orbyt</span><b class="fact-v">Pitch</b><span class="fact-s">Your idea, or work with us</span></a></li>
+          <span class="fact-k">Orbyt</span><b class="fact-v">Show</b><span class="fact-s">Your project, to investors and partners</span></a></li>
         {%- endif %}
         {#- Honest about what the count holds: this website is one of the
             projects, and it is the live one. #}
@@ -472,7 +472,7 @@
   <nav class="sheet-card menu" aria-label="MTRX Horizyn menu">
     <a href="#apps">Our apps</a>
     {% if not demo %}<a href="{{ app_url('genesis') }}">Genesis: start your own idea</a>
-    <a href="{{ app_url('orbyt') }}">Orbyt: work with us</a>
+    <a href="{{ app_url('orbyt') }}">Orbyt: the showcase</a>
     <a href="/bundle">Kitchen Safety Bundle: alarms and checklists together</a>
     <a href="/partners">Partners: recommend CyberLogix AI and earn</a>
     {% if early %}<a href="#early-access">Early access: be first in line</a>{% endif %}

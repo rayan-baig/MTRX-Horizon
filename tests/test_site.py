@@ -1115,7 +1115,7 @@ def test_on_a_phone_genesis_and_orbyt_are_on_the_page_and_the_menu_fits(client):
     menu_rule = css.split(".menu-sheet .menu {", 1)[1].split("}", 1)[0]
     assert "max-height: calc(100dvh - 80px)" in menu_rule and "overflow-y: auto" in menu_rule
     menu = page.split('id="menu"', 1)[1].split("</section>", 1)[0]
-    assert '<a href="/orbyt">Orbyt: work with us</a>' in menu
+    assert '<a href="/orbyt">Orbyt: the showcase</a>' in menu
 
 
 def test_the_open_apps_setting_is_read_carefully():
@@ -1274,8 +1274,8 @@ def test_whats_new_labels_app_items_and_says_what_you_can_do_today(client):
     page = client.get("/").text
     for where in ('id="news"', 'id="updates"'):
         box = page.split(where, 1)[1].split("</section>", 1)[0]
-        assert ('<p class="news-today">Today you can plan your own idea in Genesis (free), send it to us on Orbyt, '
-                "or ask Pilot. The apps are in development.</p>") in box, where
+        assert ('<p class="news-today">Today you can plan your own idea in Genesis (free), show it to investors and '
+                "partners on Orbyt, or ask Pilot. The apps are in development.</p>") in box, where
         items = re.findall(r"<li>.*?</li>", box, re.S)
         assert len(items) == len(news.NEWS)
         for li, item in zip(items, news.NEWS):

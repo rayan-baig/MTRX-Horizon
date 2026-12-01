@@ -15,7 +15,7 @@
   const PAGES = {
     "/": "Home page",
     "/genesis": "Genesis",
-    "/orbyt": "Orbyt: work with MTRX Horizyn",
+    "/orbyt": "Orbyt: the showcase",
     "/partners": "Partners (recommend CyberLogix AI)",
     "/bundle": "Kitchen Safety Bundle",
     "/privacy": "Privacy",
@@ -45,7 +45,7 @@
   if (here(GENESIS)) path = path === "/" ? "/genesis" : `/genesis${path}`;
   else if (here(ORBYT)) path = path === "/" ? "/orbyt" : `/orbyt${path}`;
   // The answers below are written with main-site paths ("/genesis#new",
-  // "/orbyt#pitch", "/privacy"); each is sent to its right address here.
+  // "/orbyt#show", "/privacy"); each is sent to its right address here.
   function addressOf(target) {
     if (target === "/genesis" || /^\/genesis[#/?]/.test(target)) return into(GENESIS, target.slice(8));
     if (target === "/orbyt" || /^\/orbyt[#/?]/.test(target)) return into(ORBYT, target.slice(6));
@@ -91,24 +91,28 @@
 
   // On Orbyt itself there's no "Open Orbyt" (1.22.0): the visitor is there.
   const onOrbyt = path === "/orbyt";
-  const ORBYT_TEXT = "**Orbyt** is the official place to work with MTRX Horizyn. Pick the path that fits you:\n\n"
-    + "- [Pitch an idea](/orbyt#pitch): a business or app idea, or one from Genesis\n"
+  const ORBYT_TEXT = "**Orbyt** is the showcase for projects built in Genesis: builders show their own project, keep 100% of it, "
+    + "and investors and partners contact them directly. MTRX Horizyn takes no cut, and no money moves through Orbyt.\n\n"
+    + "- [Show your project](/orbyt#show): for builders, 18 or over\n"
+    + "- [Browse projects](/orbyt#projects): then use Contact the builder\n"
     + (early ? "- [Early access](/early-access): be first to try the apps\n" : "")
     + "- [Partner with us](/orbyt#partner): for businesses\n"
-    + "- [Investors](/orbyt#invest) and [buying the company or an app](/orbyt#buy): these only start a conversation\n\n"
-    + "It takes about 2 minutes, a real person reads every message, and we reply by email within 7 days, even if the answer is no."
+    + "- [Investors](/orbyt#invest) and [buying the company or an app](/orbyt#buy): these only start a conversation with MTRX Horizyn\n\n"
+    + "Messages to MTRX Horizyn get a reply from a real person within 7 days."
     + (onOrbyt ? "" : " [Open Orbyt](/orbyt)");
 
   // Orbyt's "Which form is for me?" (1.22.0): a chooser, one line per kind
-  // of visitor, each jumping straight to its form on this page.
+  // of visitor, each jumping straight to its place on this page.
   // 1.27.0: it starts by saying what Orbyt is, since on Orbyt it also
   // answers a typed "What is Orbyt?" (Orbyt has no pill of its own there).
-  const FORM_CHOOSER = "**Orbyt** is where you work with MTRX Horizyn. Pick the line that sounds most like you:\n\n"
-    + "- **I have an idea** (a business or app, or a project from Genesis): [Pitch an idea](/orbyt#pitch)\n"
+  // 1.31.0: the showcase first.
+  const FORM_CHOOSER = "**Orbyt** is the showcase for projects built in Genesis, and where you work with MTRX Horizyn. Pick the line that sounds most like you:\n\n"
+    + "- **I built something in Genesis**: [Show your project](/orbyt#show). You keep 100% of it; you need to be 18 or over.\n"
+    + "- **I'm looking for projects to back, join or partner with**: [Browse projects](/orbyt#projects), then use Contact the builder\n"
     + (early ? "- **I want to try the apps first**: [Early access](/early-access), and we email you the day one opens\n" : "")
     + "- **I run a business** and want to resell, connect with or recommend one of our apps: [Partner with us](/orbyt#partner)\n"
-    + "- **I'd like to invest, or buy the company or an app**: [Investors](/orbyt#invest) or [Buying](/orbyt#buy). These only start a conversation.\n\n"
-    + "Each form takes about 2 minutes. A real person reads it and replies by email within 7 days, even if the answer is no.";
+    + "- **I'd like to invest in MTRX Horizyn, or buy the company or an app**: [Investors](/orbyt#invest) or [Buying](/orbyt#buy). These only start a conversation.\n\n"
+    + "No money moves through Orbyt, and nothing there is an offer of shares or any investment.";
 
   // The home page's Learn more cards, for the founding apps.
   const LEARN = { rankup: "/#learn-rankup", cyberlogix: "/#learn-cyberlogix", omniarmor: "/#learn-omniarmor" };
@@ -131,9 +135,9 @@
     // Pitch Review are named as optional extras only while they're on.
     const pro = d.pro === "on";
     const paidReview = d.review === "on";
-    const free = `**Free:** Genesis${pro ? " (Genesis Pro is an optional paid extra)" : ""}, sending a pitch in Orbyt`
+    const free = `**Free:** Genesis${pro ? " (Genesis Pro is an optional paid extra)" : ""}, showing your project on Orbyt`
       + `${paidReview ? " (a Pitch Review is an optional paid extra)" : ""}, and answers like this one from Pilot.`;
-    return `${text}\n\n${free}\n\nGenesis turns your idea into a plan, Orbyt is where you pitch it or work with us, and Pilot (me) answers questions.`;
+    return `${text}\n\n${free}\n\nGenesis turns your idea into a plan, Orbyt is where you show it to investors and partners (or work with us), and Pilot (me) answers questions.`;
   }
 
   // Home's "Which app fits me?" (1.22.0): a three-way chooser from the site's
@@ -152,16 +156,17 @@
       + "\n\nGot an idea of your own instead? [Genesis](/genesis) turns it into a plan, free.";
   }
 
-  const AFTER_SEND = "A real person reads your message and emails you back within 7 days, even if the answer is no. "
-    + "If we'd like to hear more, we'll ask in that email. We keep your message only to reply, for up to 365 days.";
-  // Orbyt's "Who owns my idea?" (1.27.0): the page's own two answers from
-  // "Before you send" (templates/vortex.html), nothing more.
-  const OWN_IDEA = "**Who owns my idea?** You do. Your idea stays yours: we never take a share of it without a written "
-    + "agreement that you (and a parent or guardian, if you're under 18) sign. Sending it doesn't create a partnership, "
-    + "an agreement or any obligation for either of us.\n\n"
-    + "**Will you build it without me?** No. We won't publish or pass on what you send. We may already be working on "
-    + "something similar; if we are, we'll tell you when we reply, so you know where you stand.\n\n"
-    + "[Pitch an idea](/orbyt#pitch)";
+  // What happens once a builder shows a project (1.31.0), from the page,
+  // the terms and the privacy page.
+  const AFTER_SEND = "**A quick check first:** your listing goes public once MTRX Horizyn approves it, and we email you a private "
+    + "link to edit, hide or delete it, or turn messages off. When someone uses Contact the builder, their message comes to your "
+    + "email and you reply to them directly. Your email is never shown, and MTRX Horizyn isn't part of any deal.";
+  // Orbyt's "Who owns my idea?" (1.27.0; 1.31.0: the showcase's promises).
+  const OWN_IDEA = "**Who owns my idea?** You do: 100% of it. MTRX Horizyn takes no cut, no equity and no ownership, and "
+    + "doesn't see or join any deal. Showing it on Orbyt only lets MTRX Horizyn display your listing until you remove it.\n\n"
+    + "**Can people copy it?** Listings are public: anyone can see them, including people who may copy ideas. So share only "
+    + "what you're happy to make public, and keep anything confidential out.\n\n"
+    + "[Show your project](/orbyt#show)";
 
   // Orbyt Pitch Review (horizon/orbyt_review.py): only while the server says
   // it is offered (main.pilot_facts), with its price and days from the
@@ -172,18 +177,18 @@
   // idea goes to an AI service, which the grown-up agrees to at checkout.
   const reviewAi = review && d.reviewMode === "ai";
   const REVIEW = reviewAi
-    ? "A **Pitch Review** is an optional extra you can add after sending a pitch in Orbyt: an **AI-written review** of your idea, "
-      + "usually within an hour. It says what's strong, what to fix, your next 3 steps, and whether it might fit Orbyt. "
+    ? "A **Pitch Review** is optional feedback before you publish: send your project privately with **Get feedback first**, then get an **AI-written review** of it, "
+      + "usually within an hour. It says what's strong, what to fix, your next 3 steps, and whether it's ready to show on Orbyt. "
       + "To write it, the idea you sent (not your name or email) goes to an AI service, and the grown-up (18+) who pays agrees to that at checkout. "
       + `It's one payment of ${words(d.reviewPrice)} (not a subscription), through Stripe. `
       + `If it isn't with you within ${reviewDays} day${reviewDays === 1 ? "" : "s"}, or we can't review your idea, you get a full refund.\n\n`
-      + "Pitching is free, and every pitch gets a reply with or without one. [Pitch an idea](/orbyt#pitch)"
+      + "Showing your project on Orbyt is free with or without one. [Get feedback first](/orbyt#pitch)"
     : review
-    ? `A **Pitch Review** is an optional extra you can add after sending a pitch in Orbyt. A real person at MTRX Horizyn `
-      + `writes you a personal review of your idea: what's strong, what to fix, your next 3 steps, and whether it might fit Orbyt. `
+    ? `A **Pitch Review** is optional feedback before you publish: send your project privately with **Get feedback first**. A real person at MTRX Horizyn `
+      + `writes you a personal review of it: what's strong, what to fix, your next 3 steps, and whether it's ready to show on Orbyt. `
       + `It's emailed within ${reviewDays} day${reviewDays === 1 ? "" : "s"}, for one payment of ${words(d.reviewPrice)} (not a subscription). `
       + "A grown-up (18+) pays through Stripe. If it's late, or we can't review your idea, you get a full refund.\n\n"
-      + "Pitching is free, and every pitch gets a reply with or without one. [Pitch an idea](/orbyt#pitch)"
+      + "Showing your project on Orbyt is free with or without one. [Get feedback first](/orbyt#pitch)"
     : "";
 
   const START_IDEA = "**Genesis** turns an idea into a plan, one small step at a time. It's free, needs no account, and your ideas stay in "
@@ -251,7 +256,7 @@
   const PRIVACY = "**Yes, MTRX Horizyn keeps very little:**\n\n"
     + "- No accounts, no cookies for visitors, and no tracking or ads.\n"
     + "- **Genesis** keeps your projects in this browser only. The only words that leave it are the ones you choose to send with Ask Genesis.\n"
-    + "- **Orbyt** keeps what you send only to reply to you, for up to 365 days, and never passes it on.\n"
+    + "- **Orbyt** keeps messages you send MTRX Horizyn only to reply, for up to 365 days. A showcase listing is public, but your email is never shown.\n"
     + "- **Pilot** (me): answers like this one stay on your device. With your own AI key, what you send goes straight from this browser to the AI company you chose, never to us.\n\n"
     + "[Read the privacy page](/privacy)";
   const MADE = "**MTRX Horizyn** made this site: a small independent software company, and the parent company of "
@@ -265,7 +270,7 @@
   const GREETINGS = {
     "/": "**Is Genesis free?** or **Which app fits me?** below, or tell me your idea",
     "/genesis": "**Show my projects** or **What's my next step?** below, or type \"Give me an idea\"",
-    "/orbyt": "**Which form is for me?** or **Who owns my idea?** below, or type \"Can I pitch at 13?\"",
+    "/orbyt": "**Which form is for me?** or **Who owns my idea?** below, or type \"Can I show my project at 16?\"",
   };
   const greeting = () => `Hi! I'm **Pilot**. Even without an AI key I can help here: try ${GREETINGS[path] || "the buttons below"}.`;
   const IDEA = "Great, let's turn it into a plan! **Genesis** does that, free, one small step at a time:\n\n"
@@ -289,7 +294,7 @@
   const PRO_TEXT = `**Genesis Pro** is an optional extra for people who ask Genesis for help a lot: more Ask Genesis answers, `
     + "longer answers plus a four-week plan, website words and price ideas, a private cloud backup, and a project download as a tidy plan. "
     + `It's ${proPrice} a month, paid by a grown-up, and you can cancel any time. Genesis itself stays free. [See Genesis Pro](/genesis#pro)`;
-  const ALSO_FREE = `**Also free:** sending a pitch in Orbyt${review ? " (a Pitch Review is an optional paid extra)" : ""}, and answers like this one from Pilot.`;
+  const ALSO_FREE = `**Also free:** showing your project on Orbyt${review ? " (a Pitch Review is an optional paid extra)" : ""}, and answers like this one from Pilot.`;
   function freeAnswer(ctx) {
     const asked = String((ctx && ctx.label) || "").toLowerCase();
     if (/\bpro\b/.test(asked)) {
@@ -303,8 +308,8 @@
     }
     // "Is it free?", "How much does it cost?": everything free first, then
     // the optional extras that are on.
-    const extras = [pro ? `Genesis Pro (${proPrice} a month)` : "", review ? `a Pitch Review (${words(d.reviewPrice)}, once) after sending a pitch` : ""].filter(Boolean);
-    return "**Free:** Genesis, sending a pitch in Orbyt, and answers like this one from Pilot."
+    const extras = [pro ? `Genesis Pro (${proPrice} a month)` : "", review ? `a Pitch Review (${words(d.reviewPrice)}, once) for feedback before you publish` : ""].filter(Boolean);
+    return "**Free:** Genesis, showing your project on Orbyt, and answers like this one from Pilot."
       + (extras.length ? `\n\n**Optional paid extras:** ${extras.join(" and ")}. A grown-up pays.` : "")
       + "\n\n[Start my idea](/genesis#new), free.";
   }
@@ -312,47 +317,43 @@
   const SAVED = "**Your projects are saved in this browser**, as you go, with no account. They stay on this device until "
     + "you delete them or clear this site's data, so they aren't on your other devices or browsers. To keep a copy, use "
     + `**Download** under your projects${pro ? " (Genesis Pro adds a private cloud backup)" : ""}.\n\n${PRIVATE}`;
-  // Orbyt's age rules, from the page and the terms: under 13, a parent or
-  // guardian sends it; under 18, a grown-up signs any agreement (and pays
-  // for a Pitch Review).
+  // Orbyt's age rules, from the page and the terms (1.31.0): showing a
+  // project is for 18 and over, because investors and strangers can contact
+  // the builder; a parent or guardian can publish it for someone younger.
   // The age typed ("I'm 11", "i am 10", "a 12 year old"), or 0.
   function typedAge(ctx) {
     const asked = String((ctx && ctx.label) || "").toLowerCase().replace(/[’]/g, "'");
     const m = asked.match(/\b(?:i'?m|i am|im|age|aged)\s+(\d{1,2})\b/) || asked.match(/\b(\d{1,2})\s*(?:years?|yrs?|yo)\b/);
     return m ? Number(m[1]) : 0;
   }
+  const ADULT_WHY = "because investors and strangers can contact the builder";
   function ageAnswer(ctx) {
     const age = typedAge(ctx);
-    const lead = !age ? "**You can pitch at any age.** If you're under 13, a parent or guardian sends it for you; from 13, you can send it yourself."
-      : age < 13 ? `**At ${age}, ask a parent or guardian to send your pitch for you.** That's Orbyt's rule for anyone under 13.`
-        : age < 18 ? `**Yes: at ${age} you can send a pitch yourself.** (Under 13, a parent or guardian sends it.)`
-          : "**Yes, you can pitch.**";
-    const young = age >= 18 ? ""
-      : "\n\nWhile you're under 18, your idea stays yours, and any agreement about it needs a parent or guardian to sign it with you."
-        + (review ? " A Pitch Review is bought by a grown-up (18+)." : "");
-    return `${lead} A real person reads it and replies by email within 7 days, even if the answer is no.${young}\n\n[Pitch an idea](/orbyt#pitch)`;
+    const lead = !age ? `**You need to be 18 or over to show a project on Orbyt**, ${ADULT_WHY}. If you're under 18, ask a parent or guardian to publish it for you.`
+      : age < 18 ? `**At ${age}, ask a parent or guardian to publish your project for you.** Orbyt's showcase is for 18 and over, ${ADULT_WHY}.`
+        : "**Yes: you can show your project yourself.**";
+    return `${lead} Either way, the idea stays 100% yours, and you can keep building it in [Genesis](/genesis), free.\n\n[Show your project](/orbyt#show)`;
   }
   // Home's "How old do I have to be?", "Can kids use this?" (1.29.0): anyone
-  // can use the site; Orbyt's own age rule for sending (the page, the terms);
-  // and what needs a grown-up (an AI key, and the paid extras that are on).
+  // can use the site; Orbyt's own age rules (the page, the terms); and what
+  // needs a grown-up (an AI key, and the paid extras that are on).
   function homeAgeAnswer(ctx) {
     const age = typedAge(ctx);
     const paid = [pro ? "Genesis Pro" : "", review ? "a Pitch Review" : ""].filter(Boolean);
-    const grown = `- **For grown-ups (18+):** adding an AI key for me (the AI companies require it)${paid.length ? `, and paying for ${paid.join(" or ")}` : ""}.`;
-    const rule = "- **Orbyt's rule:** under 13, a parent or guardian sends a pitch or message for you; from 13 you can send it yourself. "
-      + "Under 18, any agreement about your idea needs a parent or guardian to sign it with you.";
-    const go = "\n\n[Start my idea](/genesis#new), or [see Orbyt](/orbyt#pitch).";
+    const grown = `- **For grown-ups (18+):** showing a project on Orbyt, and adding an AI key for me (the AI companies require it)${paid.length ? `, and paying for ${paid.join(" or ")}` : ""}.`;
+    const rule = "- **Orbyt's rules:** the showcase is for 18 and over (a parent or guardian can publish a project for someone younger). "
+      + "To send us the partner form, under 13, a parent or guardian sends it for you.";
+    const go = "\n\n[Start my idea](/genesis#new), or [see Orbyt](/orbyt).";
     if (age >= 18) return `**Yes, you can use everything here.** There's no account to make.${go}`;
-    if (age && age < 13) {
-      return `**At ${age}, you can plan your idea in Genesis and ask me questions.** To send a pitch in Orbyt, ask a parent or guardian to send it for you.\n\n${grown}${go}`;
+    if (age) {
+      return `**At ${age}, you can plan your idea in Genesis and ask me questions.** To show it on Orbyt, ask a parent or guardian to publish it for you.\n\n${grown}${go}`;
     }
-    if (age) return `**At ${age}, you can use Genesis and send a pitch in Orbyt yourself.** Under 18, any agreement about your idea needs a parent or guardian to sign it with you.\n\n${grown}${go}`;
     return "**Anyone can use this site, at any age.** There's no account to make, and Genesis keeps your ideas in this browser.\n\n"
       + `${rule}\n${grown}${go}`;
   }
-  const BUILD = "**We can't promise to build it, but you can pitch it.** A real person reads every idea and replies by email within "
-    + "7 days, even if the answer is no; if we'd like to hear more, we'll ask in that email. Your idea stays yours, and sending it "
-    + "doesn't create an agreement for either of us.\n\n[Pitch an idea](/orbyt#pitch), or plan it first in [Genesis](/genesis), free.";
+  const BUILD = "**MTRX Horizyn doesn't build other people's ideas, and never takes a share of yours.** Plan and build it yourself "
+    + "in [Genesis](/genesis), free, then show it on Orbyt, where investors, partners and future co-founders can contact you "
+    + "directly. You keep 100% of it.\n\n[Show your project](/orbyt#show)";
   // The Pitch Review, asked about one part at a time (1.28.0): who writes it,
   // how long it takes, and what costs money.
   // 1.29.0: who writes it answers the question asked. "Is it AI?" gets "Yes"
@@ -365,7 +366,7 @@
   const ASKS_AI = /\b(ai|robots?|bots?|automatic|automated|automatically|computer|machine|artificial)\b/;
   const reviewPrice = words(d.reviewPrice);
   const daysText = `${reviewDays} day${reviewDays === 1 ? "" : "s"}`;
-  const REVIEW_TAIL = `It's an optional ${reviewPrice} extra you can add after sending a pitch; pitching itself is free. [Pitch an idea](/orbyt#pitch)`;
+  const REVIEW_TAIL = `It's an optional ${reviewPrice} extra for feedback before you publish; showing your project is free. [Get feedback first](/orbyt#pitch)`;
   function reviewWho(ctx) {
     const asked = String((ctx && ctx.label) || "").toLowerCase();
     const person = ASKS_PERSON.test(asked);
@@ -375,42 +376,42 @@
         : person && !ai ? "**No: a Pitch Review is written by an AI service**"
           : "**An AI service writes your Pitch Review**";
       return `${lead}, following our instructions, and checked by our automatic rules before it's sent. `
-        + "If the AI can't write it well, a person at MTRX Horizyn writes it instead. (Your pitch itself is always read by a real person.)\n\n"
+        + "If the AI can't write it well, a person at MTRX Horizyn writes it instead.\n\n"
         + "To write it, the idea you sent (not your name or email) goes to the AI service, and the grown-up (18+) who pays agrees to that at checkout. "
         + REVIEW_TAIL;
     }
     const lead = person && !ai ? "**Yes: a real person at MTRX Horizyn writes your Pitch Review**"
       : ai && !person ? "**No, it isn't AI: a real person at MTRX Horizyn writes your Pitch Review**"
         : "**A real person at MTRX Horizyn writes your Pitch Review**";
-    return `${lead}: what's strong, what to fix, your next 3 steps, and whether it might fit Orbyt. It's emailed within ${daysText} of paying.\n\n${REVIEW_TAIL}`;
+    return `${lead}: what's strong, what to fix, your next 3 steps, and whether it's ready to show on Orbyt. It's emailed within ${daysText} of paying.\n\n${REVIEW_TAIL}`;
   }
   const reviewTime = () => (reviewAi
     ? `**Usually within an hour.** It's promised within ${daysText} of paying; if it's later, you get a full refund.`
     : `**Within ${daysText} of paying.** If it's later, you get a full refund.`)
     + `\n\n${REVIEW_TAIL}`;
   const PITCH_FREE = review
-    ? `**Pitching is free; the only paid thing is an optional ${reviewPrice} Pitch Review.** Every pitch gets a reply with or without one.`
-    : "**Pitching is free:** sending a pitch, or any Orbyt form, costs nothing.";
-  // The review in two lines under the price (1.29.0: not the whole paragraph,
-  // which said "Pitching is free" a second time).
+    ? `**Showing your project is free; the only paid thing is an optional ${reviewPrice} Pitch Review**, for feedback before you publish. No money moves between builders and investors through Orbyt.`
+    : "**Orbyt is free:** showing a project, contacting a builder and every form cost nothing, and no money moves through Orbyt.";
+  // The review in two lines under the price (1.29.0: not the whole paragraph).
   const REVIEW_SHORT = (reviewAi
-    ? "A Pitch Review is an AI-written review of your idea (what's strong, what to fix, your next 3 steps), usually within an hour."
-    : `A Pitch Review is a personal review of your idea by a real person at MTRX Horizyn (what's strong, what to fix, your next 3 steps), emailed within ${daysText}.`)
-    + " A grown-up (18+) pays once through Stripe (not a subscription), and gets a full refund if it's late or we can't review the idea.\n\n[Pitch an idea](/orbyt#pitch)";
+    ? "A Pitch Review is an AI-written review of your project (what's strong, what to fix, your next 3 steps), usually within an hour."
+    : `A Pitch Review is a personal review of your project by a real person at MTRX Horizyn (what's strong, what to fix, your next 3 steps), emailed within ${daysText}.`)
+    + " A grown-up (18+) pays once through Stripe (not a subscription), and gets a full refund if it's late or we can't review the idea.\n\n[Get feedback first](/orbyt#pitch)";
   const costAnswer = () => (review ? `${PITCH_FREE}\n\n${REVIEW_SHORT}` : `${PITCH_FREE}\n\n${AFTER_SEND}`);
-  // "How long does it take?", "How fast?" (1.29.0): the whole wait, from
-  // writing the pitch to the reply (and the review, while it's offered).
-  const timeAnswer = () => "**Writing a pitch takes about 2 minutes.** A real person reads it and emails you back within 7 days, even if the answer is no."
+  // "How long does it take?", "How fast?" (1.29.0; 1.31.0: showing a project).
+  const timeAnswer = () => "**Filling in a listing takes a few minutes.** It goes public once MTRX Horizyn has checked it, and we email you when it does."
     + (!review ? "" : reviewAi
       ? `\n\nA Pitch Review (an optional ${reviewPrice} extra) usually comes within an hour, and within ${daysText} at most, or you get a full refund.`
       : `\n\nA Pitch Review (an optional ${reviewPrice} extra) is emailed within ${daysText} of paying, or you get a full refund.`)
-    + "\n\n[Pitch an idea](/orbyt#pitch)";
-  // "How do I submit my idea?" on Orbyt (1.29.0): the form itself.
-  const PITCH_HOW = "**Use Pitch an idea on this page:** your name, your email, the idea's name, one line on what it does, and who it's for. "
-    + "It takes about 2 minutes; then press **Send**. If you're under 13, ask a parent or guardian to send it for you.\n\n[Pitch an idea](/orbyt#pitch)";
-  // "I have an idea for a game" on Orbyt (1.29.0): pitch it here, or plan it first.
-  const PITCH_IT = "Great, you can pitch it right here! **Pitch an idea** takes about 2 minutes: a name, one line on what it does, and who it's for. "
-    + "A real person reads it and replies by email within 7 days, and your idea stays yours.\n\n[Pitch an idea](/orbyt#pitch), or plan it first in [Genesis](/genesis), free.";
+    + "\n\n[Show your project](/orbyt#show)";
+  // "How do I submit my idea?" on Orbyt (1.29.0; 1.31.0): the publish form.
+  const PITCH_HOW = "**Use Show your project on this page:** your project's name, one line, who it's for, a short description, the stage, "
+    + "what you're looking for, an optional https link, a display name and your email (never shown). Tick the three boxes "
+    + "(you're 18 or over, it's your own idea, nothing confidential) and press the button. If you're under 18, ask a parent or "
+    + "guardian to publish it for you.\n\n[Show your project](/orbyt#show)";
+  // "I have an idea for a game" on Orbyt (1.29.0; 1.31.0): build it, then show it.
+  const PITCH_IT = "Great! Plan and build it in [Genesis](/genesis), free, then show it here on Orbyt: investors, partners and future "
+    + "co-founders can contact you directly, and you keep 100% of it.\n\n[Show your project](/orbyt#show)";
 
   // What "Explain this page" says with no key (1.28.0): a short built-in
   // summary of the page, so the button works for everyone. With a key it
@@ -420,7 +421,7 @@
     const list = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
     const open = APPS.filter((a) => a.open).length;
     return "**This is MTRX Horizyn's home page.**\n\n"
-      + "- **Ready today:** [Genesis](/genesis) turns your idea into a plan, free, and [Orbyt](/orbyt) is where you pitch it or work with us.\n"
+      + "- **Ready today:** [Genesis](/genesis) turns your idea into a plan, free, and [Orbyt](/orbyt) is where you show it to investors and partners, or work with us.\n"
       + (names.length ? `- **The apps:** ${list(names)}${open === APPS.length ? ", open now" : open ? "" : ", all in development"}. Each card has **Learn more**, with pictures from its demo.\n` : "")
       + (early ? "- **Get early access** to hear the day each app opens.\n" : "")
       + "- **At the bottom:** About us, and Projects (everything MTRX Horizyn is making).\n\n"
@@ -439,20 +440,20 @@
       + "\n[Start my idea](/genesis#new) or [try an example](/genesis#example).";
   }
   function orbytSummary() {
-    return "**This is Orbyt**, where you work with MTRX Horizyn:\n\n"
-      + `- **Pick a path:** Pitch an idea${early ? ", Early access" : ""}, Partner with us, or Business enquiries (investors, or buying the company or an app).\n`
-      + "- **Write a short note:** about 2 minutes.\n"
-      + "- **A real person replies** by email within 7 days, even if the answer is no.\n"
-      + "- **Before you send** answers who owns your idea (you do) and what happens next.\n"
-      + (review ? `- **Pitch Review:** an optional ${words(d.reviewPrice)} extra after sending. Pitching itself is free.\n` : "")
-      + "\n[Pitch an idea](/orbyt#pitch)";
+    return "**This is Orbyt**, the showcase for projects built in Genesis:\n\n"
+      + "- **Browse projects:** each is its builder's own. Filter by what they're looking for and by stage.\n"
+      + "- **Contact the builder:** your message goes to them by email, and they reply to you directly.\n"
+      + "- **Show your project** (18+): a quick check, then it's public. You keep 100%: MTRX Horizyn takes no cut, and no money moves here.\n"
+      + `- **Work with MTRX Horizyn:** ${early ? "Early access, " : ""}Partner with us, or Business enquiries (investing in MTRX Horizyn, or buying it or an app).\n`
+      + (review ? `- **Pitch Review:** optional ${words(d.reviewPrice)} feedback before you publish. Showing a project is free.\n` : "")
+      + "\n[Show your project](/orbyt#show) or [browse projects](/orbyt#projects).";
   }
   const SUMMARIES = { "/": homeSummary, "/genesis": genesisSummary, "/orbyt": orbytSummary };
 
   // Topics (1.28.0): what a typed question is about, checked first by every
   // built-in answer on the page. A typed question reaches one answer through
   // its `match` words (core 1.4.2); whichever it reaches, these make sure the
-  // words get the right reply ("Is my data safe?", "I'm 13, can I pitch?").
+  // words get the right reply ("Is my data safe?", "I'm 16, can I show my project?").
   // A button pressed (or its own words typed) always gets its own answer.
   // 1.29.0: a greeting may be "yo" or "good morning"; more ways to ask each
   // thing (an age next to "send", "how long does it take", "how do I start a
@@ -497,7 +498,7 @@
       ["time", (t) => /\bhow (long|fast|quick|quickly|soon)\b|\bhow much time\b/.test(t) && !/\b(reply|replies|respond|answer|hear)\b/.test(t), timeAnswer],
       ["cost", /\b(cost|costs|price|pay|paid|much|free|charge|money|fee|fees)\b/, costAnswer],
       ["build", /\b(build|make|create|develop|code)\b.*\b(my|an?|the|our)\b.*\b(app|game|website|site|idea)\b(?!.*\bwithout\b)|\b(build|make) (it|this) for (me|us)\b/, () => BUILD],
-      ["howPitch", (t) => /\bsubmit\b|^(how|where) (do|can|should|would) (i|we) (send|pitch)\b|\bsend (my|an|the|our|a) (idea|pitch)\b/.test(t)
+      ["howPitch", (t) => /\bsubmit\b|^(how|where) (do|can|should|would) (i|we) (send|pitch|show|publish|post|list)\b|\b(send|show|publish|post|list) (my|an|the|our|a) (idea|pitch|project)\b/.test(t)
         && !/\b(after|happens|then|next)\b/.test(t), () => PITCH_HOW],
       ["idea", IDEA_HAD, () => PITCH_IT],
     ],
@@ -542,7 +543,7 @@
     // "Help with my idea": starting, an idea of one's own, an example idea.
     idea: ["start", "begin", "game", "invent", "invention", "plan", "planner", "give", "suggest", "example", "app"],
     apps: ["rankup", "cyberlogix", "omniarmor", "open", "opening", "launch", "release", "coming", "soon", "date", "early", "access"],
-    orbyt: ["orbyt", "pitch", "partner", "invest", "investor", "contact", "work"],
+    orbyt: ["orbyt", "pitch", "showcase", "partner", "invest", "investor", "contact", "work"],
     // Home (1.29.0): "How old do I have to be?", "Is there an age limit?",
     // "I'm 12, can I use this?", on "What is Orbyt?" (the age rule is Orbyt's).
     homeAge: ["old", "age", "limit", "im", "10", "11", "12", "13", "14", "15", "16", "17"],
@@ -553,10 +554,10 @@
       "start", "begin"],
     next: ["next", "step", "steps", "todo", "continue", "tick", "task"],
     spark: ["spark", "sparks", "prompt", "daily", "today", "streak", "challenge"],
-    // "Which form is for me?", and (1.28.0) who may pitch: "I'm 13, can I pitch?"
+    // "Which form is for me?", and (1.28.0) who may show a project: "I'm 16, can I show it?"
     // 1.29.0: the ages themselves are on Orbyt's "Help with my idea" (orbytIdea).
     form: ["form", "path", "investor", "invest", "buy", "business", "partner", "orbyt", "pitch",
-      "im", "age", "old", "young", "younger", "teen", "kid", "child"],
+      "im", "age", "old", "young", "younger", "teen", "kid", "child", "project", "listing", "showcase"],
     after: ["reply", "person", "human", "real", "read", "answer", "email", "hear", "back", "long", "wait", "days", "keep", "delete"],
     // 1.29.0: "Is a human writing my review?", "How fast is the review?",
     // "How long does it take?" ("long" is on "What happens after I send?" too).
@@ -592,8 +593,8 @@
     : path === "/genesis" ? MATCH.idea.filter((w) => w !== "start" && w !== "begin").concat(["saved", "keep", "lose", "lost", "disappear", "gone"])
       : MATCH.idea;
   // While Pitch Review is off, "Is it free?" and the like go to what happens
-  // after sending, which says sending is free.
-  const AFTER = review ? AFTER_SEND : `${AFTER_SEND} Sending is free.`;
+  // after showing a project, which says it is free.
+  const AFTER = review ? AFTER_SEND : `${AFTER_SEND} Showing a project is free.`;
   const CHIPS = {
     "/": [["Which app fits me?", { answer: fitAnswer, match: MATCH.fit }],
       ["What's ready today?", { answer: readyAnswer, match: MATCH.ready }],
@@ -608,7 +609,7 @@
       ["What happens after I send?", { answer: AFTER, match: review ? MATCH.after
         : MATCH.after.filter((w) => w !== "back").concat(["free", "cost", "much", "price", "pay", "take", "fast"]) }],
       review ? ["What's a Pitch Review?", { answer: REVIEW, match: MATCH.review }]
-        : ["Bring a Genesis idea", "How do I pitch a project from Genesis in Orbyt?"]],
+        : ["Bring a Genesis project", "How do I show a project from Genesis on Orbyt?"]],
     "/partners": [["How do partners earn?", "How do CyberLogix AI partners earn?"], ["What can partners see?", "What can a partner see in the partner portal?"],
       ["How do I apply?", "How do I apply to be a partner?"]],
     "/bundle": [["What does it do?", "What does the Kitchen Safety Bundle do?"], ["What does it cost?", "How much does the bundle cost?"],
@@ -623,7 +624,7 @@
   const TASKS = {
     "/": "Help me pick the right MTRX Horizyn app for me: ",
     "/genesis": "Turn today's spark into a project and add 3 first steps",
-    "/orbyt": "Help me write a short, clear note for the Orbyt form about: ",
+    "/orbyt": "Help me write a short, clear listing for the Orbyt showcase about: ",
     "/partners": "Help me write a partner application note for my business: ",
   };
 

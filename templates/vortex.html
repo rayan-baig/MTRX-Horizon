@@ -3,10 +3,10 @@
 <head>
 {% include "_head.html" %}
 <link rel="stylesheet" href="{{ asset('css/vortex.css') }}">
-<title>Orbyt · Work with MTRX Horizyn</title>
-<meta name="description" content="Orbyt, the official place to work with MTRX Horizyn: partner with one of our apps, pitch a business or app idea, get in touch as an investor, or ask about buying the company or an app.">
-<meta property="og:title" content="Orbyt · Work with MTRX Horizyn">
-<meta property="og:description" content="Partner with us, pitch an idea, get in touch as an investor, or ask about buying the company or an app.">
+<title>Orbyt · Projects built in Genesis</title>
+<meta name="description" content="Orbyt: projects built in Genesis, looking for investors, co-founders and partners. Builders keep 100% of their idea and people contact them directly. Also where to partner with MTRX Horizyn's apps, invest in MTRX Horizyn, or ask about buying it or an app.">
+<meta property="og:title" content="Orbyt · Projects built in Genesis">
+<meta property="og:description" content="Built in Genesis: projects looking for investors and partners. Builders keep 100% of their idea, and you contact them directly.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MTRX Horizyn">
 <meta property="og:url" content="{{ canonical }}">
@@ -45,7 +45,7 @@
   {{ app_badge(a) }}<span>{{ a.name }}</span></label>
 {% endfor %}
 {%- endmacro -%}
-{#- Pitch and Partner say this (the forms young people use): the youngest
+{#- Feedback and Partner say this (the forms young people use): the youngest
     visitors send through a grown-up. Investors and Buy don't: nobody young
     is sending those. Early access has its own 18+ tick. -#}
 {%- macro young() -%}
@@ -61,21 +61,19 @@
 {#- Said once each, just before Send: the 7-day reply, and (for ideas)
     that we won't publish or pass it on. -#}
 {%- if kind == "pitch" %}
-{#- A short FAQ above Send (1.17.0), answered from the terms and the
-    privacy page: nothing here promises more than they do. -#}
+{#- The "get feedback first" form (only while Pitch Review is on): a short
+    FAQ above Send, answered from the terms and the privacy page. -#}
 <div class="v-faq" id="faq">
   <p class="v-faq-head">Before you send</p>
   <details class="v-faq-item"><summary>Who owns my idea?</summary>
-    <p>You do. Your idea stays yours: we never take a share of it without a written agreement that you
-      (and a parent or guardian, if you're under 18) sign. Sending it doesn't create a partnership, an
-      agreement or any obligation for either of us.</p></details>
+    <p>You do: 100% of it. Sending it here is private and only so we can give you feedback. It doesn't create a
+      partnership, an agreement or any obligation for either of us, and we never take a share of it.</p></details>
   <details class="v-faq-item"><summary>What happens after I send?</summary>
-    <p>A real person reads it and emails you back, even if the answer is no. If we'd like to hear more,
-      we'll ask in that email. We keep your message only to reply, for up to {{ keep_days }} days, then
-      delete it.</p></details>
-  <details class="v-faq-item"><summary>Will you build it without me?</summary>
-    <p class="v-open-ideas">No. We won't publish or pass on what you send. We may already be working on
-      something similar; if we are, we'll tell you when we reply, so you know where you stand.</p></details>
+    <p>A real person reads it and emails you back, even if you don't add a review. We keep your message only to
+      reply, for up to {{ keep_days }} days, then delete it.</p></details>
+  <details class="v-faq-item"><summary>Is this published?</summary>
+    <p class="v-open-ideas">No. This form is private: we won't publish or pass on what you send. To show your
+      project to investors and partners, use <a href="#show">Show your project</a> instead.</p></details>
   {%- if review %}
   {#- Orbyt Pitch Review (horizon/orbyt_review.py), only while it is on. The
       same promise as the terms: nothing more. -#}
@@ -83,18 +81,18 @@
     {%- if review.ai %}
     {#- AI mode (horizon/orbyt_review_ai.py): it says plainly that AI writes
         it, what goes to the AI service, and that the grown-up agrees. -#}
-    <p>An optional extra you can add after sending your pitch: an AI-written review of your idea, usually
-      within an hour. It says what's strong, what to fix, your next 3 steps, and whether it might fit Orbyt. To
-      write it, the idea you sent (not your name or email) goes to an AI service, and the grown-up who pays agrees
-      to that at checkout. It's one payment of {{ review.price }} (not a subscription). If it isn't with you within
-      {{ review.days }} day{{ 's' if review.days != 1 }}, or we can't review your idea, you get a full refund.
-      Pitching is free, and every pitch gets a reply with or without one.</p></details>
+    <p>An optional extra you can add after sending: an AI-written review of your idea, usually
+      within an hour. It says what's strong, what to fix, your next 3 steps, and whether it's ready to show on
+      Orbyt. To write it, the idea you sent (not your name or email) goes to an AI service, and the grown-up who
+      pays agrees to that at checkout. It's one payment of {{ review.price }} (not a subscription). If it isn't with
+      you within {{ review.days }} day{{ 's' if review.days != 1 }}, or we can't review your idea, you get a full
+      refund. Sending is free, and we reply with or without one.</p></details>
     {%- else %}
-    <p>An optional extra you can add after sending your pitch. A real person at MTRX Horizyn writes you a
-      personal review of your idea: what's strong, what to fix, your next 3 steps, and whether it might fit
-      Orbyt. It's emailed within {{ review.days }} day{{ 's' if review.days != 1 }}, for one payment of
+    <p>An optional extra you can add after sending. A real person at MTRX Horizyn writes you a
+      personal review of your idea: what's strong, what to fix, your next 3 steps, and whether it's ready to show
+      on Orbyt. It's emailed within {{ review.days }} day{{ 's' if review.days != 1 }}, for one payment of
       {{ review.price }} (not a subscription), paid by a grown-up. If it's late, or we can't review your idea,
-      you get a full refund. Pitching is free, and every pitch gets a reply with or without one.</p></details>
+      you get a full refund. Sending is free, and we reply with or without one.</p></details>
     {%- endif %}
   {%- endif %}
 </div>
@@ -119,7 +117,7 @@
   <nav class="mainnav" aria-label="Main">
     <a href="{{ site_url('/') }}">Home</a>
     <a href="{{ app_url('genesis') }}">Genesis</a>
-    <a href="{{ app_url('orbyt') }}" class="active" aria-current="page">Orbyt <small class="orbyt-sub">· Work with MTRX Horizyn</small></a>
+    <a href="{{ app_url('orbyt') }}" class="active" aria-current="page">Orbyt <small class="orbyt-sub">· Showcase</small></a>
     <a href="{{ site_url('/privacy') }}">Privacy</a>
     <a href="{{ site_url('/terms') }}">Terms</a>
     <a href="{{ site_url('/brand') }}">Brand</a>
@@ -131,49 +129,161 @@
   <noscript><p class="panel v-noscript">The forms on this page need JavaScript turned on to send.
     {% if contact %}You can also write to <a href="mailto:{{ contact }}">{{ contact }}</a>.{% endif %}</p></noscript>
 
+  {#- 1.31.0: Orbyt leads with the showcase. Builders show their own Genesis
+      project, keep 100% of it, and people contact them directly
+      (horizon/showcase.py). MTRX Horizyn takes no cut and no money moves. -#}
   <section class="v-hero panel">
     <div class="v-hero-art" aria-hidden="true">
       <span class="v-swirl"><i class="v-ring r1"></i><i class="v-ring r2"></i><i class="v-ring r3"></i><i class="v-core"></i></span>
     </div>
-    {#- On a computer, what a pitch looks like (1.19.0): three short lines,
-        the same ones the Pitch form asks for. A made-up example. -#}
+    {#- On a computer, what a listing looks like: a made-up example. -#}
     <figure class="v-example">
-      <figcaption>Example pitch</figcaption>
+      <figcaption>Example listing</figcaption>
       <dl>
-        <div><dt>Idea</dt><dd>Paw Board</dd></div>
+        <div><dt>Project</dt><dd>Paw Board</dd></div>
         <div><dt>In one line</dt><dd>A noticeboard app for lost pets on my street</dd></div>
-        <div><dt>Who it's for</dt><dd>Neighbours with pets</dd></div>
+        <div><dt>Looking for</dt><dd>Partners and feedback · Prototype</dd></div>
       </dl>
-      <p class="v-example-next"><span aria-hidden="true">✓</span> A real person reads it and replies by email.</p>
-      <a class="v-example-go" href="#pitch">Write mine <span aria-hidden="true">→</span></a>
+      <p class="v-example-next"><span aria-hidden="true">✓</span> People contact the builder directly. The builder keeps 100% of it.</p>
+      <a class="v-example-go" href="#show">Show mine <span aria-hidden="true">→</span></a>
     </figure>
     <div class="v-hero-copy">
-      <p class="eyebrow v-eyebrow">Work with MTRX Horizyn</p>
+      <p class="eyebrow v-eyebrow">The Orbyt showcase</p>
       <h1 class="v-title"><span>Orbyt</span></h1>
-      <p class="v-line">Want to work with MTRX Horizyn? Start here.</p>
-      <p class="v-text">Pick what fits you below, write us a short note, and we'll reply by email. We
-        make RankUp, CyberLogix AI and OmniArmor.ai{% if apps | rejectattr("icon") | list %}, and more{% endif %}.</p>
-      {#- A phone's intro (1.27.0): the note and both promises in one short
-          paragraph, so the first path card, "Pitch an idea", shows whole on
-          the first screen (375x667). -#}
-      <p class="v-intro">Pick what fits you below and write a short note. It takes about 2 minutes, and a real
-        person replies by email.</p>
-      {#- Two promises, not four: the reply time is said once, just above Send. -#}
-      <ul class="v-promises">
-        <li>Takes about 2 minutes</li>
-        <li>A real person replies</li>
-      </ul>
+      <p class="v-line">Built in Genesis: projects looking for investors and partners.</p>
+      <p class="v-text">Builders show their own projects here. Investors, partners and future co-founders browse
+        them and contact the builder directly. It's also where to work with MTRX Horizyn itself.</p>
+      <p class="v-intro">Builders show their own projects. Browse them and contact the builder directly.</p>
+      <div class="cta-row v-hero-go">
+        <a class="btn btn-vortex btn-small" href="#show" data-path-link="show">Show your project <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost btn-small" href="#projects">Browse projects</a>
+      </div>
     </div>
   </section>
 
+  {#- The three plain promises, near the showcase and again in the publish
+      form (horizon/showcase.py holds the words). -#}
+  <ul class="sc-promises" aria-label="How the showcase works">
+    <li class="sc-keep"><b>You keep 100%.</b> {{ showcase.promises.keep }}</li>
+    <li class="sc-money"><b>No money moves here.</b> {{ showcase.promises.money }}</li>
+    <li class="sc-public"><b>It's public.</b> {{ showcase.promises.public }}</li>
+  </ul>
+
+  <section class="sc-show" id="projects" aria-labelledby="sc-title">
+    <div class="sc-head">
+      <h2 class="v-h" id="sc-title">Built in Genesis: projects looking for investors and partners</h2>
+      <p class="v-lede">Each project is its builder's own. Open one to read more and contact the builder: your
+        message goes to them by email, and they reply to you directly.</p>
+    </div>
+    {%- if showcase.listings %}
+    <div class="sc-filters" role="group" aria-label="Filter the projects">
+      <label class="sc-filter"><span>Looking for</span>
+        <select id="sc-looking">
+          <option value="">Anything</option>
+          {% for key, name in showcase.looking.items() %}<option value="{{ key }}">{{ name }}</option>
+          {% endfor %}
+        </select></label>
+      <label class="sc-filter"><span>Stage</span>
+        <select id="sc-stage">
+          <option value="">Any stage</option>
+          {% for key, name in showcase.stages.items() %}<option value="{{ key }}">{{ name }}</option>
+          {% endfor %}
+        </select></label>
+      <p class="sc-count" id="sc-count" role="status"></p>
+    </div>
+    <ul class="sc-cards" id="sc-cards">
+      {% for p in showcase.listings %}
+      <li class="sc-card stage-{{ p.stage }}" id="p-{{ p.id }}" data-id="{{ p.id }}" data-stage="{{ p.stage }}" data-looking="{{ p.looking | join(' ') }}">
+        <div class="sc-card-head">
+          <h3 class="sc-name">{{ p.name }}</h3>
+          <span class="sc-stage">{{ p.stage_name }}</span>
+        </div>
+        <p class="sc-line">{{ p.line }}</p>
+        <ul class="sc-chips" aria-label="Looking for">
+          {% for name in p.looking_names %}<li>{{ name }}</li>{% endfor %}
+        </ul>
+        <p class="sc-by">by <b>{{ p.builder }}</b>{% if p.link %} · <a class="sc-link" href="{{ p.link }}" target="_blank" rel="nofollow ugc noopener noreferrer">{{ p.link | replace('https://', '') | truncate(40, true, '…') }}</a>{% endif %}</p>
+        <details class="sc-more">
+          <summary>Details and contact</summary>
+          <div class="sc-detail">
+            <p class="sc-desc">{{ p.description }}</p>
+            <p class="sc-for"><b>Who it's for:</b> {{ p.audience }}</p>
+            {%- if not showcase.open %}
+            <p class="sc-closed">{{ showcase.contact_closed }}</p>
+            {%- elif p.contact %}
+            <button class="btn btn-vortex btn-small sc-contact-open" type="button" data-contact="{{ p.id }}">Contact the builder</button>
+            {%- else %}
+            <p class="sc-closed">This builder isn't taking messages through Orbyt right now.</p>
+            {%- endif %}
+            <p class="sc-share"><a href="{{ app_url('orbyt', '#p-' ~ p.id) }}">Link to this project</a>, to share</p>
+          </div>
+        </details>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="sc-empty" id="sc-none" hidden>No projects match those filters. <button type="button" class="sc-reset" id="sc-reset">Show them all</button></p>
+    {%- else %}
+    <div class="sc-empty panel">
+      <p><b>No projects here yet.</b> Built something in Genesis? Be the first to show it.</p>
+      <a class="btn btn-vortex btn-small" href="#show">Show your project <span aria-hidden="true">→</span></a>
+    </div>
+    {%- endif %}
+
+    {%- if showcase.open and showcase.listings %}
+    {#- One contact form, moved into whichever project is opened. Sent only
+        when Send is pressed, to /api/showcase/contact. The builder's email is
+        never on this page: the server relays the message. -#}
+    <form class="v-form sc-contact" id="sc-contact" novalidate hidden>
+      <p class="sc-contact-head">Contact the builder of <b id="sc-contact-to"></b></p>
+      <div class="v-grid">
+        <label class="v-field"><span class="v-label">Your name</span>
+          <input name="name" type="text" maxlength="{{ showcase.limits.contact_name }}" autocomplete="name">
+          <small class="v-msg" data-msg-for="name"></small></label>
+        <label class="v-field"><span class="v-label">Organisation <em class="v-optional">optional</em></span>
+          <input name="organisation" type="text" maxlength="{{ showcase.limits.organisation }}" autocomplete="organization">
+          <small class="v-msg" data-msg-for="organisation"></small></label>
+        <label class="v-field v-wide"><span class="v-label">Your email</span>
+          <input name="email" type="email" maxlength="{{ showcase.limits.email }}" autocomplete="email" autocapitalize="off" spellcheck="false" inputmode="email">
+          <small class="v-msg" data-msg-for="email"></small></label>
+        <fieldset class="v-field v-wide">
+          <legend class="v-label">I'm</legend>
+          <div class="v-chips">
+            {% for key, name in showcase.roles.items() %}<label class="v-chip"><input type="radio" name="role" value="{{ key }}"><span>{{ 'an investor' if key == 'investor' else 'a partner' if key == 'partner' else 'something else' }}</span></label>
+            {% endfor %}
+          </div>
+          <small class="v-msg" data-msg-for="role"></small>
+        </fieldset>
+        <label class="v-field v-wide"><span class="v-label">Message <small class="v-count" data-count-for="message"></small></span>
+          <textarea name="message" rows="5" maxlength="{{ showcase.limits.message }}" placeholder="Who you are, and what you'd like to talk about."></textarea>
+          <small class="v-msg" data-msg-for="message"></small></label>
+      </div>
+      <div class="v-trap" aria-hidden="true">
+        <label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <p class="v-error" data-error role="alert"></p>
+      <div class="v-send">
+        <button class="btn btn-vortex" type="submit">Send to the builder <span aria-hidden="true">→</span></button>
+        <p class="v-private">Your message goes to the builder by email, with your email as the reply address. We
+          don't keep the message, and the builder's email stays private. MTRX Horizyn isn't part of any deal.
+          <a href="{{ site_url('/privacy#showcase') }}">Privacy</a></p>
+      </div>
+      <p class="sc-sent" id="sc-contact-sent" role="status"></p>
+    </form>
+    {%- endif %}
+  </section>
+
+  <div class="v-paths-head">
+    <h2 class="v-paths-title">Show yours, or work with MTRX Horizyn</h2>
+    <a class="v-browse" href="#projects">Browse projects <span aria-hidden="true">↑</span></a>
+  </div>
   <nav class="v-paths{% if early %} with-early{% endif %}" aria-label="Choose a path">
-    <a class="v-path path-pitch" href="#pitch" data-path="pitch">
+    <a class="v-path path-show" href="#show" data-path="show">
       <span class="v-path-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.2 6.6 6.8.2-5.4 4.2 1.9 6.6L12 16.2 6.5 20.1l1.9-6.6L3 9.3l6.8-.2z"/></svg></span>
-      <span class="v-path-text"><small class="v-who">I have an idea</small><b>Pitch an idea</b>
-        <span>Tell us about a business or app idea, or bring one from Genesis.</span></span>
-      <em class="v-path-go">Pitch <span aria-hidden="true">→</span></em>
+      <span class="v-path-text"><small class="v-who">I built something in Genesis</small><b>Show your project</b>
+        <span>Put it in front of investors and partners. You keep 100% of it.</span></span>
+      <em class="v-path-go">Show <span aria-hidden="true">→</span></em>
     </a>
-    {#- Early access sits beside Pitch while the list is open: it is a
+    {#- Early access sits beside Show while the list is open: it is a
         separate page (/early-access), not one of Orbyt's forms. -#}
     {%- if early %}
     <a class="v-path path-early" href="{{ site_url('/early-access') }}">
@@ -192,15 +302,15 @@
   </nav>
 
   {#- On a phone, one line (1.17.0): the three steps' names only. -#}
-  <ol class="v-how" id="v-choose" aria-label="How Orbyt works">
-    <li><b>1</b><span><strong>Pick a path</strong> <em class="v-how-more">The one that sounds most like you.</em></span></li>
-    <li><b>2</b><span><strong>Write a short note</strong> <em class="v-how-more">Your name, email and a few lines.</em></span></li>
-    <li><b>3</b><span><strong>We reply by email</strong> <em class="v-how-more">A yes, a no, or a question back, from a real person.</em></span></li>
+  <ol class="v-how" id="v-choose" aria-label="How the showcase works">
+    <li><b>1</b><span><strong>Build it in Genesis</strong> <em class="v-how-more">Free, in your own browser.</em></span></li>
+    <li><b>2</b><span><strong>Show it on Orbyt</strong> <em class="v-how-more">A quick check, then it's public.</em></span></li>
+    <li><b>3</b><span><strong>People contact you</strong> <em class="v-how-more">By email. You reply to them directly.</em></span></li>
   </ol>
 
   {#- Investors and buying come after the main paths (most visitors are here
-      to pitch an idea or try the apps), folded into one row: "Business
-      enquiries", with a button for each. -#}
+      to show or browse projects, or try the apps), folded into one row:
+      "Business enquiries", with a button for each. -#}
   <nav class="v-paths v-paths-more" aria-label="Other ways to talk to us">
     <p class="v-paths-other">Other ways to talk to us</p>
     <div class="v-path v-path-small v-business path-business">
@@ -252,30 +362,123 @@
     </form>
   </section>
 
-  <section class="panel v-panel path-pitch" id="v-pitch" hidden>
-    <p class="eyebrow v-kicker">Pitch an idea</p>
-    <h2 class="v-h">Tell us your idea</h2>
-    <p class="v-lede">For anyone with a business or app idea. A name, one line on what it does and
-      who it's for is plenty to start. We read every idea, and email you if we'd like to hear more.</p>
-    {{ young() }}
+  {#- Show your project: the publish form (horizon/showcase.py). Open only
+      while the site's email works, so every builder gets their private
+      manage link; otherwise it says plainly that publishing is closed. -#}
+  <section class="panel v-panel path-show" id="v-show" hidden>
+    <p class="eyebrow v-kicker">Show your project</p>
+    <h2 class="v-h">Show it on Orbyt</h2>
+    <p class="v-lede">Post your Genesis project for investors, partners and future co-founders to find. After a
+      quick check it's public, and people contact you through Orbyt without seeing your email.</p>
+    <ul class="sc-promises sc-promises-form">
+      <li class="sc-keep"><b>You keep 100%.</b> {{ showcase.promises.keep }}</li>
+      <li class="sc-money"><b>No money moves here.</b> {{ showcase.promises.money }}</li>
+      <li class="sc-public"><b>It's public.</b> {{ showcase.promises.public }}</li>
+    </ul>
+    {%- if not showcase.open %}
+    <p class="v-notice sc-closed-note" id="sc-closed">{{ showcase.closed }}</p>
+    {%- else %}
+    <p class="v-young sc-adult">You need to be 18 or over to publish, because investors and strangers can contact
+      you. If you're under 18, ask a parent or guardian to publish it for you.</p>
     <div class="v-genesis">
       <button class="btn btn-ghost btn-small v-genesis-btn" type="button" id="v-from-genesis">
         <span class="v-genesis-spark" aria-hidden="true"></span>Bring a project from Genesis</button>
       <p class="v-genesis-note" id="v-genesis-note" role="status"></p>
       <div class="v-genesis-list" id="v-genesis-list" hidden></div>
     </div>
+    <form class="v-form sc-publish" id="sc-publish" novalidate>
+      <div class="v-grid">
+        <label class="v-field v-wide"><span class="v-label">Project name</span>
+          <input name="name" type="text" maxlength="{{ showcase.limits.name }}" autocomplete="off" placeholder="e.g. Paw Board">
+          <small class="v-msg" data-msg-for="name"></small></label>
+        <label class="v-field v-wide"><span class="v-label">One-line pitch <small class="v-count" data-count-for="line"></small></span>
+          <input name="line" type="text" maxlength="{{ showcase.limits.line }}" autocomplete="off" placeholder="e.g. Lost pet finder">
+          <small class="v-msg" data-msg-for="line"></small></label>
+        <label class="v-field v-wide"><span class="v-label">Who it's for <small class="v-count" data-count-for="audience"></small></span>
+          <input name="audience" type="text" maxlength="{{ showcase.limits.audience }}" autocomplete="off" placeholder="e.g. Pet owners">
+          <small class="v-msg" data-msg-for="audience"></small></label>
+        <label class="v-field v-wide"><span class="v-label">Short description <small class="v-count" data-count-for="description"></small></span>
+          <textarea name="description" rows="5" maxlength="{{ showcase.limits.description }}" placeholder="What it does, what you've built so far, and what you'd like help with. Nothing confidential."></textarea>
+          <small class="v-msg" data-msg-for="description"></small></label>
+        <fieldset class="v-field v-wide">
+          <legend class="v-label">Stage</legend>
+          <div class="v-chips">
+            {% for key, name in showcase.stages.items() %}<label class="v-chip"><input type="radio" name="stage" value="{{ key }}"><span>{{ name }}</span></label>
+            {% endfor %}
+          </div>
+          <small class="v-msg" data-msg-for="stage"></small>
+        </fieldset>
+        <fieldset class="v-field v-wide">
+          <legend class="v-label">Looking for</legend>
+          <div class="v-chips">
+            {% for key, name in showcase.looking.items() %}<label class="v-chip"><input type="checkbox" name="looking" value="{{ key }}"><span>{{ name }}</span></label>
+            {% endfor %}
+          </div>
+          <small class="v-msg" data-msg-for="looking"></small>
+        </fieldset>
+        <label class="v-field v-wide"><span class="v-label">Link <em class="v-optional">optional, https:// only</em></span>
+          <input name="link" type="url" maxlength="{{ showcase.limits.link }}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" placeholder="https://">
+          <small class="v-msg" data-msg-for="link"></small></label>
+        <label class="v-field"><span class="v-label">Your display name</span>
+          <input name="builder" type="text" maxlength="{{ showcase.limits.builder }}" autocomplete="nickname" placeholder="Shown on the listing">
+          <small class="v-msg" data-msg-for="builder"></small></label>
+        <label class="v-field"><span class="v-label">Your email <em class="v-optional">never shown</em></span>
+          <input name="email" type="email" maxlength="{{ showcase.limits.email }}" autocomplete="email" autocapitalize="off" spellcheck="false" inputmode="email">
+          <small class="v-msg" data-msg-for="email"></small></label>
+      </div>
+      <div class="sc-ticks">
+        <label class="v-review-tick"><input type="checkbox" name="adult"> I'm 18 or over</label>
+        <small class="v-msg" data-msg-for="adult"></small>
+        <label class="v-review-tick"><input type="checkbox" name="rights"> This is my own idea and I have the right to share it</label>
+        <small class="v-msg" data-msg-for="rights"></small>
+        <label class="v-review-tick"><input type="checkbox" name="public_ok"> I haven't included anything confidential: I know this is public</label>
+        <small class="v-msg" data-msg-for="public_ok"></small>
+      </div>
+      <div class="v-trap" aria-hidden="true">
+        <label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <p class="v-error" data-error role="alert"></p>
+      <div class="v-send">
+        <button class="btn btn-vortex" type="submit">Send for a quick check <span aria-hidden="true">→</span></button>
+        <p class="v-private">Your email is never shown. We use it only to send you your private manage link and the
+          messages people send you. <a href="{{ site_url('/privacy#showcase') }}">Privacy</a> ·
+          <a href="{{ site_url('/terms#showcase') }}">Terms</a></p>
+      </div>
+      {%- if review %}
+      <p class="sc-feedback">Want feedback before you publish? <a href="#pitch">Get a Pitch Review</a> first.</p>
+      {%- endif %}
+    </form>
+    <div class="sc-received" id="sc-received" hidden>
+      <h3 class="v-sent-title">Received.</h3>
+      <p class="v-sent-line" id="sc-received-line" role="status"></p>
+      <p class="v-sent-small">Check your spam folder if the email doesn't arrive in a few minutes.</p>
+    </div>
+    {%- endif %}
+  </section>
+
+  {%- if review %}
+  {#- Get feedback first: a private form for the paid Pitch Review
+      (horizon/orbyt_review.py), on the page only while Pitch Review is on.
+      Nothing here is published. -#}
+  <section class="panel v-panel path-pitch" id="v-pitch" hidden>
+    <p class="eyebrow v-kicker">Get feedback first</p>
+    <h2 class="v-h">Get feedback on your listing before you publish</h2>
+    <p class="v-lede">Send us your project's name, one line and who it's for, privately, then add a Pitch Review:
+      what's strong, what to fix and your next 3 steps. It isn't published, and you keep 100% of your idea.</p>
+    {{ young() }}
     <form class="v-form" data-kind="pitch" novalidate>
       <div class="v-grid">
         {{ field("pitch", "name", "Your name", limits.name, "name") }}
         {{ field("pitch", "email", "Email", limits.email, "email", kind_of="email") }}
-        {{ field("pitch", "idea", "Idea name", limits.idea, wide=true, placeholder="e.g. Nova") }}
+        {{ field("pitch", "idea", "Project name", limits.idea, wide=true, placeholder="e.g. Nova") }}
         {{ field("pitch", "pitch", "One-line pitch", limits.pitch, wide=true, placeholder="e.g. Homework reminders") }}
         {{ field("pitch", "audience", "Who it's for", limits.audience, wide=true, placeholder="e.g. Students") }}
-        {{ message("Message", "Anything else: what you've done so far, and what you'd like from us.", required=false) }}
+        {{ message("Message", "Anything else: what you've done so far, and what you'd like feedback on.", required=false) }}
       </div>
       {{ send_row("pitch") }}
     </form>
   </section>
+  {%- endif %}
 
   <section class="panel v-panel path-invest" id="v-invest" hidden>
     <p class="eyebrow v-kicker">Investors</p>
@@ -329,7 +532,7 @@
     <div class="v-next" id="v-next">
       <p class="v-next-head">While you wait</p>
       <a class="v-next-link path-pitch" data-next="pitch" href="{{ app_url('genesis') }}" hidden>
-        <b>Keep building your idea in Genesis</b><span>Tick off small steps from Spark to Launch, free.</span></a>
+        <b>Keep building your project in Genesis</b><span>Then show it on Orbyt when it's ready.</span></a>
       <a class="v-next-link path-partner" data-next="partner" href="{{ site_url('/partners') }}" hidden>
         <b>See how partners earn with CyberLogix AI</b><span>For repair firms, food safety advisers and kitchen suppliers.</span></a>
       <a class="v-next-link path-invest path-buy" data-next="invest buy" href="#our-apps" hidden>
@@ -338,7 +541,7 @@
     {%- if review %}
     {#- Orbyt Pitch Review, offered only after a pitch is sent, and only while
         it is on: vortex.js shows it when the server sent a ticket for this
-        pitch. Pitching stays free; this is an optional extra, so it comes
+        pitch. Sending stays free; this is an optional extra, so it comes
         after the confirmation and "While you wait" (1.23.0), never first.
         Coming back from cancelling Stripe's checkout shows it again, under
         "Your pitch was sent. Checkout was cancelled, and nothing was charged." -#}
@@ -346,8 +549,8 @@
       <p class="v-review-head">Optional extra: a Pitch Review</p>
       {%- if review.ai %}
       <p class="v-review-line">Your pitch is sent and gets a reply either way. If you'd also like a review of your
-        idea now, get an AI-written review: what's strong, what to fix, and your next 3 steps (and whether it
-        might fit Orbyt), usually within an hour. One payment of {{ review.price }}, not a subscription.</p>
+        idea now, get an AI-written review: what's strong, what to fix, and your next 3 steps (and whether
+        it's ready to show on Orbyt), usually within an hour. One payment of {{ review.price }}, not a subscription.</p>
       <p class="v-review-adult"><b>A grown-up pays.</b> If you're under 18, ask a parent or guardian: checkout is
         theirs, and the review goes to the email they use there.</p>
       <p class="v-review-adult"><b>Written by AI.</b> To write it, the idea you sent (its name, pitch and details,
@@ -357,7 +560,7 @@
       {%- else %}
       <p class="v-review-line">Your pitch is sent and gets a reply either way. If you'd also like a personal review
         of your idea, a real person at MTRX Horizyn writes one: what's strong, what to fix, and your next 3 steps
-        (and whether it might fit Orbyt). Emailed within {{ review.days }} day{{ 's' if review.days != 1 }}.
+        (and whether it's ready to show on Orbyt). Emailed within {{ review.days }} day{{ 's' if review.days != 1 }}.
         One payment of {{ review.price }}, not a subscription.</p>
       <p class="v-review-adult"><b>A grown-up pays.</b> If you're under 18, ask a parent or guardian: checkout is
         theirs, and the review goes to the email they use there.</p>
@@ -431,8 +634,8 @@
   {%- else %}
   <section class="panel v-catalog-empty" id="our-apps">
     <h2 class="v-h">Our apps</h2>
-    <p class="v-lede">Our apps will be listed here while they're open to the public. You can still pitch an
-      idea or get in touch above.</p>
+    <p class="v-lede">Our apps will be listed here while they're open to the public. You can still show your
+      project or get in touch above.</p>
   </section>
   {%- endif %}
 </main>
@@ -445,6 +648,8 @@
 
 <script src="{{ asset('js/genesis-store.js') }}" defer></script>
 <script src="{{ asset('js/vortex-form.js') }}" defer></script>
+<script src="{{ asset('js/showcase-form.js') }}" defer></script>
+<script src="{{ asset('js/showcase.js') }}" defer></script>
 <script src="{{ asset('js/vortex.js') }}" defer></script>
 {% include "_pilot.html" %}
 </body>

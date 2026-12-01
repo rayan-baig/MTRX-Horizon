@@ -218,32 +218,33 @@
     }
   }
 
-  /* ---------------- Orbyt: pick a path → note → sent (pretend) --------- */
+  /* ---------------- Orbyt: browse a project → contact the builder (pretend) --------- */
   function orbyt() {
     clear();
-    say("Step 1 of 3: what do you want to do?");
-    var paths = [["💡", "I have an idea"], ["🚀", "I want to try the apps"], ["🤝", "I run a business"]];
+    say("Step 1 of 3: builders show their own projects. Pick one to look at.");
+    var projects = [["🐾", "Paw Board", "A noticeboard app for lost pets on my street"],
+      ["💧", "Sip", "Reminds kids to drink water"], ["📚", "Shelf Swap", "Swap books with your neighbours"]];
     var list = el("div", "ob-paths");
-    paths.forEach(function (p) {
-      list.appendChild(btn(p[0] + " " + p[1], "btn-outline ob-path", function () { note(p[1]); }));
+    projects.forEach(function (p) {
+      list.appendChild(btn(p[0] + " " + p[1], "btn-outline ob-path", function () { note(p[1], p[2]); }));
     });
     screen.appendChild(list);
-    function note(path) {
+    function note(name, line) {
       screen.textContent = "";
-      screen.appendChild(el("b", "ob-pick", path));
-      say("Step 2 of 3: write one short line (this demo doesn't send anything).");
+      screen.appendChild(el("b", "ob-pick", name + ": " + line));
+      say("Step 2 of 3: write the builder a short message (this demo doesn't send anything).");
       var ta = el("textarea"); ta.rows = 3; ta.maxLength = 140;
-      ta.placeholder = "e.g. An app that reminds kids to drink water";
-      ta.setAttribute("aria-label", "Your note");
+      ta.placeholder = "e.g. I'd like to hear more about your plans";
+      ta.setAttribute("aria-label", "Your message");
       screen.appendChild(ta);
       bar.textContent = "";
       bar.appendChild(btn("Send (pretend)", "btn-solid", function () {
         screen.textContent = "";
         var ok = el("div", "ob-sent");
         ok.appendChild(el("b", null, "Sent. ✓"));
-        ok.appendChild(el("p", null, "In the real Orbyt, a real person reads it and replies within 7 days."));
+        ok.appendChild(el("p", null, "In the real Orbyt, your message goes to the builder by email, and they reply to you directly. The builder keeps 100% of their idea."));
         screen.appendChild(ok);
-        say("Step 3 of 3: that's Orbyt! Ready to send a real one?");
+        say("Step 3 of 3: that's Orbyt! Ready to see the real projects, or show yours?");
         bar.textContent = "";
         var real = el("a", "btn btn-solid", "Open the real Orbyt →");
         real.href = stage.getAttribute("data-orbyt");

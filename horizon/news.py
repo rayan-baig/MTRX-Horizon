@@ -26,7 +26,7 @@ NEWS = [
     {"date": "2026-11-22", "who": "Orbyt", "dot": "blue", "source": "MTRX Horizyn 1.17.0",
      "text": "Short answers before you send: who owns your idea, and what happens next.",
      "headline": "Short answers before you send",
-     "href": "/orbyt#pitch"},
+     "href": "/orbyt"},
     {"date": "2026-11-21", "who": "CyberLogix AI", "dot": "blue", "source": "CyberLogix AI 3.24.0",
      "text": "Pilot answers what a café asks most: which fridges need me, and is the food still OK?",
      "headline": "Pilot answers a café's top questions",

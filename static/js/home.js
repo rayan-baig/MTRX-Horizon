@@ -40,8 +40,8 @@
   ] : []).concat(orbytLink ? [
     // Their addresses as the page links them ("/genesis", or their own once moved).
     ["Genesis", "Turn your idea into a launch", genesisLink ? genesisLink.getAttribute("href") : "/genesis", "genesis idea start project launch"],
-    ["Orbyt", "Work with MTRX Horizyn: pitch an idea, partner with us, or talk to us", orbytLink.getAttribute("href"),
-      "vortex partner partnership business resell integrate pitch idea investor invest contact buy acquire purchase"],
+    ["Orbyt", "Show your Genesis project to investors and partners, or work with MTRX Horizyn", orbytLink.getAttribute("href"),
+      "vortex showcase show publish project partner partnership business resell integrate pitch idea investor invest contact buy acquire purchase"],
     ["Kitchen Safety Bundle", "CyberLogix AI and OmniArmor.ai together for kitchens", "/bundle",
       "bundle kitchen safety restaurant cafe pharmacy school fridge freezer alarm checklist inspection temperature"],
     ["Partners", "Recommend CyberLogix AI to the shops you visit and earn a share", "/partners",
