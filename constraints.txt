@@ -3,11 +3,11 @@
 # pull in too, so a deploy next month installs the same code as today.
 # Regenerate after changing requirements.txt:
 #   uv pip compile requirements.txt --python-version 3.13 --python-platform linux --no-header -o constraints.txt
-annotated-doc==0.0.5
+annotated-doc==0.0.7
     # via fastapi
 annotated-types==0.8.0
     # via pydantic
-anthropic==2.5.0
+anthropic==2.14.0
     # via -r requirements.txt
 anyio==4.16.0
     # via
@@ -16,21 +16,21 @@ anyio==4.16.0
     #   starlette
 cffi==2.1.1
     # via cryptography
-click==8.5.0
+click==8.5.1
     # via uvicorn
 cryptography==50.0.2
     # via -r requirements.txt
 docstring-parser==0.18.0
     # via anthropic
-fastapi==0.162.0
+fastapi==0.165.0
     # via -r requirements.txt
 h11==0.16.0
     # via
     #   httpcore2
     #   uvicorn
-httpcore2==2.16.0
+httpcore2==2.16.2
     # via httpx2
-httpx2==2.16.0
+httpx2==2.16.2
     # via anthropic
 idna==3.20
     # via
@@ -38,7 +38,7 @@ idna==3.20
     #   httpx2
 jinja2==3.1.6
     # via -r requirements.txt
-jiter==0.18.0
+jiter==0.19.0
     # via anthropic
 markupsafe==3.0.4
     # via jinja2
@@ -48,11 +48,11 @@ opentelemetry-api==1.45.2
     #   fastapi
 pycparser==3.12
     # via cffi
-pydantic==2.14.2
+pydantic==2.14.4
     # via
     #   anthropic
     #   fastapi
-pydantic-core==2.50.2
+pydantic-core==2.50.5
     # via pydantic
 qrcode==8.2
     # via -r requirements.txt
@@ -73,7 +73,7 @@ typing-extensions==4.16.0
     #   pydantic
     #   pydantic-core
     #   typing-inspection
-typing-inspection==0.4.4
+typing-inspection==0.4.5
     # via
     #   fastapi
     #   pydantic
