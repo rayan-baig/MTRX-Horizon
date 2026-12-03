@@ -678,7 +678,7 @@ def test_terms_and_privacy_describe_the_showcase(client, mail):
     for words in ("You keep all the rights to your idea and your listing",
                   "give MTRX Horizyn permission only to show your listing on this site, until you remove it",
                   "We may decline, hide or remove any listing", "Nothing on Orbyt is an offer to sell or buy shares",
-                  "no money moves through this site", "Any conversation or deal is between the builder",
+                  "no money moves through Orbyt", "Any conversation or deal is between the builder",
                   "You must be 18 or over to publish a listing"):
         assert words in terms, words
     # The words about messages to MTRX Horizyn itself stay.

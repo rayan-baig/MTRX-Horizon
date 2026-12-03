@@ -535,7 +535,7 @@ def test_home_main_button_is_start_my_idea_and_a_computer_shows_ready_today(site
             tilesTop: tiles.map(t => Math.round(t.top)), first: first.firstChild.textContent.trim(), primary: first.classList.contains('btn-primary'),
             facts: [...document.querySelectorAll('.facts > li')].filter(l => getComputedStyle(l).display !== 'none').map(l => (l.querySelector('.fact-k') || l).textContent.trim()),
             tall: document.documentElement.scrollHeight, view: innerHeight }; }""")
-        assert at["ready"] != "none" and len(at["tilesTop"]) == 2 and at["tilesTop"][0] == at["tilesTop"][1], (width, at)
+        assert at["ready"] != "none" and len(at["tilesTop"]) == 3 and len(set(at["tilesTop"])) == 1, (width, at)
         assert at["first"] == "Start my idea (free)" and at["primary"], (width, at)
         assert at["copy"] <= at["hero"] + 1, (width, at)
         assert at["tall"] <= at["view"], (width, at)

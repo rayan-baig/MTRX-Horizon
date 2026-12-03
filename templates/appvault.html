@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+<link rel="stylesheet" href="{{ asset('css/vortex.css') }}">
+<link rel="stylesheet" href="{{ asset('css/appvault.css') }}">
+<title>AppVault · Finished apps, sold by their builders</title>
+<meta name="description" content="AppVault: finished apps sold by the people who built them. Buyers get a download or a web-app link and a licence key. Builders keep {{ keep }}% of each sale (minus Stripe's card fees); MTRX Horizyn takes {{ fee }}% and nothing else.">
+<meta property="og:title" content="AppVault · Finished apps, sold by their builders">
+<meta property="og:description" content="Finished apps, sold by the people who built them. Builders keep {{ keep }}% of each sale; MTRX Horizyn takes {{ fee }}%.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MTRX Horizyn">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ base }}/static/img/logo-512.png">
+<link rel="canonical" href="{{ canonical }}">
+</head>
+<body class="legal-page vortex-page appvault-page">
+{#- AppVault (horizon/appvault.py): builders list and sell finished apps.
+    Apps never run on this site: buyers get a download and/or the builder's
+    web-app link, plus a licence key. Every word a builder typed is placed
+    by Jinja's escaping or with textContent, never as HTML. The forms have
+    no action: the page's script sends them. -#}
+<div class="sky" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="{{ site_url('/') }}" aria-label="MTRX Horizyn home">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">
+      <span class="wordmark">MTRX <b>HORIZYN</b></span>
+      <span class="tagline">One vision. Infinite possibilities.</span>
+    </span>
+  </a>
+  <nav class="mainnav" aria-label="Main">
+    <a href="{{ site_url('/') }}">Home</a>
+    <a href="{{ app_url('genesis') }}">Genesis</a>
+    <a href="{{ app_url('orbyt') }}">Orbyt</a>
+    <a href="{{ app_url('appvault') }}" class="active" aria-current="page">AppVault</a>
+    <a href="{{ site_url('/privacy') }}">Privacy</a>
+    <a href="{{ site_url('/terms') }}">Terms</a>
+  </nav>
+  <a class="v-home" href="{{ site_url('/') }}">Home</a>
+</header>
+
+<main class="vortex appvault" id="appvault" data-selling="{{ '1' if selling else '' }}" data-fee="{{ fee }}"
+  data-home="{{ app_url('appvault') }}" data-max-mb="{{ max_mb }}">
+  <noscript><p class="panel v-noscript">Searching, buying and the forms on this page need JavaScript turned on.
+    You can still read about each app below.</p></noscript>
+
+  <section class="v-hero panel av-hero">
+    <div class="v-hero-copy">
+      <p class="eyebrow v-eyebrow">The app library</p>
+      <h1 class="v-title"><span>AppVault</span></h1>
+      <p class="v-line">Finished apps, sold by the people who built them.</p>
+      <p class="v-text">Builders list their finished apps here. Buyers get a download or a web-app link, and a
+        licence key. Apps never run on this site.</p>
+      <div class="cta-row v-hero-go">
+        <a class="btn btn-vortex btn-small" href="#browse">Browse apps</a>
+        <a class="btn btn-ghost btn-small" href="#sell">Sell your app <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  {#- The money, plainly (horizon/appvault.py holds the words and the fee). -#}
+  <ul class="sc-promises av-promises" aria-label="How AppVault works">
+    <li class="sc-keep"><b>You keep {{ keep }}%.</b> {{ words.keep }}</li>
+    <li class="sc-money"><b>We take {{ fee }}%.</b> {{ words.cut }}</li>
+    <li class="sc-public"><b>You're the seller.</b> {{ words.seller }}</li>
+  </ul>
+  <p class="av-orbyt" id="av-orbyt">{{ words.orbyt }} <a href="{{ app_url('orbyt') }}">Go to Orbyt</a></p>
+
+  <section class="sc-show av-browse" id="browse" aria-labelledby="av-title">
+    <div class="sc-head">
+      <h2 class="v-h" id="av-title">Browse apps</h2>
+      <p class="v-lede">Each app is its builder's own, and they look after it. Open one to see what you get.</p>
+    </div>
+    {%- if not selling %}
+    <p class="v-notice av-closed" id="av-selling-closed">{{ words.selling_closed }}</p>
+    {%- endif %}
+    <div class="sc-filters av-filters" role="group" aria-label="Search and filter the apps">
+      <label class="sc-filter av-search"><span>Search</span>
+        <input id="av-q" type="search" maxlength="60" autocomplete="off" placeholder="Name or what it does"></label>
+      <label class="sc-filter"><span>Category</span>
+        <select id="av-category">
+          <option value="">Any</option>
+          {% for k, name in categories.items() %}<option value="{{ k }}">{{ name }}</option>{% endfor %}
+        </select></label>
+      <label class="sc-filter"><span>Platform</span>
+        <select id="av-platform">
+          <option value="">Any</option>
+          {% for k, name in platforms.items() %}<option value="{{ k }}">{{ name }}</option>{% endfor %}
+        </select></label>
+      <label class="sc-filter"><span>Price</span>
+        <select id="av-price">
+          <option value="">Any</option>
+          {% for k, name in price_types.items() %}<option value="{{ k }}">{{ name }}</option>{% endfor %}
+        </select></label>
+      <p class="sc-count" id="av-count" role="status"></p>
+    </div>
+    {%- if listings %}
+    <ul class="sc-cards av-cards" id="av-cards">
+      {% for a in listings %}
+      <li class="sc-card av-card" id="a-{{ a.id }}" data-id="{{ a.id }}" data-category="{{ a.category }}"
+        data-platforms="{{ a.platforms | join(' ') }}" data-price="{{ a.price_type }}">
+        <div class="sc-card-head">
+          <h3 class="sc-name">{{ a.name }}</h3>
+          <span class="av-price">{{ a.price }}</span>
+        </div>
+        <p class="sc-line">{{ a.line }}</p>
+        <p class="av-meta">{{ a.category_name }} · {{ a.platform_names | join(', ') }}</p>
+        <p class="sc-by">by <b>{{ a.builder }}</b></p>
+        <a class="btn btn-ghost btn-small av-open" href="#a-{{ a.id }}" data-open="{{ a.id }}">See the app</a>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="sc-empty" id="av-none" hidden>No apps match that. <button type="button" class="sc-reset" id="av-reset">Show them all</button></p>
+    {%- else %}
+    <div class="sc-empty panel av-empty" id="av-empty">
+      <p>No apps on AppVault yet. Built something finished? <a href="#sell">Be the first to sell it here.</a></p>
+    </div>
+    {%- endif %}
+  </section>
+
+  {#- One app's details, filled in by the script from /api/appvault/apps
+      when the address ends #a-<id>, so each app has a link to share. -#}
+  <section class="panel av-detail" id="av-detail" hidden aria-labelledby="av-d-name" tabindex="-1">
+    <button class="btn btn-ghost btn-small av-back" type="button" id="av-back">← All apps</button>
+    <div class="av-d-head">
+      <h2 class="v-h" id="av-d-name"></h2>
+      <span class="av-price" id="av-d-price"></span>
+    </div>
+    <p class="v-lede" id="av-d-line"></p>
+    <p class="av-meta" id="av-d-meta"></p>
+    <p class="sc-by">by <b id="av-d-builder"></b></p>
+    <p class="sc-desc av-d-desc" id="av-d-desc"></p>
+    <h3 class="av-h3">What you get</h3>
+    <ul class="av-get" id="av-d-get"></ul>
+    <p class="av-sha" id="av-d-sha" hidden>SHA-256 of the file, to check your download:
+      <code class="av-hash" id="av-d-hash"></code></p>
+    <p class="av-support" id="av-d-support"></p>
+
+    <div class="av-buy" id="av-d-buy" hidden>
+      <label class="v-review-tick"><input type="checkbox" id="av-buy-adult"> I'm 18 or over, or a parent or
+        guardian has said yes</label>
+      <p class="v-error" id="av-buy-error" role="alert"></p>
+      <button class="btn btn-vortex" type="button" id="av-buy-go">Buy</button>
+      <p class="v-private av-buy-note">You pay the app's builder through Stripe; they're the seller. AppVault takes
+        {{ fee }}% of the price. Monthly subscriptions can be cancelled any time in My AppVault.</p>
+    </div>
+    <p class="v-notice av-closed" id="av-d-closed" hidden>{{ words.selling_closed }}</p>
+
+    <form class="v-form av-free" id="av-free" novalidate hidden>
+      <p class="av-free-head">This app is free. Get it with your email: we send your licence key and your private
+        My AppVault link, where your downloads are.</p>
+      <div class="v-grid">
+        <label class="v-field v-wide"><span class="v-label">Your email</span>
+          <input name="email" type="email" maxlength="254" autocomplete="email" autocapitalize="off" spellcheck="false" inputmode="email">
+          <small class="v-msg" data-msg-for="email"></small></label>
+      </div>
+      <label class="v-review-tick"><input type="checkbox" name="adult"> I'm 18 or over, or a parent or guardian has
+        said yes</label>
+      <small class="v-msg" data-msg-for="adult"></small>
+      <div class="v-trap" aria-hidden="true">
+        <label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <p class="v-error" data-error role="alert"></p>
+      <div class="v-send">
+        <button class="btn btn-vortex" type="submit">Get it free</button>
+        <a class="btn btn-ghost btn-small" id="av-free-download" href="#">Just download it</a>
+      </div>
+      <p class="sc-sent" data-sent role="status"></p>
+    </form>
+    <p class="sc-share av-share">Link to this app, to share: <a id="av-d-link" href="#"></a></p>
+  </section>
+
+  <section class="panel v-panel av-sell" id="sell" aria-labelledby="av-sell-title">
+    <p class="eyebrow v-kicker">For builders</p>
+    <h2 class="v-h" id="av-sell-title">Sell your app on AppVault</h2>
+    <p class="v-lede">List a finished app you made. After a quick check it's public. You upload the file (or give
+      your web-app link), connect your own Stripe account, and buyers pay you directly.</p>
+    <ul class="sc-promises sc-promises-form av-promises">
+      <li class="sc-keep"><b>You keep {{ keep }}%.</b> {{ words.keep }}</li>
+      <li class="sc-money"><b>We take {{ fee }}%.</b> {{ words.cut }}</li>
+      <li class="sc-public"><b>You're the seller.</b> {{ words.seller }}</li>
+    </ul>
+    {%- if not listing_open %}
+    <p class="v-notice av-closed" id="av-closed">{{ words.closed }}</p>
+    {%- else %}
+    <p class="v-young av-adult">You need to be 18 or over to sell on AppVault.</p>
+    <form class="v-form av-sell-form" id="av-sell-form" novalidate>
+      <div class="v-grid">
+        <label class="v-field v-wide"><span class="v-label">App name</span>
+          <input name="name" type="text" maxlength="{{ limits.name }}" autocomplete="off" placeholder="e.g. Pocket Planner">
+          <small class="v-msg" data-msg-for="name"></small></label>
+        <label class="v-field v-wide"><span class="v-label">In one line</span>
+          <input name="line" type="text" maxlength="{{ limits.line }}" autocomplete="off" placeholder="e.g. Plan your week in two minutes">
+          <small class="v-msg" data-msg-for="line"></small></label>
+        <label class="v-field v-wide"><span class="v-label">Description</span>
+          <textarea name="description" rows="6" maxlength="{{ limits.description }}" placeholder="What it does, who it's for, and what buyers get."></textarea>
+          <small class="v-msg" data-msg-for="description"></small></label>
+        <label class="v-field"><span class="v-label">Category</span>
+          <select name="category">
+            <option value="">Choose…</option>
+            {% for k, name in categories.items() %}<option value="{{ k }}">{{ name }}</option>{% endfor %}
+          </select>
+          <small class="v-msg" data-msg-for="category"></small></label>
+        <fieldset class="v-field v-wide">
+          <legend class="v-label">Runs on</legend>
+          <div class="v-chips">
+            {% for k, name in platforms.items() %}<label class="v-chip"><input type="checkbox" name="platforms" value="{{ k }}"><span>{{ name }}</span></label>
+            {% endfor %}
+          </div>
+          <small class="v-msg" data-msg-for="platforms"></small>
+        </fieldset>
+        <fieldset class="v-field v-wide">
+          <legend class="v-label">Price</legend>
+          <div class="v-chips">
+            {% for k, name in price_types.items() %}<label class="v-chip"><input type="radio" name="price_type" value="{{ k }}"{% if k == 'free' %} checked{% elif not selling %} disabled{% endif %}><span>{{ name }}</span></label>
+            {% endfor %}
+          </div>
+          {%- if not selling %}<p class="av-note">Paid apps open once the site's payments are set up. For now you can list a free app.</p>{% endif %}
+          <small class="v-msg" data-msg-for="price_type"></small>
+        </fieldset>
+        <label class="v-field av-paid"><span class="v-label">Amount</span>
+          <input name="amount" type="text" inputmode="decimal" maxlength="8" autocomplete="off" placeholder="e.g. 4.99">
+          <small class="v-msg" data-msg-for="amount"></small></label>
+        <label class="v-field av-paid"><span class="v-label">Currency</span>
+          <select name="currency">
+            {% for k, name in currencies.items() %}<option value="{{ k }}">{{ k | upper }} · {{ name }}</option>{% endfor %}
+          </select>
+          <small class="v-msg" data-msg-for="currency"></small></label>
+        <p class="av-fee-line av-paid v-wide" id="av-fee-line" role="status"></p>
+        <label class="v-field v-wide"><span class="v-label">Web-app link <em class="v-optional">optional, https:// only</em></span>
+          <input name="web" type="url" maxlength="{{ limits.web }}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" placeholder="https://">
+          <small class="v-msg" data-msg-for="web"></small></label>
+        <label class="v-field v-wide"><span class="v-label">Support link or email <em class="v-optional">optional</em></span>
+          <input name="support" type="text" maxlength="{{ limits.support }}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://… or an email address">
+          <small class="v-msg" data-msg-for="support"></small></label>
+        <label class="v-field"><span class="v-label">Your display name</span>
+          <input name="builder" type="text" maxlength="{{ limits.builder }}" autocomplete="nickname" placeholder="Shown on the listing">
+          <small class="v-msg" data-msg-for="builder"></small></label>
+        <label class="v-field"><span class="v-label">Your email <em class="v-optional">never shown</em></span>
+          <input name="email" type="email" maxlength="{{ limits.email }}" autocomplete="email" autocapitalize="off" spellcheck="false" inputmode="email">
+          <small class="v-msg" data-msg-for="email"></small></label>
+      </div>
+      <div class="sc-ticks">
+        <label class="v-review-tick"><input type="checkbox" name="adult"> I'm 18 or over</label>
+        <small class="v-msg" data-msg-for="adult"></small>
+        <label class="v-review-tick"><input type="checkbox" name="own"> This app is mine to sell</label>
+        <small class="v-msg" data-msg-for="own"></small>
+        <label class="v-review-tick"><input type="checkbox" name="clean"> It has no malware and no stolen code</label>
+        <small class="v-msg" data-msg-for="clean"></small>
+      </div>
+      <div class="v-trap" aria-hidden="true">
+        <label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <p class="v-error" data-error role="alert"></p>
+      <div class="v-send">
+        <button class="btn btn-vortex" type="submit">Send for a quick check <span aria-hidden="true">→</span></button>
+        <p class="v-private">Your email is never shown. We use it to send your private manage link (to upload your
+          app, connect Stripe and see your sales) and news about your listing.
+          <a href="{{ site_url('/privacy#appvault') }}">Privacy</a> ·
+          <a href="{{ site_url('/terms#appvault') }}">AppVault rules</a></p>
+      </div>
+    </form>
+    <div class="sc-received" id="av-received" hidden>
+      <h3 class="v-sent-title">Received.</h3>
+      <p class="v-sent-line" id="av-received-line" role="status"></p>
+    </div>
+    {%- endif %}
+  </section>
+
+  <section class="panel v-panel av-mine" id="mine" aria-labelledby="av-mine-title">
+    <h2 class="v-h" id="av-mine-title">Bought something? My AppVault</h2>
+    <p class="v-lede">There are no accounts. After you buy or get an app, we email you a private My AppVault link
+      with your downloads, licence keys and subscriptions. Lost it? We'll send it again.</p>
+    <form class="v-form av-resend" id="av-resend" novalidate>
+      <div class="v-grid">
+        <label class="v-field v-wide"><span class="v-label">Your email</span>
+          <input name="email" type="email" maxlength="254" autocomplete="email" autocapitalize="off" spellcheck="false" inputmode="email">
+          <small class="v-msg" data-msg-for="email"></small></label>
+      </div>
+      <div class="v-trap" aria-hidden="true">
+        <label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <p class="v-error" data-error role="alert"></p>
+      <div class="v-send"><button class="btn btn-vortex btn-small" type="submit">Send me my link again</button></div>
+      <p class="sc-sent" data-sent role="status"></p>
+    </form>
+  </section>
+
+  <section class="panel v-panel av-faq" id="faq" aria-labelledby="av-faq-title">
+    <h2 class="v-h" id="av-faq-title">Good to know</h2>
+    <details class="v-faq-item"><summary>What does AppVault take?</summary>
+      <p>{{ fee }}% of each sale, and nothing else. {{ words.keep }} MTRX Horizyn gets no ownership, no equity and no
+        claim on any app.</p></details>
+    <details class="v-faq-item"><summary>How is AppVault different from Orbyt?</summary>
+      <p>{{ words.orbyt }}</p></details>
+    <details class="v-faq-item"><summary>What's a licence key?</summary>
+      <p>Each purchase comes with one key, shown once and emailed to you. A builder's app can ask AppVault whether a
+        key is good. Monthly keys stop working when the subscription ends. Lost yours? Make a new one in My
+        AppVault (the old one stops working).</p></details>
+    <details class="v-faq-item"><summary>Refunds</summary>
+      <p>The builder is the seller, so ask them first: they make refunds from their Stripe account. If something's
+        wrong, contact MTRX Horizyn too. <a href="{{ site_url('/terms#appvault') }}">The AppVault rules</a></p></details>
+    <details class="v-faq-item"><summary>Who can use it?</summary>
+      <p>Sellers must be 18 or over. Buyers must be 18 or over, or have a parent or guardian's permission.</p></details>
+    <details class="v-faq-item" id="licence-api"><summary>For builders: checking a licence key</summary>
+      <p>Your app sends the app's id (from your manage page) and the buyer's key. The answer says whether it's valid,
+        whether it's one-time or monthly, and until when.</p>
+      <pre class="av-code"><code>POST {{ base }}/api/appvault/licence
+{"app": "your-app-id", "key": "AV-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"}
+
+{"valid": true, "kind": "monthly", "active_until": "2027-01-03T12:00:00Z"}</code></pre></details>
+  </section>
+</main>
+
+<footer class="footer">
+  <span class="foot-brand">MTRX HORIZYN</span>
+  <span class="foot-copy">© 2026 MTRX HORIZYN. All rights reserved.</span>
+  {% include "_foot_links.html" %}
+</footer>
+<script src="{{ asset('js/appvault-form.js') }}" defer></script>
+<script src="{{ asset('js/appvault.js') }}" defer></script>
+{% include "_pilot.html" %}
+</body>
+</html>

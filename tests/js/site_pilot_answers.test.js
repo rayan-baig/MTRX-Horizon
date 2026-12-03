@@ -558,3 +558,50 @@ test("Pilot keeps clear of Orbyt's \"Our apps\" heading and line, \"Other ways t
   const orbyt = fs.readFileSync(path.join(__dirname, "..", "..", "templates", "vortex.html"), "utf8");
   for (const cls of ["v-apps-title", "v-lede", "v-paths-other", "v-business", "v-bundle", "v-app-head", "v-app-line"]) assert.ok(orbyt.includes(cls), cls);
 });
+
+// ---------------------------------------------------------------- 1.32.0: AppVault
+
+test("AppVault: three answers at once, with the cut from the server's own constant", () => {
+  const config = mount("/appvault", { apps: APPS, appvault: "/appvault", appvaultFee: "5" });
+  const what = answer(config, "What is AppVault?");
+  assert.match(what, /MTRX Horizyn takes 5% of each sale, and nothing else: no ownership, no equity and no claim on the app/);
+  assert.match(what, /The builder keeps 95%, minus Stripe's card fees/);
+  assert.match(what, /Orbyt is free and only for showing a project/);
+  assert.match(what, /apps never run on this site/);
+  const paid = answer(config, "How do sellers get paid?");
+  assert.match(paid, /Stripe, straight to their own account/);
+  assert.match(paid, /refunds from their Stripe dashboard/);
+  assert.match(answer(config, "What's a licence key?"), /Make a new key/);
+  // Another fee comes straight through.
+  assert.match(answer(mount("/appvault", { apps: APPS, appvaultFee: "7" }), "What is AppVault?"), /takes 7% of each sale/);
+});
+
+test("AppVault: typed questions about refunds, age and Orbyt get their own answers", () => {
+  const { say } = typed("/appvault", { apps: APPS, appvaultFee: "5" });
+  assert.match(say("Can I get my money back?"), /^\*\*Refunds come from the builder\*\*/);
+  assert.match(say("I'm 15, can I buy an app?"), /^\*\*Sellers must be 18 or over\.\*\* Buyers must be 18 or over, or have a parent or guardian's permission/);
+  assert.match(say("Is AppVault different from Orbyt?"), /^\*\*Orbyt is free and only for showing your project/);
+  assert.match(say("Where is my licence key?"), /^\*\*A licence key\*\*/);
+  // On home and Orbyt, AppVault questions go to AppVault's answers.
+  assert.match(typed("/", { apps: APPS, appvaultFee: "5" }).say("What is AppVault?"), /^\*\*AppVault\*\* is where builders sell/);
+  assert.match(typed("/orbyt", { apps: APPS, appvaultFee: "5" }).say("Can I sell my app here?"), /^\*\*Orbyt is free and only for showing your project/);
+});
+
+test("AppVault: each match word on one answer only, never on another's label", () => {
+  const P = panel();
+  const config = mount("/appvault", { apps: APPS, appvaultFee: "5" });
+  const base = "https://mtrx.example/appvault";
+  const items = P.ownPills(config.welcomePills, base).concat(P.cleanChips(config.chips(), base))
+    .filter((i) => i.link || i.answer !== undefined);
+  const seen = new Map();
+  for (const item of items) {
+    assert.ok(!item.match || item.match.length <= 20, item.label);
+    for (const w of item.match || []) {
+      if (w === "app") continue;
+      assert.ok(!seen.has(w) || seen.get(w) === item.label, `"${w}" is on "${seen.get(w)}" and "${item.label}"`);
+      // (stemmed words, as the panel keeps them)
+      seen.set(w, item.label);
+      for (const other of items) if (other !== item) assert.ok(!P.wordsOf(other.label).includes(w), `"${w}" is in "${other.label}"`);
+    }
+  }
+});

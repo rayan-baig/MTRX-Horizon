@@ -8,6 +8,7 @@
 .c-sky { --accent: var(--cyan); }
 .c-gold { --accent: #fbbf24; }
 .c-teal { --accent: #2dd4bf; }
+.c-vault { --accent: #f5c84b; }
 .ico-svg { fill: var(--accent, var(--cyan)); }
 .ico-svg .ico-ring { fill: none; stroke: var(--accent, var(--cyan)); stroke-width: 1.6; }
 

@@ -13,6 +13,7 @@
   // Genesis and Orbyt, as the top links have them (absent in the demo).
   const genesisLink = document.querySelector("a.nav-genesis");
   const orbytLink = document.querySelector("a.nav-vortex");
+  const appvaultLink = document.querySelector("a.menu-appvault");
   document.querySelectorAll(".app-card").forEach((card) => {
     const name = card.querySelector("h2").textContent.trim();
     const full = card.querySelector(".app-icon img").alt;
@@ -42,6 +43,10 @@
     ["Genesis", "Turn your idea into a launch", genesisLink ? genesisLink.getAttribute("href") : "/genesis", "genesis idea start project launch"],
     ["Orbyt", "Show your Genesis project to investors and partners, or work with MTRX Horizyn", orbytLink.getAttribute("href"),
       "vortex showcase show publish project partner partnership business resell integrate pitch idea investor invest contact buy acquire purchase"],
+  ] : []).concat(appvaultLink ? [
+    ["AppVault", "Buy finished apps from their builders, or sell yours", appvaultLink.getAttribute("href"),
+      "appvault app store library marketplace sell selling buy download licence license key builder stripe"],
+  ] : []).concat(orbytLink ? [
     ["Kitchen Safety Bundle", "CyberLogix AI and OmniArmor.ai together for kitchens", "/bundle",
       "bundle kitchen safety restaurant cafe pharmacy school fridge freezer alarm checklist inspection temperature"],
     ["Partners", "Recommend CyberLogix AI to the shops you visit and earn a share", "/partners",

@@ -254,6 +254,42 @@
     }
   }
 
+  /* ---------------- AppVault: pick an app → buy (pretend) → a key ----- */
+  function appvault() {
+    var fee = parseInt(stage.getAttribute("data-fee"), 10) || 0;
+    clear();
+    say("Step 1 of 3: builders sell their finished apps here. Pick one to look at.");
+    var apps = [["🗓️", "Pocket Planner", "Plan your week in two minutes", "$4.99"],
+      ["🎹", "Tiny Piano", "A piano that fits in your pocket", "Free"],
+      ["🧮", "Sum Snap", "Snap a sum, see the steps", "$2.00 a month"]];
+    var list = el("div", "ob-paths");
+    apps.forEach(function (a) {
+      list.appendChild(btn(a[0] + " " + a[1] + " · " + a[3], "btn-outline ob-path", function () { look(a); }));
+    });
+    screen.appendChild(list);
+    function look(a) {
+      screen.textContent = "";
+      screen.appendChild(el("b", "ob-pick", a[1] + ": " + a[2]));
+      screen.appendChild(el("p", null, "You get: a download (with its SHA-256, to check it) and a licence key."));
+      say("Step 2 of 3: " + (a[3] === "Free" ? "get it free" : "buy it") + " (this demo doesn't charge anything).");
+      bar.textContent = "";
+      bar.appendChild(btn(a[3] === "Free" ? "Get it free (pretend)" : "Buy for " + a[3] + " (pretend)", "btn-solid", function () {
+        screen.textContent = "";
+        var ok = el("div", "ob-sent");
+        ok.appendChild(el("b", null, "Your licence key ✓"));
+        ok.appendChild(el("p", "av-demo-key", "AV-DEMO-KEY0-NOT0-REAL-0000-0000"));
+        ok.appendChild(el("p", null, "In the real AppVault, you pay the builder through Stripe and your key and downloads come by email. Builders keep " + (100 - fee) + "% of each sale, minus Stripe's card fees; MTRX Horizyn takes " + fee + "%."));
+        screen.appendChild(ok);
+        say("Step 3 of 3: that's AppVault! Ready to browse the real apps, or sell yours?");
+        bar.textContent = "";
+        var real = el("a", "btn btn-solid", "Open the real AppVault →");
+        real.href = stage.getAttribute("data-appvault");
+        bar.appendChild(real);
+        restart(appvault);
+      }));
+    }
+  }
+
   /* ---------------- Pilot: tap a question → instant answer ------------- */
   function pilot() {
     clear();
@@ -281,6 +317,6 @@
   }
 
   var demos = { rankup: rankup, cyberlogix: cyberlogix, omniarmor: omniarmor,
-                genesis: genesis, orbyt: orbyt, pilot: pilot };
+                genesis: genesis, orbyt: orbyt, appvault: appvault, pilot: pilot };
   (demos[app] || pilot)();
 })();

@@ -11,7 +11,7 @@
   "use strict";
 
   const KNOWLEDGE = `## MTRX Horizyn
-MTRX Horizyn is a software company, the parent company of three apps: RankUp, CyberLogix AI and OmniArmor.ai. Its website is mtrxhorizyn.com; each app lives on its own subdomain (rankup., cyberlogix., omniarmor.mtrxhorizyn.com). The site also has Genesis (turn an idea into a plan, free) and Orbyt (a showcase where builders show their own Genesis projects to investors and partners, and the official place to work with MTRX Horizyn). Every number the site shows is real or absent; nothing is made up.
+MTRX Horizyn is a software company, the parent company of three apps: RankUp, CyberLogix AI and OmniArmor.ai. Its website is mtrxhorizyn.com; each app lives on its own subdomain (rankup., cyberlogix., omniarmor.mtrxhorizyn.com). The site also has Genesis (turn an idea into a plan, free) and Orbyt (a showcase where builders show their own Genesis projects to investors and partners, and the official place to work with MTRX Horizyn) and AppVault (an app library where builders sell finished apps, for a small share of each sale). Every number the site shows is real or absent; nothing is made up.
 Status: until launch, all three apps are "in development" and the site says so everywhere. An app gets an "Open" button only on the day it opens. Never say an app is open unless the page shows an Open button for it.
 
 ## RankUp: a chores game for families
@@ -60,6 +60,15 @@ First, the showcase: "Built in Genesis: projects looking for investors and partn
 - Publishing and contact are open only while the site's email works; otherwise the page says publishing is closed for now.
 The other paths are messages to MTRX Horizyn itself: Partner with us (resell, integrate or build on, refer customers, or recommend CyberLogix AI), Investors (to talk about MTRX Horizyn; it is not selling shares or asking for money, and nothing there is an investment), and Buy the company or an app (this only starts a conversation; no shares, apps or companies are bought or sold there). A real person replies by email within 7 days. Those messages are kept only to reply, for up to 365 days, and never passed on. Under-13s should ask a parent or guardian to send the partner form.
 
+## AppVault (page: /appvault)
+An app library on this site: builders list finished apps they made, and buyers buy them or get free ones. Apps never run on the site: a buyer gets a download and/or a link to the web app on the builder's own site, plus a licence key. Prices are free, one-time or monthly.
+- Selling isn't free, unlike Orbyt: MTRX Horizyn takes a small share of each sale (the exact percentage is in the live facts below); the builder keeps the rest, minus Stripe's own card fees. Free apps cost nothing. MTRX Horizyn takes no ownership, equity or claim on the app.
+- Payouts come from Stripe, straight to the builder's own Stripe account (they connect it from their private manage link). MTRX Horizyn never holds the money.
+- Sell your app: the app's name, a one-line description, a longer description, a category, what it runs on, the price, an optional https web-app link, an optional support link or email, a display name and an email that is never shown. Three ticks: 18 or over, the app is theirs to sell, and no malware or stolen code. Each listing and each new file version waits for a quick check by MTRX Horizyn. Editing the text or price sends it back for a check; a new price is only for new buyers.
+- Buyers need no account: after paying they see their licence key once, and get an email with a private "My AppVault" link for their apps, downloads, keys and subscriptions (cancel a monthly one there; it ends at the end of the period paid for). "Send me my link again" emails it again. A monthly key stops working when the subscription ends.
+- Refunds come from the builder, who is the seller; MTRX Horizyn can also refund a sale. Sellers must be 18 or over; buyers 18 or over, or with a parent or guardian's permission.
+- Orbyt vs AppVault: Orbyt is free and only for showing a project (no money moves through it, the builder keeps 100%); AppVault is where you sell a finished app, and it takes a share of sales.
+
 ## Privacy and terms (pages: /privacy, /terms)
 No cookies for visitors, no tracking, no analytics, no ads, and nothing loaded from other companies' servers: every picture, font and script comes from this site under a strict security policy. Like every website, the server notes each request it answers. The privacy page has the details, including Genesis Pro and the forms.
 
@@ -78,7 +87,7 @@ Pilot runs on the visitor's own AI key from Anthropic, OpenAI, Google Gemini, or
     "Ask Genesis is made for first-time founders, many of them young: plain words, short answers, no personal details asked for, and unsafe requests refused. It's free each day, or unlimited with your own AI key.",
     "Your projects move with you as a file you own (Download and Import); nothing locks you in.",
     "The site sets no cookies for visitors, has no tracking, analytics or ads, and loads nothing from other companies.",
-    "On Orbyt builders keep 100% of their idea: MTRX Horizyn takes no cut, no equity and no ownership, no money moves through the site, and investors contact the builder directly.",
+    "On Orbyt builders keep 100% of their idea: MTRX Horizyn takes no cut, no equity and no ownership, no money moves through Orbyt, and investors contact the builder directly.",
     "CyberLogix AI keeps calling, a text then a phone call then the next person, until someone answers, and its sensors work apart from the fridge's own controls.",
     "OmniArmor.ai names the rule behind every check and counts the deadlines for you.",
     "With the Kitchen Safety Bundle the daily temperature checks fill themselves in from real readings.",
@@ -102,6 +111,7 @@ Pilot runs on the visitor's own AI key from Anthropic, OpenAI, Google Gemini, or
       ? `Orbyt Pitch Review is on: optional feedback before publishing a listing. The builder sends the project privately with Orbyt's "Get feedback first" form, then pays once, ${f.reviewPrice} (not a subscription), as a grown-up (18+) through Stripe. A real person at MTRX Horizyn emails a personal review of the idea within ${f.reviewDays} days: what's strong, what to fix, the next 3 steps, and whether it's ready to show on Orbyt. Full refund if it's late or the idea can't be reviewed. Showing a project stays free. Never push it.`
       : "Nothing in Orbyt costs anything: showing a project, contacting a builder, partnering and business enquiries are free.");
     if (f.early) lines.push("The early access list is open (page: /early-access): people can join to hear first about the apps; founding members get a launch discount.");
+    if (f.appvaultFee) lines.push(`AppVault's fee is ${f.appvaultFee}% of each sale; the builder keeps ${100 - f.appvaultFee}% minus Stripe's card fees. Free apps cost nothing.`);
     if (f.creators) lines.push("The creator program is open (page: /creators): creators make videos about the apps and earn a share of what their viewers pay.");
     return lines.join("\n");
   }

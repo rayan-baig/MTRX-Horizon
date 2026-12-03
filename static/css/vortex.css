@@ -697,6 +697,8 @@
 .sc-received { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 10px 0; }
 .sc-received[hidden] { display: none; }
 .sc-adult { margin-top: 0; }
+.sc-appvault { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+.sc-appvault a { color: var(--v-cyan); }
 @media (max-width: 900px) {
   .sc-promises { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .sc-promises li { padding: 10px 12px; }

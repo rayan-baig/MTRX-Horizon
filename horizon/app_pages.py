@@ -7,7 +7,7 @@ browser (static/js/app-demo.js) with pretend data: nothing is saved or sent.
 """
 
 # The order every list shows them in.
-ORDER = ("rankup", "cyberlogix", "omniarmor", "genesis", "orbyt", "pilot")
+ORDER = ("rankup", "cyberlogix", "omniarmor", "genesis", "orbyt", "appvault", "pilot")
 
 APPS = {
     "rankup": {
@@ -64,6 +64,20 @@ APPS = {
                   ("✉️", "They contact you directly")],
         "shots": [],
         "kind": "tool",
+    },
+    # AppVault (1.32.0, appvault.py): on this site, like Genesis and Orbyt,
+    # but not free to sell on: it takes a cut of builders' sales, so it has
+    # its own kind and its own badge (the fee comes from appvault.FEE_PERCENT).
+    "appvault": {
+        "name": "AppVault", "full": "AppVault", "color": "vault",
+        "icon": "",
+        "one": "Buy finished apps from the people who built them, or sell yours.",
+        "who": "For builders and buyers",
+        "steps": [("📦", "A builder lists a finished app"),
+                  ("💳", "You buy it, or get it free"),
+                  ("🔑", "Download it with your licence key")],
+        "shots": [],
+        "kind": "market",
     },
     "pilot": {
         "name": "Pilot", "full": "Pilot", "color": "sky",

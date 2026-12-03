@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+<link rel="stylesheet" href="{{ asset('css/vortex.css') }}">
+<link rel="stylesheet" href="{{ asset('css/appvault.css') }}">
+<title>My AppVault</title>
+<meta name="robots" content="noindex">
+</head>
+<body class="legal-page vortex-page appvault-page">
+<div class="sky" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="{{ site_url('/') }}" aria-label="MTRX Horizyn home">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">
+      <span class="wordmark">MTRX <b>HORIZYN</b></span>
+      <span class="tagline">One vision. Infinite possibilities.</span>
+    </span>
+  </a>
+  <nav class="mainnav" aria-label="Main">
+    <a href="{{ site_url('/') }}">Home</a>
+    <a href="{{ app_url('genesis') }}">Genesis</a>
+    <a href="{{ app_url('orbyt') }}">Orbyt</a>
+    <a href="{{ app_url('appvault') }}" class="active">AppVault</a>
+    <a href="{{ site_url('/privacy') }}">Privacy</a>
+    <a href="{{ site_url('/terms') }}">Terms</a>
+  </nav>
+  <a class="v-home" href="{{ site_url('/') }}">Home</a>
+</header>
+
+{#- A buyer's own page (horizon/appvault.py): their apps, downloads,
+    licence keys and subscriptions. There are no accounts: their id and
+    private token are after "#" in the emailed link, so they never reach a
+    server log; the script sends them in each request's body. -#}
+<main class="vortex appvault" id="appvault" data-home="{{ app_url('appvault') }}">
+  <noscript><p class="panel v-noscript">This page needs JavaScript turned on.</p></noscript>
+  <section class="panel v-panel av-me" id="av-me">
+    <p class="eyebrow v-kicker">AppVault</p>
+    <h1 class="v-h">My AppVault</h1>
+    <p class="v-lede" id="av-me-state" role="status">Opening your apps…</p>
+    <p class="sc-sent" id="av-me-done" role="status"></p>
+    <div class="av-newkey" id="av-me-key" hidden>
+      <p>Your new licence key. It's shown only now, so copy it somewhere safe:</p>
+      <p><code class="av-key" id="av-me-key-text"></code></p>
+    </div>
+    <ul class="av-purchases" id="av-me-list"></ul>
+    <p class="av-note">Keep this page's link to yourself: anyone with it can see your apps and keys. Help with an
+      app comes from its builder; refunds too, as they're the seller.
+      <a href="{{ site_url('/terms#appvault') }}">The AppVault rules</a></p>
+    <form class="v-form av-resend" id="av-resend" novalidate hidden>
+      <div class="v-grid">
+        <label class="v-field v-wide"><span class="v-label">Your email</span>
+          <input name="email" type="email" maxlength="254" autocomplete="email" autocapitalize="off" spellcheck="false" inputmode="email">
+          <small class="v-msg" data-msg-for="email"></small></label>
+      </div>
+      <div class="v-trap" aria-hidden="true">
+        <label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <p class="v-error" data-error role="alert"></p>
+      <div class="v-send"><button class="btn btn-vortex btn-small" type="submit">Send me my link again</button></div>
+      <p class="sc-sent" data-sent role="status"></p>
+    </form>
+    <div class="cta-row">
+      <a class="btn btn-ghost btn-small" href="{{ app_url('appvault') }}">Back to AppVault</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span class="foot-brand">MTRX HORIZYN</span>
+  <span class="foot-copy">© 2026 MTRX HORIZYN. All rights reserved.</span>
+  {% include "_foot_links.html" %}
+</footer>
+<script src="{{ asset('js/appvault-form.js') }}" defer></script>
+<script src="{{ asset('js/appvault-me.js') }}" defer></script>
+{% include "_pilot.html" %}
+</body>
+</html>

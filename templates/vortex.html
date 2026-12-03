@@ -168,6 +168,11 @@
     <li class="sc-money"><b>No money moves here.</b> {{ showcase.promises.money }}</li>
     <li class="sc-public"><b>It's public.</b> {{ showcase.promises.public }}</li>
   </ul>
+  {#- 1.32.0: Orbyt stays free and only for showing; selling is AppVault's
+      (horizon/appvault.py), which takes its fee from builders' sales. -#}
+  <p class="sc-appvault" id="sc-appvault">Orbyt is free and only for showing your project: no money moves through
+    it. Finished an app and want to sell it? That's <a href="{{ app_url('appvault') }}">AppVault</a>, where buyers
+    pay you directly and MTRX Horizyn takes {{ appvault_fee }}% of each sale.</p>
 
   <section class="sc-show" id="projects" aria-labelledby="sc-title">
     <div class="sc-head">

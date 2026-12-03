@@ -45,6 +45,7 @@
       <a href="#projects"><span class="ico ico-projects"></span>Projects</a>
       <a href="#vortex"><span class="ico ico-vortex"></span>Orbyt<span class="side-badge" id="vx-unread" hidden></span></a>
       <a href="#showcase"><span class="ico ico-vortex"></span>Orbyt showcase<span class="side-badge" id="sc-pending" hidden></span></a>
+      <a href="#appvault"><span class="ico ico-apps"></span>AppVault<span class="side-badge" id="av-pending" hidden></span></a>
       {% if reviews %}<a href="#reviews"><span class="ico ico-vortex"></span>Pitch Reviews<span class="side-badge" id="rv-badge" hidden></span></a>{% endif %}
       {% if early %}<a href="#early"><span class="ico ico-users"></span>Early access</a>{% endif %}
       {% if creators %}<a href="#creators"><span class="ico ico-key"></span>Creators<span class="side-badge" id="cr-waiting" hidden></span></a>{% endif %}
@@ -227,6 +228,30 @@
       <ul class="cr-list" id="sc-waiting"></ul>
       <h3 class="ea-sub">Everything else</h3>
       <ul class="cr-list" id="sc-rest"></ul>
+    </section>
+
+    {#- AppVault (horizon/appvault.py): builders' apps for sale. Each new or
+        edited listing, and each new file, waits here for Approve or Reject.
+        Remove takes a listing off for good. Refund gives a buyer their money
+        back, and MTRX Horizyn's fee with it. Everything is placed with
+        textContent. -#}
+    <section class="panel showcase-mod" id="appvault" aria-labelledby="av-title">
+      <div class="panel-head">
+        <h2 id="av-title"><span class="ico ico-apps"></span>AppVault</h2>
+        <a class="hint" href="{{ app_url('appvault', '#browse') }}" target="_blank" rel="noopener">See AppVault</a>
+      </div>
+      <p class="ca-note" id="av-note">Builders' apps for sale. Check each new or edited listing and each new file
+        (download it and scan it first), then approve or reject it. Approve only a finished app the builder may sell,
+        with no malware, stolen code or banned content. Remove takes a listing off AppVault for good and deletes its
+        files at once (for malware, stolen code or banned content); its subscriptions end now. Refund each buyer
+        below if they should get their money back.</p>
+      <ul class="ea-warn" id="av-warn"></ul>
+      <h3 class="ea-sub">Waiting for a check <span id="av-count"></span></h3>
+      <ul class="cr-list" id="av-waiting"></ul>
+      <h3 class="ea-sub">Everything else</h3>
+      <ul class="cr-list" id="av-rest"></ul>
+      <h3 class="ea-sub">Latest purchases</h3>
+      <ul class="cr-list" id="av-bought"></ul>
     </section>
 
     {% if reviews -%}

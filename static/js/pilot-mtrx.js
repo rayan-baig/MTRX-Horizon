@@ -16,6 +16,7 @@
     "/": "Home page",
     "/genesis": "Genesis",
     "/orbyt": "Orbyt: the showcase",
+    "/appvault": "AppVault: buy and sell finished apps",
     "/partners": "Partners (recommend CyberLogix AI)",
     "/bundle": "Kitchen Safety Bundle",
     "/privacy": "Privacy",
@@ -29,26 +30,34 @@
   // moved), and the main site's address once they have.
   const GENESIS = d.genesis || "/genesis";
   const ORBYT = d.orbyt || "/orbyt";
+  // AppVault (1.32.0, horizon/appvault.py): where it is, and its cut, from
+  // the server's one constant (appvault.FEE_PERCENT).
+  const APPVAULT = d.appvault || "/appvault";
+  const FEE = Number.parseInt(d.appvaultFee, 10) || 0;
   const SITE = d.site || "";
   const whole = (u) => /^https?:\/\//.test(u);
   const originOf = (u) => { try { return new URL(u).origin; } catch (_) { return ""; } };
   const here = (u) => whole(u) && originOf(u) === window.location.origin;
   // A link into Genesis or Orbyt: a path where the page is on that address.
+  // (AppVault can stay on the main site while Genesis and Orbyt have moved:
+  // then its path needs the main site's address in front on their pages.)
   const into = (base, rest) => {
-    if (!whole(base)) return base + rest;
+    if (!whole(base)) return onApp && SITE ? SITE + base + rest : base + rest;
     const tail = rest.startsWith("/") ? rest : `/${rest}`;
     return here(base) ? tail : base + tail;
   };
-  const onApp = here(GENESIS) || here(ORBYT);
+  const onApp = here(GENESIS) || here(ORBYT) || here(APPVAULT);
   // This page, named as it is on the main site ("/genesis" on genesis.*'s "/").
   let path = (window.location.pathname.replace(/\/+$/, "") || "/");
   if (here(GENESIS)) path = path === "/" ? "/genesis" : `/genesis${path}`;
   else if (here(ORBYT)) path = path === "/" ? "/orbyt" : `/orbyt${path}`;
+  else if (here(APPVAULT)) path = path === "/" ? "/appvault" : `/appvault${path}`;
   // The answers below are written with main-site paths ("/genesis#new",
   // "/orbyt#show", "/privacy"); each is sent to its right address here.
   function addressOf(target) {
     if (target === "/genesis" || /^\/genesis[#/?]/.test(target)) return into(GENESIS, target.slice(8));
     if (target === "/orbyt" || /^\/orbyt[#/?]/.test(target)) return into(ORBYT, target.slice(6));
+    if (target === "/appvault" || /^\/appvault[#/?]/.test(target)) return into(APPVAULT, target.slice(9));
     return onApp && SITE ? SITE + target : target;
   }
   const links = (text) => String(text).replace(/\]\((\/(?![/\\])[^\s)]*)\)/g, (_, target) => `](${addressOf(target)})`);
@@ -191,6 +200,39 @@
       + "Showing your project on Orbyt is free with or without one. [Get feedback first](/orbyt#pitch)"
     : "";
 
+  // AppVault (1.32.0): the answers, from the page, the terms and the
+  // privacy page. The fee is the server's (data-appvault-fee).
+  const fee = FEE ? `${FEE}%` : "a small share";
+  const keep = FEE ? `${100 - FEE}%` : "the rest";
+  const APPVAULT_TEXT = "**AppVault** is where builders sell finished apps they made, and where you can buy them or get free ones. "
+    + "You get a download or a link to the builder's own web app, plus a licence key: apps never run on this site.\n\n"
+    + `- **The cut:** MTRX Horizyn takes ${fee} of each sale, and nothing else: no ownership, no equity and no claim on the app. `
+    + `The builder keeps ${keep}, minus Stripe's card fees.\n`
+    + "- **Prices:** free, one-time, or monthly.\n"
+    + `- **How it differs from Orbyt:** Orbyt is free and only for showing a project to investors and partners. AppVault is where you sell, and it takes ${fee} of sales.\n\n`
+    + "[Browse apps](/appvault#browse) or [sell your app](/appvault#sell).";
+  const APPVAULT_PAID = "**Sellers are paid by Stripe, straight to their own account.** A builder connects their own Stripe account "
+    + "before a paid app goes on sale. Each sale is theirs: they're the seller on the buyer's receipt, and Stripe pays them out.\n\n"
+    + `- **What they keep:** ${keep} of each sale, minus Stripe's own card fees, which Stripe charges the builder. MTRX Horizyn takes ${fee}.\n`
+    + "- **Refunds:** the builder refunds from their Stripe dashboard (ask them first). MTRX Horizyn can refund too, if something's gone wrong.\n"
+    + "- **Tax:** sellers look after their own tax, such as VAT or sales tax where it applies.\n\n"
+    + "[Sell your app](/appvault#sell) (18 or over)";
+  const APPVAULT_KEY = "**A licence key** comes with each purchase (and each free app): shown once, and emailed to you with your "
+    + "private **My AppVault** link, where your downloads and keys are.\n\n"
+    + "- A builder's app can ask AppVault whether a key is good: valid, one-time or monthly, and until when. Never who bought it.\n"
+    + "- A monthly key stops working when the subscription ends, or when a payment fails and Stripe stops trying.\n"
+    + "- Lost it? **Make a new key** in My AppVault (the old one stops working), or ask for your link again on AppVault.\n\n"
+    + "[Send me my link again](/appvault#mine)";
+  const APPVAULT_AGE = "**Sellers must be 18 or over.** Buyers must be 18 or over, or have a parent or guardian's permission. "
+    + "Browsing is for everyone.\n\n[Browse apps](/appvault#browse)";
+  const APPVAULT_REFUND = "**Refunds come from the builder**, who's the seller: ask them first, from the support link on the app. "
+    + "They refund from their Stripe dashboard. If something's gone wrong (the app was removed, or the builder doesn't answer), "
+    + `MTRX Horizyn can refund it, and then its ${fee} is refunded too. A refunded purchase's licence key stops working.\n\n`
+    + "[The AppVault rules](/terms#appvault)";
+  const APPVAULT_VS = `**Orbyt is free and only for showing your project:** no money moves through it, and you keep 100%. `
+    + `To sell a finished app, use **AppVault**: buyers pay you through Stripe, and MTRX Horizyn takes ${fee} of each sale and nothing else.\n\n`
+    + "[Sell it on AppVault](/appvault#sell) or [show it on Orbyt](/orbyt#show).";
+
   const START_IDEA = "**Genesis** turns an idea into a plan, one small step at a time. It's free, needs no account, and your ideas stay in "
     + "this browser.\n\n1. Write it in three lines: a name, one line about it, and who it's for.\n2. Tick off easy steps from Spark to Launch.\n\n"
     + "[Start my idea](/genesis#new) or [try an example](/genesis#example).";
@@ -271,6 +313,7 @@
     "/": "**Is Genesis free?** or **Which app fits me?** below, or tell me your idea",
     "/genesis": "**Show my projects** or **What's my next step?** below, or type \"Give me an idea\"",
     "/orbyt": "**Which form is for me?** or **Who owns my idea?** below, or type \"Can I show my project at 16?\"",
+    "/appvault": "**What is AppVault?** or **How do sellers get paid?** below, or type \"How do refunds work?\"",
   };
   const greeting = () => `Hi! I'm **Pilot**. Even without an AI key I can help here: try ${GREETINGS[path] || "the buttons below"}.`;
   const IDEA = "Great, let's turn it into a plan! **Genesis** does that, free, one small step at a time:\n\n"
@@ -448,7 +491,15 @@
       + (review ? `- **Pitch Review:** optional ${words(d.reviewPrice)} feedback before you publish. Showing a project is free.\n` : "")
       + "\n[Show your project](/orbyt#show) or [browse projects](/orbyt#projects).";
   }
-  const SUMMARIES = { "/": homeSummary, "/genesis": genesisSummary, "/orbyt": orbytSummary };
+  function appvaultSummary() {
+    return "**This is AppVault**, where builders sell finished apps:\n\n"
+      + "- **Browse apps:** search, filter by category, platform and price, and open one to see what you get.\n"
+      + "- **Buy or get it free:** you pay the builder through Stripe, and get a download or web-app link and a licence key.\n"
+      + `- **Sell your app** (18+): a quick check, then it's public. You keep ${keep} minus Stripe's card fees; MTRX Horizyn takes ${fee}.\n`
+      + "- **My AppVault:** your private link to your apps, keys and subscriptions.\n\n"
+      + "[Browse apps](/appvault#browse) or [sell your app](/appvault#sell).";
+  }
+  const SUMMARIES = { "/": homeSummary, "/genesis": genesisSummary, "/orbyt": orbytSummary, "/appvault": appvaultSummary };
 
   // Topics (1.28.0): what a typed question is about, checked first by every
   // built-in answer on the page. A typed question reaches one answer through
@@ -465,6 +516,7 @@
     "/": [
       ["greet", GREET, greeting],
       ["pilot", /\bpilot\b|^who are you\b/, () => PILOT_TEXT],
+      ["appvault", /\bapp ?vault\b|\bsell(ing)? (my|an?|the|our) (app|game)\b/, () => APPVAULT_TEXT],
       ["made", /\bwho('s| is)? ?(made|makes|built|created|runs|is behind)\b|\b(made|built|created) (this|it|the (web)?site|mtrx)\b|\b(company|founder)\b/, () => MADE],
       ["privacy", /\b(data|privacy|private|safe|secure|security|track|tracking|tracked|cookies?|info|information|personal)\b/, () => PRIVACY],
       ["age", /\bhow old\b|\bold enough\b|\b(age|ages|aged)\b|\b(i'?m|i am|im)\s+\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b|\b(kids?|children|child|teens?|teenagers?)\b.*\b(use|join|try|allowed|sign ?up)\b/, homeAgeAnswer],
@@ -488,6 +540,7 @@
     "/orbyt": [
       ["greet", GREET, greeting],
       ["pilot", /\bpilot\b|^who are you\b/, () => PILOT_TEXT],
+      ["appvault", /\bapp ?vault\b|\bsell(ing)? (it|this|(my|an?|the|our) (app|game|project))\b/, () => APPVAULT_VS],
       ["age", /\b(i'?m|i am|im|age|aged)\s+\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b|\b(how old|old enough|age|young|younger|teen|teenager|kids?|child|children|under ?1[38])\b/, ageAnswer],
       ...(review ? [
         ["reviewWho", /\breview\b.*\b(person|people|human|someone|somebody|staff|real|written|writes|write|writing|wrote|ai|robots?|bots?|automatic|automated|computer|machine|who)\b|\b(person|people|human|someone|somebody|staff|real|written|writes|write|writing|who|ai|robots?|bots?|computer)\b.*\breview\b/, reviewWho],
@@ -501,6 +554,15 @@
       ["howPitch", (t) => /\bsubmit\b|^(how|where) (do|can|should|would) (i|we) (send|pitch|show|publish|post|list)\b|\b(send|show|publish|post|list) (my|an|the|our|a) (idea|pitch|project)\b/.test(t)
         && !/\b(after|happens|then|next)\b/.test(t), () => PITCH_HOW],
       ["idea", IDEA_HAD, () => PITCH_IT],
+    ],
+    "/appvault": [
+      ["greet", GREET, greeting],
+      ["pilot", /\bpilot\b|^who are you\b/, () => PILOT_TEXT],
+      ["age", /\bhow old\b|\bold enough\b|\b(age|ages|aged|young|younger|teens?|teenagers?|kids?|child|children|parent|guardian|under ?18)\b|\b(i'?m|i am|im)\s+\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b/, () => APPVAULT_AGE],
+      ["refund", /\brefund(s|ed|ing)?\b|\bmoney back\b/, () => APPVAULT_REFUND],
+      ["orbyt", /\borbyt\b|\bshowcase\b/, () => APPVAULT_VS],
+      ["key", /\blicen[cs]e\b|\bkeys?\b/, () => APPVAULT_KEY],
+      ["paid", /\b(payouts?|paid out|stripe|bank|earn|earnings|tax|taxes|vat)\b|\bget paid\b/, () => APPVAULT_PAID],
     ],
   };
   // Every pill's and suggestion's own words on this page, made plain: a
@@ -537,7 +599,8 @@
     // 1.29.0: and what the site keeps ("Is my info private?", answered by
     // the privacy topic), moved here from "Explain this page" to make room.
     ready: ["ready", "today", "now", "available", "use", "try", "live", "working",
-      "data", "safe", "privacy", "private", "secure", "security", "track", "info", "information", "cookie", "personal"],
+      "data", "safe", "privacy", "private", "secure", "security", "track", "info", "information", "cookie", "personal",
+      "appvault"],
     // "Is Genesis free?" (home, 1.28.0): Genesis itself, and money.
     free: ["genesis", "free", "cost", "much", "price", "pay", "paid", "money", "pro", "charge", "subscription"],
     // "Help with my idea": starting, an idea of one's own, an example idea.
@@ -565,7 +628,15 @@
       "writing", "robot", "long", "fast", "quick"],
     // 1.29.0: "game" ("Can you make my game?"), off Orbyt's "Help with my idea".
     own: ["own", "owns", "owner", "ownership", "mine", "build", "without", "steal", "copy", "publish", "share", "secret", "safe", "rights", "app", "make", "create",
-      "game"],
+      "game", "appvault", "sell"],
+    // AppVault's page (1.32.0): what it is and its cut; how sellers are paid
+    // (and refunds and tax); licence keys and downloads.
+    appvault: ["appvault", "vault", "store", "marketplace", "library", "buy", "sell", "selling", "fee", "cut", "percent", "cost",
+      "price", "free", "difference", "different", "versus", "share", "sale", "list"],
+    sellers: ["seller", "payout", "stripe", "bank", "earn", "earnings", "keep", "card", "payment", "refund", "refunded",
+      "tax", "taxes", "vat", "connect", "account", "money", "back"],
+    licence: ["key", "keys", "license", "licence", "code", "serial", "activate", "activation", "valid", "check", "download",
+      "downloads", "file", "install", "lost", "new", "subscription", "cancel", "monthly", "link"],
     // "Explain this page" with no key: the page itself, a hello, Pilot, and
     // (home) who made the site and what it keeps.
     explain: {
@@ -575,6 +646,8 @@
       "/genesis": ["page", "here", "site", "hi", "hello", "hey", "hiya", "pilot", "genesis", "pro", "free", "cost", "much", "price",
         "pay", "paid", "money", "subscription", "good", "morning"],
       "/orbyt": ["page", "here", "site", "hi", "hello", "hey", "hiya", "yo", "good", "morning", "afternoon", "evening", "pilot"],
+      "/appvault": ["page", "here", "site", "hi", "hello", "hey", "pilot", "old", "age", "young", "teen", "18", "parent", "guardian",
+        "kid", "child", "im", "13", "15", "16"],
     },
   };
   // Words listed on purpose although another answer's label has them: "app"
@@ -610,6 +683,10 @@
         : MATCH.after.filter((w) => w !== "back").concat(["free", "cost", "much", "price", "pay", "take", "fast"]) }],
       review ? ["What's a Pitch Review?", { answer: REVIEW, match: MATCH.review }]
         : ["Bring a Genesis project", "How do I show a project from Genesis on Orbyt?"]],
+    // AppVault (1.32.0): three answers at once, from the site's own words.
+    "/appvault": [["What is AppVault?", { answer: APPVAULT_TEXT, match: MATCH.appvault }],
+      ["How do sellers get paid?", { answer: APPVAULT_PAID, match: MATCH.sellers }],
+      ["What's a licence key?", { answer: APPVAULT_KEY, match: MATCH.licence }]],
     "/partners": [["How do partners earn?", "How do CyberLogix AI partners earn?"], ["What can partners see?", "What can a partner see in the partner portal?"],
       ["How do I apply?", "How do I apply to be a partner?"]],
     "/bundle": [["What does it do?", "What does the Kitchen Safety Bundle do?"], ["What does it cost?", "How much does the bundle cost?"],
@@ -625,6 +702,7 @@
     "/": "Help me pick the right MTRX Horizyn app for me: ",
     "/genesis": "Turn today's spark into a project and add 3 first steps",
     "/orbyt": "Help me write a short, clear listing for the Orbyt showcase about: ",
+    "/appvault": "Help me write a short, clear AppVault listing for my finished app: ",
     "/partners": "Help me write a partner application note for my business: ",
   };
 
@@ -743,7 +821,7 @@
     facts: {
       ai: d.ai === "on", freeDay: Number(d.freeDay) || 0, freeHour: Number(d.freeHour) || 0,
       pro: d.pro === "on", proPrice: d.proPrice || "", early: d.early === "on", creators: d.makers === "on",
-      review, reviewPrice: review ? d.reviewPrice || "" : "", reviewDays, reviewAi,
+      review, reviewPrice: review ? d.reviewPrice || "" : "", reviewDays, reviewAi, appvaultFee: FEE,
     },
   });
 })();

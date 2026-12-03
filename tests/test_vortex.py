@@ -593,7 +593,7 @@ def test_privacy_page_says_what_chroma_vortex_keeps(client):
     assert "It is never shared" in page and "We don't keep your network address with it" in page
     assert "kept for 24 hours" in page
     assert "no forms" not in page
-    assert main.LEGAL_UPDATED == "1 December 2026" and f"Last updated {main.LEGAL_UPDATED}" in page
+    assert main.LEGAL_UPDATED == "3 December 2026" and f"Last updated {main.LEGAL_UPDATED}" in page
 
 
 def test_terms_say_a_message_is_no_agreement_or_investment_offer(client):
@@ -704,7 +704,8 @@ def test_privacy_and_terms_cover_the_buy_path(client):
     assert "for buying, whether it's the whole company or which apps" in privacy
     assert "which path you chose" in privacy
     terms = " ".join(client.get("/terms").text.split())
-    assert ("Nothing on this site is an offer to sell the company or any app, and no sale happens "
+    # 1.32.0: builders sell their own apps on AppVault, so it says which sale doesn't happen here.
+    assert ("Nothing on this site is an offer to sell the company or any of its apps, and no such sale happens "
             "through this site.") in terms
 
 def test_the_old_vortex_address_still_lands_on_orbyt(client):

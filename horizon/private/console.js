@@ -481,6 +481,131 @@
     }
   }
 
+  // ---------------------------------------------------------------- AppVault
+  // Builders' apps for sale (horizon/appvault.py): listings and new files
+  // waiting for a check first, then the rest, then the latest purchases
+  // with Refund. What builders typed is placed with textContent; their links
+  // are shown as text, never followed.
+
+  const AV_STATUS = { pending: "Waiting", approved: "Public", rejected: "Rejected" };
+  const AV_FILE = { pending: "waiting for a check", approved: "approved", rejected: "rejected" };
+
+  async function avPost(path, done) {
+    const result = await post(path).catch(() => ({ ok: false, data: { error: "No connection. Try again." } }));
+    if (!result.ok) { toast(result.data.error || "Couldn't do that.", true); loadAppVault(); return; }
+    toast(result.data.note || done, Boolean(result.data.note));
+    drawAppVault(result.data);
+  }
+
+  function avButton(label, cls, question, path, done) {
+    const button = el("button", { type: "button", class: cls, text: label });
+    button.addEventListener("click", async () => {
+      if (question && !confirm(question)) return;
+      button.disabled = true;
+      await avPost(path, done);
+    });
+    return button;
+  }
+
+  function avVersion(v) {
+    const id = encodeURIComponent(v.id);
+    const row = el("li", { class: "av-file" },
+      el("small", { text: `Version ${v.label} · .${v.ext} · ${v.size_label} · ${AV_FILE[v.status] || v.status}`
+        + `${v.gone ? " · file deleted" : ""} · ${ago(v.created_at)}` }),
+      el("small", {}, el("span", { text: "SHA-256: " }), el("code", { text: v.sha256 })));
+    const actions = el("div", { class: "ca-actions" });
+    if (!v.gone) {
+      actions.append(el("a", { class: "btn-link", href: `/api/console/appvault/version/${id}/file`, download: "",
+        text: "Download to check" }));
+    }
+    if (v.status === "pending" && !v.gone) {
+      actions.append(avButton("Approve file", "go", "", `/api/console/appvault/version/${id}/approve`,
+        "File approved: buyers get this version."));
+      actions.append(avButton("Reject file", "", "Reject this file? It's deleted.",
+        `/api/console/appvault/version/${id}/reject`, "File rejected."));
+    }
+    row.append(actions);
+    return row;
+  }
+
+  function avListing(l) {
+    const item = el("li", { class: `cr-item sc-${l.status}` });
+    const id = encodeURIComponent(l.id);
+    const stripe = l.price_type === "free" ? "free app"
+      : l.stripe.charges ? "Stripe connected, can take payments" : l.stripe.connected ? "Stripe not finished" : "no Stripe yet";
+    const sold = (l.sales.lines || []).map((s) => `${number(s.count)} sold · ${s.gross_label} gross · ${s.fee_label} fee`
+      + `${s.refunds ? ` · ${s.refunds_label} refunded` : ""}`);
+    const main = el("div", { class: "cr-main" },
+      el("b", { text: l.name }),
+      el("p", { class: "cr-line", text: l.line }),
+      el("small", { text: `${AV_STATUS[l.status] || l.status}${l.hidden ? " · hidden by the builder" : ""} · ${l.price}`
+        + ` · ${l.category_name} · ${l.platform_names.join(", ")} · by ${l.builder} · ${stripe}` }),
+      el("p", { class: "vx-text", text: l.description }),
+      l.web ? el("small", {}, el("span", { text: "Web app: " }), el("code", { text: l.web })) : null,
+      l.support ? el("small", {}, el("span", { text: "Support: " }), el("code", { text: l.support })) : null,
+      el("small", { text: `Builder's email (never shown publicly): ${l.email} · updated ${ago(l.updated_at)}` }),
+      el("small", { text: [...sold, l.sales.subscribers ? `${number(l.sales.subscribers)} subscribed` : "",
+        l.sales.free ? `${number(l.sales.free)} free downloads` : ""].filter(Boolean).join(" · ") || "No sales yet" }),
+      l.versions.length ? el("ul", { class: "av-files" }, ...l.versions.map(avVersion))
+        : el("small", { text: l.web ? "No file: a web app only." : "No file uploaded yet." }));
+    const actions = el("div", { class: "ca-actions" });
+    if (l.status !== "approved") actions.append(avButton("Approve", "go", "", `/api/console/appvault/listing/${id}/approve`,
+      "Approved: it's on AppVault."));
+    if (l.status !== "rejected") actions.append(avButton("Reject", "", "", `/api/console/appvault/listing/${id}/reject`,
+      "Rejected."));
+    actions.append(avButton("Remove", "danger", `Remove “${l.name}” for good? Its files are deleted and its subscriptions end now.`,
+      `/api/console/appvault/listing/${id}/remove`, "Removed."));
+    item.append(main, actions);
+    return item;
+  }
+
+  function avPurchase(p) {
+    const item = el("li", { class: "cr-item" });
+    const main = el("div", { class: "cr-main" },
+      el("b", { text: p.app }),
+      el("small", { text: `${p.price}${p.fee ? ` · fee ${p.fee}` : ""} · ${p.status}${p.valid ? " · key works" : " · key off"}`
+        + ` · ${ago(p.created_at)}` }),
+      p.buyer ? el("small", { text: `Buyer: ${p.buyer}` }) : null);
+    const actions = el("div", { class: "ca-actions" });
+    if (p.refundable) {
+      actions.append(avButton("Refund", "danger",
+        `Refund this ${p.kind === "monthly" ? "subscription's last payment and end it now" : "purchase"}? The fee is refunded too, and the key stops working.`,
+        `/api/console/appvault/purchase/${encodeURIComponent(p.id)}/refund`, "Refunded."));
+    }
+    item.append(main, actions);
+    return item;
+  }
+
+  function drawAppVault(data) {
+    const waiting = data.listings.filter((l) => l.status === "pending" || l.versions.some((v) => v.status === "pending"));
+    const rest = data.listings.filter((l) => !waiting.includes(l));
+    $("av-waiting").replaceChildren(...waiting.map(avListing));
+    if (!waiting.length) $("av-waiting").append(el("li", { class: "vx-empty", text: "Nothing waiting." }));
+    $("av-rest").replaceChildren(...rest.map(avListing));
+    if (!rest.length) $("av-rest").append(el("li", { class: "vx-empty", text: "No other listings yet." }));
+    $("av-bought").replaceChildren(...data.purchases.map(avPurchase));
+    if (!data.purchases.length) $("av-bought").append(el("li", { class: "vx-empty", text: "No purchases yet." }));
+    $("av-count").textContent = data.pending ? `· ${data.pending}` : "";
+    const badge = $("av-pending");
+    badge.textContent = data.pending > 99 ? "99+" : String(data.pending);
+    badge.hidden = !data.pending;
+    const warn = [];
+    if (!data.listing_ready) warn.push("Listing apps is closed on the site until this is fixed:");
+    else if (!data.selling_ready) warn.push("Free apps work, but selling is closed until this is fixed:");
+    $("av-warn").replaceChildren(...(warn.length ? [...warn, ...data.problems] : []).map((text) => el("li", { text })));
+  }
+
+  async function loadAppVault() {
+    if (document.querySelector("#appvault button:disabled")) return;
+    try {
+      const res = await fetch("/api/console/appvault", { credentials: "same-origin" });
+      if (res.status === 404) { window.location.replace("/"); return; }
+      drawAppVault(await res.json());
+    } catch (_) {
+      /* the overview says when the console can't refresh */
+    }
+  }
+
   // ---------------------------------------------------------------- the app catalog
   // Every app MTRX Horizyn makes. Releasing one puts it on Orbyt at
   // once; one in development is shown nowhere. What the owner typed is
@@ -1187,6 +1312,7 @@
       // being read doesn't close under the owner.
       if (!document.querySelector("#vx-list details[open]")) loadVortex();
       loadShowcase();
+      loadAppVault();
       // The same for the app list while an app is being added or edited.
       if (caForm.hidden) loadCatalog();
       // And for early access and creators while the owner is typing there.

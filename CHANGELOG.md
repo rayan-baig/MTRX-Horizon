@@ -4,6 +4,57 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.32.0 (3 December 2026)
+
+**AppVault: an app library where builders sell finished apps.** Builders list apps they made, buyers
+buy them or get the free ones, and MTRX Horizyn takes 5% of each sale. Orbyt doesn't change: it stays
+free, only for showing a project, with no cut and no money through it. Every page that mentions both
+says so.
+
+- **Browse, search and filter** at `/appvault` (by category, what it runs on and price), with a
+  shareable details view for each app (`/appvault#a-<id>`): what you get (a download with its SHA-256
+  and/or a web-app link, plus a licence key), the builder, and help. Fits 320px phones to computers.
+- **Sell your app.** The name, a line, a description, a category, platforms, the price (free, one-time
+  or monthly), an optional web-app link and support contact, a display name, an email that's never
+  shown, and three ticks (18 or over, it's mine to sell, no malware or stolen code). The form shows the
+  fee on the price as it's typed. The owner checks each listing and each new file first.
+- **The builder's manage link**: edit (text or price changes go back for a check; a new price is only
+  for new buyers), upload a new version (streamed to disk, size cap and extension allow-list), hide,
+  delete, **Connect Stripe** (Express onboarding) and their sales: count, gross, fee and net.
+- **Paying the builder.** Direct charges on the builder's own Stripe account, with a 5% application
+  fee (`application_fee_amount` on one-time sales, `application_fee_percent` on subscriptions). The 5%
+  is one constant used everywhere. The builder keeps 95% minus Stripe's card fees; MTRX Horizyn takes
+  no ownership, equity or claim on the app.
+- **Buyers need no account.** The licence key shows once after paying and comes by email with a
+  private **My AppVault** link: apps, downloads (ten-minute tickets), keys, subscription status,
+  **Make a new key** and **Cancel** (at the end of the time paid for). "Send me my link again" answers
+  the same whoever asks.
+- **Licence check for builders' apps:** `POST /api/appvault/licence` answers valid, one-time or monthly,
+  and active until; it never says who bought the key. Monthly keys stop when the subscription ends or
+  payment finally fails.
+- **A Connect webhook of its own** (`/api/appvault/stripe`, `APPVAULT_STRIPE_WEBHOOK_SECRET`), applied
+  once per event: checkout completed, subscription updated and deleted, invoice paid and failed, charge
+  refunded, account updated. Selling opens only when the Stripe key, this secret, email and
+  `MTRX_PUBLIC_URL` are all set; browsing and free apps work without Stripe.
+- **The console's AppVault section:** Approve, Reject and Remove listings, Download to check, Approve or
+  Reject each file, the latest purchases with **Refund** (which refunds the 5% fee too), and what keeps
+  selling closed.
+- **Files are only downloads**, served as attachments with a name made by the server, `nosniff` and a
+  sandbox CSP, never from `static/`. Old files go by themselves (replaced versions 30 days on, deleted
+  listings 35 days on), with the other clean-up jobs.
+- **Everywhere else:** AppVault is on the apps list (with a simple page and a demo), the home page's
+  Ready today (on a computer the three tiles now say only their names, so they keep one line), the
+  home menu and search, the footer and the menus. Genesis offers "Built it? Sell it on AppVault" on a
+  launched project, next to the Orbyt button. Pilot answers what AppVault is, the cut, payouts,
+  refunds, keys, 18+ and the Orbyt difference.
+- **Terms and privacy** (last updated 3 December 2026): an AppVault section in the terms (the fee, the
+  seller's responsibilities, banned content, moderation, sellers 18+, buyers 18+ or with a parent's
+  permission, refunds, and VAT and sales tax), and in the privacy page what is kept, what Stripe holds
+  and for how long.
+- **Safe by default:** same-site checks, rate limits, the hidden field for bots, the "mostly links"
+  check and body limits on every form; no builder or buyer email on any page, answer, log or owner
+  notice; everything a builder types is placed as text.
+
 ## 1.31.0 (1 December 2026)
 
 **Orbyt is now a showcase: builders keep 100% of their idea.** Nobody who builds something in Genesis

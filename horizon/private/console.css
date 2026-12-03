@@ -656,3 +656,14 @@ dialog form .btn { width: 100%; justify-content: center; }
 .rv-text summary { cursor: pointer; color: var(--muted, #9aa4c4); font-size: 13px; min-height: 32px; }
 .rv-text pre { white-space: pre-wrap; word-break: break-word; font: inherit; font-size: 13.5px; line-height: 1.5;
   margin: 6px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); max-height: 360px; overflow: auto; }
+
+/* AppVault: each listing's files, with Download to check, Approve and Reject. */
+.av-files { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.av-file { display: grid; gap: 4px; padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--line-strong); min-width: 0; }
+.av-file code { font-size: 11.5px; word-break: break-all; }
+.av-file .ca-actions { justify-content: flex-start; }
+.ca-actions a.btn-link {
+  border: 1px solid var(--line-strong); color: var(--text); padding: 6px 12px; border-radius: 999px;
+  font-size: 12.5px; white-space: nowrap; text-decoration: none;
+}
+.ca-actions a.btn-link:hover { border-color: var(--cyan); }

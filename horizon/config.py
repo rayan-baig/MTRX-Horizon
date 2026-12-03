@@ -105,6 +105,10 @@ class Settings:
     app_subdomains: bool
     genesis_host: str
     orbyt_host: str
+    appvault_subdomain: bool
+    appvault_host: str
+    appvault_webhook_secret: str
+    appvault_max_upload_mb: int
 
 
 def parse_knock(raw: str) -> tuple[str, ...]:
@@ -405,4 +409,16 @@ def get() -> Settings:
         app_subdomains=env.get("MTRX_APP_SUBDOMAINS", "") == "1",
         genesis_host=_host(env.get("MTRX_GENESIS_HOST"), "genesis.mtrxhorizyn.com"),
         orbyt_host=_host(env.get("MTRX_ORBYT_HOST"), "orbyt.mtrxhorizyn.com"),
+        # AppVault on its own address (hosts.py), appvault.mtrxhorizyn.com:
+        # its own switch as well as MTRX_APP_SUBDOMAINS, so a site that has
+        # already moved Genesis and Orbyt doesn't send AppVault to an address
+        # whose DNS isn't set up yet.
+        appvault_subdomain=env.get("MTRX_APPVAULT_SUBDOMAIN", "") == "1",
+        appvault_host=_host(env.get("MTRX_APPVAULT_HOST"), "appvault.mtrxhorizyn.com"),
+        # AppVault (appvault.py), the app library where builders sell finished
+        # apps: its own Stripe Connect webhook endpoint and signing secret
+        # (STRIPE_SECRET_KEY is shared), and the biggest file a builder may
+        # upload, in megabytes (1 to 2000).
+        appvault_webhook_secret=env.get("APPVAULT_STRIPE_WEBHOOK_SECRET", "").strip(),
+        appvault_max_upload_mb=_days(env.get("APPVAULT_MAX_UPLOAD_MB"), 200, 2000),
     )

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+<link rel="stylesheet" href="{{ asset('css/vortex.css') }}">
+<link rel="stylesheet" href="{{ asset('css/appvault.css') }}">
+<title>Thank you · AppVault</title>
+<meta name="robots" content="noindex">
+</head>
+<body class="legal-page vortex-page appvault-page">
+<div class="sky" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="{{ site_url('/') }}" aria-label="MTRX Horizyn home">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">
+      <span class="wordmark">MTRX <b>HORIZYN</b></span>
+      <span class="tagline">One vision. Infinite possibilities.</span>
+    </span>
+  </a>
+  <nav class="mainnav" aria-label="Main">
+    <a href="{{ site_url('/') }}">Home</a>
+    <a href="{{ app_url('genesis') }}">Genesis</a>
+    <a href="{{ app_url('orbyt') }}">Orbyt</a>
+    <a href="{{ app_url('appvault') }}" class="active">AppVault</a>
+    <a href="{{ site_url('/privacy') }}">Privacy</a>
+    <a href="{{ site_url('/terms') }}">Terms</a>
+  </nav>
+  <a class="v-home" href="{{ site_url('/') }}">Home</a>
+</header>
+
+{#- Where Stripe sends a buyer after paying. The page asks once for their
+    first licence key (horizon/appvault.py claim); the purchase itself is
+    made only by Stripe's webhook. -#}
+<main class="vortex appvault" id="appvault" data-home="{{ app_url('appvault') }}">
+  <noscript><p class="panel v-noscript">This page needs JavaScript turned on. Your licence key is in your email.</p></noscript>
+  <section class="panel v-panel av-thanks" id="av-thanks">
+    <p class="eyebrow v-kicker">AppVault</p>
+    <h1 class="v-h">Thank you</h1>
+    <p class="v-lede" id="av-t-state" role="status">Getting your licence key…</p>
+    <div id="av-t-body" hidden>
+      <p>Your licence key for <b id="av-t-name"></b>. It's shown only here and in your email, so copy it somewhere
+        safe:</p>
+      <p><code class="av-key" id="av-t-key"></code></p>
+      <p>Your downloads and keys are in My AppVault, from the link in your email.</p>
+      <div class="cta-row"><a class="btn btn-vortex btn-small" id="av-t-me" href="#">Open My AppVault</a></div>
+    </div>
+    <p class="av-note">You bought from the app's builder: they're the seller, and help and refunds come from them.</p>
+    <div class="cta-row">
+      <a class="btn btn-ghost btn-small" href="{{ app_url('appvault') }}">Back to AppVault</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span class="foot-brand">MTRX HORIZYN</span>
+  <span class="foot-copy">© 2026 MTRX HORIZYN. All rights reserved.</span>
+  {% include "_foot_links.html" %}
+</footer>
+<script src="{{ asset('js/appvault-form.js') }}" defer></script>
+<script src="{{ asset('js/appvault-thanks.js') }}" defer></script>
+{% include "_pilot.html" %}
+</body>
+</html>

@@ -1,0 +1,87 @@
+/* AppVault (horizon/appvault.py): the app library. Builds on site.css and
+   Orbyt's vortex.css (the forms, the cards, the promises), with a gold
+   vault colour of its own. Nothing here can widen the page: long words,
+   hashes and keys break, and the code sample scrolls inside its box. */
+
+.appvault-page { --av: #f5c84b; --av-2: #ffb347; }
+.appvault .v-panel, .av-detail { --pc: var(--av); }
+.av-hero { grid-template-columns: minmax(0, 1fr); }
+.av-hero .v-title span {
+  background: linear-gradient(90deg, var(--av), var(--av-2) 50%, var(--v-cyan));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.av-orbyt {
+  margin: 0; padding: 10px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.5; color: var(--muted);
+  border: 1px dashed var(--line-strong); background: rgba(5, 8, 22, 0.45); overflow-wrap: anywhere;
+}
+.av-orbyt a { color: var(--v-cyan); }
+.av-closed { margin: 0; }
+.av-search { flex: 2 1 220px; max-width: 360px; }
+.av-search input, .av-filters select { width: 100%; min-width: 0; }
+.av-card { --sc: var(--av); }
+.av-price {
+  flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+  color: var(--av); border: 1px solid color-mix(in srgb, var(--av) 60%, transparent);
+}
+.av-meta { margin: 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.av-open { justify-self: start; text-decoration: none; }
+.av-detail { display: grid; gap: 10px; min-width: 0; scroll-margin-top: 96px; padding: clamp(16px, 3vw, 28px); }
+.av-detail:focus { outline: none; }
+.av-back { justify-self: start; }
+.av-d-head { display: flex; align-items: start; gap: 10px; min-width: 0; }
+.av-d-head .v-h, .av-d-head .sc-name { flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.av-d-desc { font-size: 14.5px; }
+.av-h3 { margin: 6px 0 0; font: 700 16px/1.3 var(--head); }
+.av-get { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.av-get a, .av-support a, .av-note a { color: var(--v-cyan); }
+.av-sha, .av-support, .av-note { margin: 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.av-hash, .av-key {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all;
+  overflow-wrap: anywhere; color: var(--text);
+}
+.av-key {
+  display: inline-block; max-width: 100%; padding: 8px 12px; border-radius: 10px; font-size: 15px; letter-spacing: 0.04em;
+  border: 1px solid color-mix(in srgb, var(--av) 60%, transparent); background: rgba(5, 8, 22, 0.6);
+}
+.av-buy, .av-free {
+  display: grid; gap: 10px; justify-items: start; padding: 14px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--av) 45%, var(--line)); background: rgba(5, 8, 22, 0.55);
+}
+.av-free { justify-items: stretch; }
+.av-free .v-grid { grid-template-columns: minmax(0, 1fr); }
+.av-free-head { margin: 0; font-size: 14px; color: var(--text); }
+.av-buy-note { margin: 0; }
+.av-buy .v-error, .av-free .v-error { margin: 0; }
+.av-note { line-height: 1.5; }
+.av-fee-line { margin: 0; font-size: 13px; color: var(--av); }
+.av-fee-line:empty { display: none; }
+.av-code {
+  max-width: 100%; overflow-x: auto; margin: 8px 0 0; padding: 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.5;
+  border: 1px solid var(--line); background: rgba(5, 8, 22, 0.7); color: var(--text); white-space: pre;
+}
+.av-faq { display: grid; gap: 4px; }
+.av-faq .v-faq-item p { overflow-wrap: anywhere; }
+.av-m-stripe, .av-m-sales { display: grid; gap: 8px; min-width: 0; }
+.av-m-stripe p, .av-m-sales p { margin: 0; overflow-wrap: anywhere; }
+.av-table-wrap { max-width: 100%; overflow-x: auto; }
+.av-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.av-table th, .av-table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--line); }
+.av-table th { color: var(--muted); font-weight: 600; }
+.av-versions { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
+.av-versions code { font-size: 11.5px; word-break: break-all; }
+.av-progress { width: 100%; }
+.av-upload input[type="file"] { max-width: 100%; min-width: 0; }
+.av-purchases { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.av-purchase { display: grid; gap: 8px; padding: 14px 16px; min-width: 0; }
+.av-purchase p { margin: 0; }
+.av-status { font-size: 14px; color: var(--v-green); }
+.av-status.av-off { color: var(--faint); }
+.av-newkey { display: grid; gap: 6px; padding: 12px; border-radius: 12px; border: 1px solid var(--av); }
+.av-newkey p { margin: 0; }
+.av-manage, .av-me, .av-thanks { display: grid; gap: 12px; min-width: 0; }
+.av-manage .v-paths-title { margin-top: 10px; }
+@media (max-width: 600px) {
+  .av-search { max-width: none; flex-basis: 100%; }
+  .av-buy .btn, .av-free .btn { width: 100%; justify-content: center; }
+  .av-d-head { flex-wrap: wrap; }
+}

@@ -24,18 +24,29 @@ Nothing here touches cookies: the site's only cookies (the console's) have
 no Domain, so each belongs to the exact address that set it, and Genesis
 and Orbyt set none. No address reads another's answers (no CORS), and the
 same-site check on every change compares the exact address (main.guard).
+
+AppVault (1.32.0, appvault.py) has its own address too, appvault.mtrxhorizyn.com,
+with its own switch on top of MTRX_APP_SUBDOMAINS: MTRX_APPVAULT_SUBDOMAIN=1
+(once its DNS and certificate are set up), so turning on Genesis and Orbyt's
+addresses never sends AppVault's visitors to an address that doesn't work yet.
+On appvault.* the AppVault page is "/", with /manage, /me, /thanks and the
+download addresses (/get/..., /file/...), and only /api/appvault/ answers.
 """
 
 from . import config
 
-APPS = ("genesis", "orbyt")
+APPS = ("genesis", "orbyt", "appvault")
 
 # The pages each app has under its path on the main site, as they are on its
 # own address: the main site's /genesis/pro/welcome is genesis.*/pro/welcome.
-PAGES = {"genesis": ("/pro/welcome",), "orbyt": ("/review/thanks", "/manage")}
+PAGES = {"genesis": ("/pro/welcome",), "orbyt": ("/review/thanks", "/manage"),
+         "appvault": ("/manage", "/me", "/thanks")}
+# Pages under a path, such as AppVault's downloads (/get/<app>, /file/<ticket>).
+PAGE_PREFIXES = {"genesis": (), "orbyt": (), "appvault": ("/get/", "/file/")}
 
 # The API addresses each app's pages use: only these answer on its address.
-APIS = {"genesis": ("/api/genesis/",), "orbyt": ("/api/vortex/", "/api/orbyt/", "/api/showcase/", "/api/early-access/")}
+APIS = {"genesis": ("/api/genesis/",), "orbyt": ("/api/vortex/", "/api/orbyt/", "/api/showcase/", "/api/early-access/"),
+        "appvault": ("/api/appvault/",)}
 
 # What every address serves the same way.
 SHARED_PREFIXES = ("/static/",)
@@ -45,13 +56,18 @@ SHARED_PATHS = ("/healthz", "/readyz", "/robots.txt", "/sitemap.xml")
 MOVE_PATH = "/genesis-move"
 
 
-def on() -> bool:
-    return config.get().app_subdomains
+def on(app: str = "") -> bool:
+    """Whether the apps have moved to their own addresses. AppVault needs
+    its own switch as well (MTRX_APPVAULT_SUBDOMAIN)."""
+    s = config.get()
+    if app == "appvault":
+        return s.app_subdomains and s.appvault_subdomain
+    return s.app_subdomains
 
 
 def host(app: str) -> str:
     s = config.get()
-    return s.genesis_host if app == "genesis" else s.orbyt_host
+    return {"genesis": s.genesis_host, "orbyt": s.orbyt_host, "appvault": s.appvault_host}[app]
 
 
 def _scheme() -> str:
@@ -64,7 +80,7 @@ def root(app: str, base: str = "") -> str:
     """The app's own address, with no slash at the end, for Stripe and
     emails: https://genesis.mtrxhorizyn.com when on, else the main site's
     address (`base`) followed by /genesis. A #part or a path goes after it."""
-    if on():
+    if on(app):
         return f"{_scheme()}://{host(app)}"
     return f"{base.rstrip('/')}/{app}"
 
@@ -73,23 +89,23 @@ def link(app: str, rest: str = "") -> str:
     """The app's address for a link on a page: "/genesis#new" while off,
     "https://genesis.mtrxhorizyn.com/#new" when on. `rest` is "", a path
     such as "/review/thanks", or a #part."""
-    if not on():
+    if not on(app):
         return f"/{app}{rest}"
     return f"{root(app)}{rest if rest.startswith('/') else '/' + rest}"
 
 
 def canonical(app: str, base: str) -> str:
     """The app's address for search engines and link previews."""
-    return f"{root(app)}/" if on() else root(app, base)
+    return f"{root(app)}/" if on(app) else root(app, base)
 
 
 def which(netloc: str) -> str | None:
-    """"genesis" or "orbyt" when a request came in on that app's address."""
+    """"genesis", "orbyt" or "appvault" when a request came in on that app's address."""
     if not on():
         return None
     netloc = (netloc or "").strip().lower()
     for app in APPS:
-        if netloc == host(app):
+        if on(app) and netloc == host(app):
             return app
     return None
 
@@ -102,7 +118,7 @@ def main_url(netloc: str = "") -> str:
         return s.public_url
     netloc = (netloc or "").lower()
     for app in APPS:
-        if netloc == host(app):
+        if on(app) and netloc == host(app):
             netloc = netloc.split(".", 1)[1]
     return f"{_scheme()}://{netloc}"
 
@@ -112,7 +128,7 @@ def inside(app: str, path: str) -> str | None:
     this app, or None when it belongs to the main site."""
     if path == "/":
         return f"/{app}"
-    if path in PAGES[app]:
+    if path in PAGES[app] or path.startswith(PAGE_PREFIXES[app] or ("\0",)):
         return f"/{app}{path}"
     if path.startswith(APIS[app] + SHARED_PREFIXES) or path in SHARED_PATHS:
         return path
@@ -125,7 +141,7 @@ def outside(path: str) -> tuple[str, str] | None:
     if not on():
         return None
     for app in APPS:
-        if path == f"/{app}" or path.startswith(f"/{app}/"):
+        if on(app) and (path == f"/{app}" or path.startswith(f"/{app}/")):
             return app, path[len(app) + 1:] or "/"
     if path in ("/vortex", "/chroma-vortex"):
         return "orbyt", "/"

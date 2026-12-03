@@ -11,12 +11,14 @@
 {% include "_apps_top.html" %}
 {% from "_app_icon.html" import app_icon %}
 {#- The very simple page: one sentence, three steps, one picture, two buttons. -#}
-<main class="intro c-{{ item.color }}{% if item.kind == 'tool' %} is-side{% endif %}">
-  {% if item.kind == 'tool' %}<div class="intro-card"><span class="side-badge">Free tool on this site</span>{% endif %}
+<main class="intro c-{{ item.color }}{% if item.kind in ('tool', 'market') %} is-side{% endif %}">
+  {% if item.kind == 'tool' %}<div class="intro-card"><span class="side-badge">Free tool on this site</span>
+  {%- elif item.kind == 'market' %}<div class="intro-card"><span class="side-badge">On this site · {{ fee }}% fee on sales</span>{% endif %}
   <div class="intro-ico">{{ app_icon(dict(item, key=key), 72) }}</div>
   <h1 class="intro-name">{{ item.name }}</h1>
   <p class="intro-one">{{ item.one }}</p>
   <p class="intro-who">{{ item.who }}</p>
+  {% if item.kind == 'market' %}<p class="intro-who">Builders keep {{ 100 - fee }}% of each sale (minus Stripe's card fees). MTRX Horizyn takes {{ fee }}% and nothing else. Free to browse; apps never run on this site.</p>{% endif %}
 
   <ol class="intro-steps" aria-label="How it works">
     {% for emoji, text in item.steps %}
@@ -28,7 +30,7 @@
   <figure class="intro-shot"><img src="{{ item.shots[0] }}" alt="A screen from {{ item.full }}, with pretend data" width="280" height="467" loading="lazy" decoding="async"><figcaption>Pretend data</figcaption></figure>
   {% endif %}
 
-  {% if item.kind == 'tool' %}
+  {% if item.kind in ('tool', 'market') %}
   {#- A side show works for real right here, so the real thing comes first. -#}
   <div class="intro-acts">
     <a class="btn btn-solid intro-open" href="{{ open_url }}">{{ open_label }} <span aria-hidden="true">→</span></a>

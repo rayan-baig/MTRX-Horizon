@@ -28,6 +28,9 @@
   <li>If you show a project on the Orbyt showcase, its listing is public. Your email address is never shown:
     we keep it only to send you your private manage link and the messages people send you through the listing.
     Those messages go to you by email and aren't kept here. <a href="#showcase">More below</a>.</li>
+  <li>On AppVault, a seller's email address is never shown, and a buyer's is used only to send their licence key
+    and private My AppVault link. Payments are taken by Stripe; card details never reach us. <a href="#appvault">More
+    below</a>.</li>
   <li>No cookies for visitors.</li>
   <li>No tracking: no analytics, no ads, no "like" buttons, and nothing loaded from any other
     company. Every picture, font and script comes from this site, and the site's security
@@ -70,6 +73,41 @@
   is deleted after {{ showcase_days.hidden }} days. Deleting a listing deletes its email address, manage links and
   message records with it. To stop misuse, we count how many listings and messages each visitor sends: the address
   a request came from and the time are kept for 24 hours, then deleted.</p>
+
+<h2 id="appvault">AppVault</h2>
+<p>AppVault is where builders sell finished apps and anyone can buy them or get free ones. There are no accounts.</p>
+<p><b>If you sell an app</b>, we keep what you typed into the form: the app's name, one line, description,
+  category, platforms, price, web-app link and support link or email (if you gave them), your display name and your
+  email address, with the times it was made, checked and changed, and whether you've hidden it. Everything except
+  your email address is shown publicly once approved (a support email only to buyers, and a paid app's web link
+  only to its buyers). We also keep the id of your Stripe account and whether Stripe says it can take payments and
+  pay you out. For each file you upload, we keep the file itself (on our server, not anywhere public), its version,
+  size and SHA-256 fingerprint, which buyers see so they can check their download. Your email address is never
+  shown or given to anyone: we use it only to send you your private manage link and news about your listing and
+  sales. We keep only a fingerprint of each manage link. The owner of MTRX Horizyn can see your email address in
+  the site's private console; the short note the owner gets about a new listing or file names only the app.</p>
+<p><b>If you buy or get an app</b>, we keep your email address (from Stripe's checkout, or the form for a free app)
+  to send you your licence key and your private My AppVault link, and a record of each purchase: which app, free,
+  one-time or monthly, its status, the amount and our {{ appvault.fee }}% fee, when it was made and, for a
+  subscription, until when it's paid for, with Stripe's codes for the payment, the customer and the subscription.
+  We keep only a fingerprint of your licence key (and its last four characters, so you can tell keys apart) and of
+  each My AppVault link, never the key or link itself. The seller doesn't get your email address from us; they
+  see their sales as totals.</p>
+<p><b>What Stripe holds.</b> Stripe takes each payment on the seller's own Stripe account, on its own checkout page,
+  under its own privacy policy: your card details and the email you give there go to Stripe, never to us. Sellers
+  give Stripe the details it needs to pay them (who they are and their bank account) on Stripe's own pages; we
+  never see those.</p>
+<p><b>Licence checks.</b> A builder's app can ask this site whether a licence key is good. The answer says only
+  whether it is valid, one-time or monthly, and until when: never who bought it.</p>
+<p><b>How long:</b> a listing stays until its seller deletes it or we remove it. One that isn't approved is
+  deleted {{ appvault.rejected }} days later if it isn't changed. Deleting a listing deletes its seller's email
+  address and manage links at once, and its files after {{ appvault.deleted }} days (so buyers can still download
+  them), or at once if we remove it. A file replaced by a newer version is deleted {{ appvault.superseded }} days
+  later, and a file that isn't approved at once. Purchase records, money records and buyers' email addresses are
+  kept while a licence can be used, then {{ appvault.years }} years for the seller's and the company's accounts,
+  then deleted; a buyer with no purchases left is deleted with them. Stripe's event codes are kept
+  {{ appvault.events }} days. To stop misuse, the address a request came from and the time are kept for 24 hours,
+  then deleted.</p>
 
 <h2>Orbyt: work with MTRX Horizyn</h2>
 <p>Besides the showcase, Orbyt is where you can ask to partner with us, get in touch as an

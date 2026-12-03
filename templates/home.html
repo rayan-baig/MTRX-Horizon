@@ -154,6 +154,7 @@
         <p class="ready-k">Ready today</p>
         <a class="ready-tile ready-genesis" href="/apps/genesis"><b>Genesis</b><span>Plan your idea, free</span><i aria-hidden="true">→</i></a>
         <a class="ready-tile ready-orbyt" href="/apps/orbyt"><b>Orbyt</b><span>Show your project, or work with us</span><i aria-hidden="true">→</i></a>
+        <a class="ready-tile ready-appvault" href="/apps/appvault"><b>AppVault</b><span>Buy or sell apps</span><i aria-hidden="true">→</i></a>
       </div>{% endif %}
       <p class="lede">MTRX Horizyn is the parent company of {{ how_many }} apps, {{ apps_words }}{% if more %}, including{% else %}:{% endif %}
         <a href="#learn-rankup">RankUp</a>, a chores game for families;
@@ -242,6 +243,9 @@
         <li><a class="fact fact-orbyt" href="/apps/orbyt">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M3.5 15.5c-1.6-3 3-8.2 9.3-10.5 4.6-1.6 7.2-.9 7.7 1"/><path d="M20.5 8.5c1.6 3-3 8.2-9.3 10.5-4.6 1.6-7.2.9-7.7-1"/></svg>
           <span class="fact-k">Orbyt</span><b class="fact-v">Show</b><span class="fact-s">Your project, to investors and partners</span></a></li>
+        <li><a class="fact fact-appvault" href="/apps/appvault">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.5"/></svg>
+          <span class="fact-k">AppVault</span><b class="fact-v">Sell</b><span class="fact-s">Your finished app, or buy one</span></a></li>
         {%- endif %}
         {#- Honest about what the count holds: this website is one of the
             projects, and it is the live one. #}
@@ -473,6 +477,7 @@
     <a href="#apps">Our apps</a>
     {% if not demo %}<a href="{{ app_url('genesis') }}">Genesis: start your own idea</a>
     <a href="{{ app_url('orbyt') }}">Orbyt: the showcase</a>
+    <a href="{{ app_url('appvault') }}" class="menu-appvault">AppVault: buy and sell finished apps</a>
     <a href="/bundle">Kitchen Safety Bundle: alarms and checklists together</a>
     <a href="/partners">Partners: recommend CyberLogix AI and earn</a>
     {% if early %}<a href="#early-access">Early access: be first in line</a>{% endif %}

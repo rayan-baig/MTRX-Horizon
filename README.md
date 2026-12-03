@@ -628,6 +628,129 @@ itself within minutes, with honest "written by AI" wording everywhere it's offer
 grown-up agreeing at checkout. The doc's "Make it automatic (free)" has the steps for a free-tier
 key from Google AI Studio, Groq or OpenRouter.
 
+## AppVault: where builders sell finished apps (1.32.0)
+
+**AppVault** (`/appvault`, `horizon/appvault.py`) is an app library on this site. Builders list
+finished apps they made; buyers buy them or get the free ones. Apps never run on this site: a buyer
+gets a download and/or a link to the web app on the builder's own site, plus a licence key. Prices
+are free, one-time or monthly.
+
+**The money, in one line:** MTRX Horizyn takes **5%** of each sale; the builder keeps 95%, minus
+Stripe's own card fees, paid out by Stripe straight to their own Stripe account. Free apps cost
+nothing. MTRX Horizyn takes no ownership, equity or claim on any app. The 5% is one constant,
+`appvault.FEE_PERCENT`, used by the Checkout sessions, the pages, the emails, Pilot and the terms.
+The fee on a one-time sale is 5% of the price to the nearest cent, half a cent rounding up: on
+$4.99 it is 25¢ (24.95¢), on $1.10 it is 6¢ (5.5¢), on $1.00 it is 5¢. On a subscription Stripe
+works out the 5% of each invoice itself.
+
+**Orbyt is not AppVault.** Orbyt stays free and is only for showing a project: no money moves
+through it, and builders keep 100%. AppVault is where a builder sells a finished app, and it takes
+5% of sales. Every page that mentions both says so.
+
+### How it works
+
+- **Listing.** The sell form asks for the app's name, a line, a description, a category, what it
+  runs on, the price (free, one-time or monthly, 1.00 to 1,000.00 in USD, GBP, EUR, CAD or AUD), an
+  optional `https://` web-app link, an optional support link or email, a display name, an email
+  that is never shown, and three ticks: 18 or over, the app is theirs to sell, and no malware or
+  stolen code. The builder gets a private manage link by email (only a fingerprint of it is kept;
+  the id and token are after `#`, so they never reach a server log).
+- **The owner checks each listing and each new file** in the console's **AppVault** section
+  (Approve, Reject, Remove, a "Download to check" for every file, and the number waiting on the
+  sidebar). Editing the text or the price sends a listing back for a check. A new price is only
+  for new buyers: existing subscribers keep theirs.
+- **Getting paid.** From the manage page, **Connect Stripe** makes a Stripe Express account for
+  the builder and sends them to Stripe's own onboarding (an account link). Every sale is a
+  **direct charge on the builder's account**: one-time sales carry `application_fee_amount` (5%),
+  subscriptions `application_fee_percent: 5`. Paid apps show on AppVault only once the builder's
+  account can take payments. The manage page shows sales, gross, the fee and the net per currency.
+- **Files** are kept on the data volume (`appvault-files/` beside the database, never under
+  `static/`), streamed to disk with a size cap (`APPVAULT_MAX_UPLOAD_MB`, default 200) and an
+  extension allow-list (zip, dmg, pkg, exe, msi, apk, AppImage, deb, rpm, tar.gz), with a SHA-256
+  shown to buyers. They are only ever served as downloads (`Content-Disposition: attachment`,
+  `nosniff`, a sandbox CSP), with a name the server makes. A free app's file is at
+  `/appvault/get/<id>`; a paid app's needs a ten-minute ticket from My AppVault.
+- **Buyers have no account.** After paying they see their licence key once (on the thanks page),
+  and get an email with it and a private **My AppVault** link: their apps, downloads, keys,
+  subscription status, **Make a new key** (the old key stops at once) and **Cancel** (at the end of
+  the time paid for). "Send me my link again" always gives the same answer, whoever asks.
+- **Refunds.** The builder refunds in their own Stripe dashboard. The owner can refund any sale
+  from the console; that also refunds MTRX Horizyn's fee (and ends a subscription at once). A
+  refund turns the key off.
+
+### Checking a licence key from an app
+
+Each purchase has one licence key, stored only as a SHA-256. A builder's app can check a key:
+
+```bash
+curl -s -X POST https://mtrxhorizyn.com/api/appvault/licence \
+  -H 'Content-Type: application/json' \
+  -d '{"app": "your-app-id", "key": "AV-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"}'
+```
+
+```json
+{"valid": true, "app": "your-app-id", "kind": "monthly", "active_until": "2027-01-03T12:00:00Z"}
+```
+
+The app's id is on its manage page. `kind` is `once` (one-time and free apps) or `monthly`.
+`active_until` (UTC) is the end of the time paid for, for a monthly key that is valid, else
+`null`. An unknown key answers `{"valid": false, "app": "..."}`; the answer never says who bought
+it. It is limited per address (600 checks an hour, and 60 wrong ones), so apps should check once at
+start and keep the answer for a day, not on every click.
+
+**When a monthly key stops working:** a monthly key is valid while the subscription is active,
+including while Stripe is retrying a failed payment. It goes invalid when the subscription ends
+(cancelled and the paid time over, or Stripe finally gives up on payment, which makes it unpaid or
+cancelled), when it is refunded, or three days after `active_until` if no renewal has arrived.
+For example: a buyer subscribes on 3 December 2026 and cancels on 20 December; the check answers
+`"valid": true, "active_until": "2027-01-03T..."` until 3 January 2027, then `"valid": false`.
+A one-time key stays valid unless it is refunded or replaced with **Make a new key**.
+
+### Switching it on
+
+Browsing and free apps work as soon as email and `MTRX_PUBLIC_URL` are set (listing needs email,
+because the manage link is emailed). **Selling opens only when all four are set:**
+`STRIPE_SECRET_KEY`, `APPVAULT_STRIPE_WEBHOOK_SECRET`, email (`MTRX_SMTP_*` and
+`MTRX_ALERT_FROM` or `MTRX_ALERT_EMAIL`) and `MTRX_PUBLIC_URL`. Until then the page says selling is
+closed, and the console lists what's missing.
+
+1. **Turn on Stripe Connect** in the Stripe dashboard (Connect, then Get started), choose
+   **Express** accounts, and fill in the platform profile (MTRX Horizyn is the platform; builders
+   are the sellers). Set the branding Stripe shows builders during onboarding.
+2. **Add a Connect webhook endpoint** (Developers, Webhooks, Add endpoint, and choose
+   **"Events on Connected accounts"**): `https://mtrxhorizyn.com/api/appvault/stripe` (or
+   `https://appvault.mtrxhorizyn.com/api/appvault/stripe` once AppVault has its own address), with
+   these events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+   `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`,
+   `invoice.payment_failed`, `charge.refunded` and `account.updated`. Copy its signing secret into
+   `APPVAULT_STRIPE_WEBHOOK_SECRET`. It is separate from Genesis Pro's and Pitch Review's webhooks.
+   Each event is applied once (its id is kept for 90 days).
+3. **`STRIPE_SECRET_KEY`** is shared with Genesis Pro. A restricted key needs *write* on Checkout
+   Sessions, Subscriptions, Refunds and Connect (Accounts, Account Links and Login Links), which
+   includes reading them.
+4. Try it in Stripe's test mode first, end to end: list a paid app, connect a test Express account,
+   approve the listing and its file, buy it with a test card, check the key, cancel, refund.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `APPVAULT_STRIPE_WEBHOOK_SECRET` | empty | the signing secret of the Connect webhook at `/api/appvault/stripe` |
+| `APPVAULT_MAX_UPLOAD_MB` | 200 | the biggest file a builder may upload, in MB (up to 2000; the data volume must have room) |
+| `MTRX_APPVAULT_SUBDOMAIN` | `0` | `1` moves AppVault to its own address too, once `MTRX_APP_SUBDOMAINS=1` (add the `appvault` CNAME and custom domain as for Genesis and Orbyt) |
+| `MTRX_APPVAULT_HOST` | `appvault.mtrxhorizyn.com` | that address, if it is ever different |
+
+**What is kept, and for how long** (also on the privacy page): listings while they're up (a
+rejected one 30 days); a builder's files until replaced (the old one 30 days later) or the listing
+is deleted (35 days, so buyers can still download); buyers' emails, purchases and payment records
+for 7 years after a purchase ends (tax records); Stripe event ids 90 days. Stripe holds the card
+details, payouts and the builders' identity checks; this site never sees a card number. The
+clean-up runs with the other jobs (`horizon/upkeep.py`).
+
+**Tax and the law, for the owner:** each builder is the seller of their app and is responsible
+for it, for its support and refunds, and for any VAT or sales tax on their sales (the terms say
+so). MTRX Horizyn's own 5% is income to MTRX Horizyn and may need VAT or sales tax registration
+where it is earned; ask an accountant before taking real money, and check whether Stripe Tax or
+the marketplace rules in the countries you sell into apply.
+
 ## Partners and the Kitchen Safety Bundle
 
 Two plain public pages, with no script, form or cookie, linked from every footer and listed in
@@ -824,6 +947,8 @@ needs changing. The line shows counts only, never anyone's address.
   showcase (listings, the manage link, Contact the builder)
 - `horizon/orbyt_review.py`, `templates/orbyt_review_thanks.html`: Orbyt Pitch Review, the optional
   paid extra (`docs/ORBYT-PITCH-REVIEW.md`)
+- `horizon/appvault.py`, `templates/appvault*.html`, `static/js/appvault*.js`, `static/css/appvault.css`:
+  AppVault, the app library where builders sell finished apps
 - `horizon/catalog.py`: the app catalog, and which apps are released
 - `horizon/offers.py`, `templates/partners.html`, `templates/bundle.html`, `static/css/offers.css`:
   the partner page and the Kitchen Safety Bundle

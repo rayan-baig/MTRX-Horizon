@@ -560,6 +560,11 @@
 .g-next small { color: var(--muted); font-size: 13px; }
 .g-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
 .g-head-actions .g-vortex, .g-head-actions .g-plan { margin: 0; }
+.g-appvault {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; font-size: 14px; font-weight: 600;
+  color: #f5c84b; text-decoration: none;
+}
+.g-appvault:hover span:first-child { text-decoration: underline; }
 .g-card-btn { padding: 8px 16px; }
 .g-ask .g-upgrade {
   margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: var(--muted);

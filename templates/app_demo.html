@@ -3,7 +3,7 @@
 <head>
 {% include "_head.html" %}
 <link rel="stylesheet" href="{{ asset('css/apps.css') }}">
-<title>{{ item.name }} {% if item.kind == 'tool' %}quick look{% else %}demo{% endif %} · MTRX Horizyn</title>
+<title>{{ item.name }} {% if item.kind in ('tool', 'market') %}quick look{% else %}demo{% endif %} · MTRX Horizyn</title>
 <meta name="description" content="Try {{ item.full }} with pretend data: {{ item.one }}">
 <link rel="canonical" href="{{ base }}/apps/{{ key }}/demo">
 </head>
@@ -15,14 +15,14 @@
   <div class="demo-head">
     <span class="demo-ico">{{ app_icon(dict(item, key=key), 44) }}</span>
     <div>
-      <h1 class="demo-title">{% if item.kind == 'tool' %}{{ item.name }}: a quick look{% else %}{{ item.name }} demo{% endif %}</h1>
+      <h1 class="demo-title">{% if item.kind in ('tool', 'market') %}{{ item.name }}: a quick look{% else %}{{ item.name }} demo{% endif %}</h1>
       <p class="demo-note">Pretend data. Nothing you do here is saved or sent.</p>
     </div>
   </div>
 
   {#- The hands-on part (static/js/app-demo.js). Without JavaScript, the
       steps in words. -#}
-  <section class="demo-stage" id="demo" data-app="{{ key }}" data-genesis="{{ app_url('genesis') }}" data-orbyt="{{ app_url('orbyt') }}" aria-live="polite">
+  <section class="demo-stage" id="demo" data-app="{{ key }}" data-genesis="{{ app_url('genesis') }}" data-orbyt="{{ app_url('orbyt') }}" data-appvault="{{ app_url('appvault') }}" data-fee="{{ fee }}" aria-live="polite">
     <ol class="demo-fallback">
       {% for emoji, text in item.steps %}<li><span aria-hidden="true">{{ emoji }}</span> {{ text }}</li>{% endfor %}
     </ol>

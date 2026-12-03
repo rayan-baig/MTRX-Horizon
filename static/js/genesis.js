@@ -535,7 +535,8 @@
       el("p", { class: "g-for" }, el("span", { text: "For " }), el("b", { text: p.audience })),
       el("p", { class: "g-started", text: `Started ${when(p.created)}` }),
       nextBox(p, pr),
-      el("div", { class: "g-head-actions" }, shareButton(p), vortexLink(p), planButton(p)));
+      el("div", { class: "g-head-actions" }, shareButton(p), vortexLink(p), planButton(p),
+        pr.launched || p.stage === "launch" ? appvaultLink() : null));
 
     const moves = el("div", { class: "g-moves" });
     if (here > 0) {
@@ -1001,6 +1002,16 @@
   const orbyt = $("genesis").dataset.orbyt || "/orbyt";
   const orbytAt = (() => { try { return new URL(`${orbyt}#show`, window.location.href); } catch (_) { return null; } })();
   const orbytElsewhere = Boolean(orbytAt) && orbytAt.origin !== window.location.origin;
+
+  // 1.32.0: a project at Launch, or launched, can be sold on AppVault
+  // (horizon/appvault.py), beside Orbyt's free showcase. Just a link: no
+  // part of the project goes with it.
+  const appvault = $("genesis").dataset.appvault || "/appvault";
+
+  function appvaultLink() {
+    return el("a", { class: "g-appvault", href: `${appvault.replace(/\/$/, "")}${appvault.startsWith("http") ? "/" : ""}#sell` },
+      el("span", { text: "Built it? Sell it on AppVault" }), el("span", { "aria-hidden": "true", text: " →" }));
+  }
 
   function vortexLink(p) {
     const link = el("a", { class: "g-vortex", href: orbytAt ? orbytAt.href : "/orbyt#show" },

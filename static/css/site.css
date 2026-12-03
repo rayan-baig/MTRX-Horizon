@@ -504,6 +504,7 @@ body:has(> .page), html:has(> body > .page) { height: 100%; overflow: hidden; }
 .page .fact-s::after { content: " →"; color: var(--fc); }
 .page .fact-genesis { --fc: #fbbf24; }
 .page .fact-orbyt { --fc: #c084fc; }
+.page .fact-appvault { --fc: #f5c84b; }
 .page .fact-genesis .fact-v, .page .fact-orbyt .fact-v { color: var(--fc); }
 
 .page .activity { padding: clamp(8px, 1.3vh, 14px) clamp(14px, 1.3vw, 22px); display: flex; flex-direction: column; min-width: 0; }
@@ -1192,12 +1193,16 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
   }
   .ready-genesis { --rc: #fbbf24; }
   .ready-orbyt { --rc: #a78bfa; }
+  .ready-appvault { --rc: #f5c84b; }
   .ready-tile b { font: 700 16px/1.2 var(--head); color: var(--rc); }
   .ready-tile span { font-size: 12.5px; line-height: 1.3; color: var(--muted); }
   .ready-tile i { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--rc); }
+  /* AppVault (1.32.0): a slim third tile across both columns. */
+  .ready-appvault { grid-column: 1 / -1; min-height: 0; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 8px; }
   /* Genesis and Orbyt are once each on a phone's tiles: in "Ready today"
      (and Genesis's start form is the main button, 1.28.0). */
   .page .facts > li:has(> .fact-genesis), .page .facts > li:has(> .fact-orbyt) { display: none; }
+  .page .facts > li:has(> .fact-appvault) { display: none; }
   .shot-viewer .sheet-card { padding: 18px 0 16px; max-height: calc(100dvh - 24px); }
   .shot-viewer .sheet { padding: 12px; }
   .shot-viewer .eyebrow, .shot-viewer figcaption, .shot-viewer .viewer-more { margin-inline: 18px; }
@@ -1234,8 +1239,8 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
 @media (max-width: 720px) {
   .page .cta-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
 }
-/* A computer's hero has "Ready today" too: Genesis and Orbyt, one line
-   under the headline (the label, then two slim tiles), sized like the words
+/* A computer's hero has "Ready today" too: Genesis, Orbyt and AppVault, one
+   line under the headline (the label, then three slim tiles), sized like the words
    to the hero's room (cqh), so the one-screen page still fits. */
 @media (min-width: 721px) {
   .ready-today { display: flex; flex-wrap: wrap; align-items: center; gap: 6px clamp(8px, 2.4cqh, 12px); margin: 0 0 clamp(6px, 4.5cqh, 22px); }
@@ -1256,9 +1261,13 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
   .ready-tile:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
   .ready-genesis { --rc: #fbbf24; }
   .ready-orbyt { --rc: #a78bfa; }
+  .ready-appvault { --rc: #f5c84b; }
   .ready-tile b { font: 700 clamp(13px, 4cqh, 15px)/1.2 var(--head); color: var(--rc); }
   .ready-tile span { font-size: clamp(11.5px, 3.4cqh, 13px); line-height: 1.2; color: var(--muted); }
   .ready-tile i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--rc); }
+  /* 1.32.0: with AppVault there are three, so on a computer each tile says
+     only its name (as on a tablet) and the three keep one line. */
+  .ready-tile span { display: none; }
 }
 /* Its room comes from the "New" strip where the screen is not tall (the
    bell has the news), and Genesis and Orbyt are once each, as on a phone:
@@ -1269,6 +1278,7 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
 }
 @media (min-width: 721px) {
   .page .facts > li:has(> .fact-genesis), .page .facts > li:has(> .fact-orbyt) { display: none; }
+  .page .facts > li:has(> .fact-appvault) { display: none; }
   .page .facts > li:has(> .fact-projects) { border-left: 0; }
 }
 @media (min-width: 1101px) {

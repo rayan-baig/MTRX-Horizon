@@ -165,6 +165,133 @@ CREATE TABLE IF NOT EXISTS showcase_contacts (
     role TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS showcase_contacts_listing ON showcase_contacts (listing_id, at);
+-- AppVault (appvault.py): builders' finished apps, sold through each
+-- builder's own Stripe account. The builder's email is never shown; it is
+-- cleared when the listing is deleted. Rejected listings go after 30 days.
+CREATE TABLE IF NOT EXISTS appvault_listings (
+    id TEXT PRIMARY KEY,
+    status TEXT NOT NULL DEFAULT 'pending',
+    name TEXT NOT NULL,
+    line TEXT NOT NULL,
+    description TEXT NOT NULL,
+    category TEXT NOT NULL,
+    platforms TEXT NOT NULL,
+    price_type TEXT NOT NULL,
+    price_cents INTEGER NOT NULL DEFAULT 0,
+    currency TEXT NOT NULL DEFAULT 'usd',
+    web TEXT NOT NULL DEFAULT '',
+    support TEXT NOT NULL DEFAULT '',
+    builder TEXT NOT NULL,
+    email TEXT NOT NULL,
+    hidden INTEGER NOT NULL DEFAULT 0,
+    hidden_at REAL,
+    stripe_account TEXT NOT NULL DEFAULT '',
+    charges_enabled INTEGER NOT NULL DEFAULT 0,
+    payouts_enabled INTEGER NOT NULL DEFAULT 0,
+    details_submitted INTEGER NOT NULL DEFAULT 0,
+    created_at REAL NOT NULL,
+    updated_at REAL NOT NULL,
+    approved_at REAL,
+    decided_at REAL,
+    deleted_at REAL
+);
+CREATE INDEX IF NOT EXISTS appvault_listings_status ON appvault_listings (status, hidden);
+CREATE INDEX IF NOT EXISTS appvault_listings_account ON appvault_listings (stripe_account);
+-- Each listing's private manage links: only the SHA-256 of each.
+CREATE TABLE IF NOT EXISTS appvault_tokens (
+    token_hash TEXT PRIMARY KEY,
+    listing_id TEXT NOT NULL,
+    created_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS appvault_tokens_listing ON appvault_tokens (listing_id);
+-- Each uploaded file: its version, size and SHA-256. The file itself is on
+-- the data volume (appvault-files/<id>.bin), never under static/.
+CREATE TABLE IF NOT EXISTS appvault_versions (
+    id TEXT PRIMARY KEY,
+    listing_id TEXT NOT NULL,
+    label TEXT NOT NULL,
+    ext TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    sha256 TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at REAL NOT NULL,
+    decided_at REAL,
+    superseded_at REAL,
+    file_gone INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS appvault_versions_listing ON appvault_versions (listing_id, status);
+-- Buyers have no accounts: an email address, for their My AppVault link.
+CREATE TABLE IF NOT EXISTS appvault_buyers (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE,
+    created_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS appvault_buyer_tokens (
+    token_hash TEXT PRIMARY KEY,
+    buyer_id TEXT NOT NULL,
+    created_at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS appvault_buyer_tokens_buyer ON appvault_buyer_tokens (buyer_id);
+-- One row per purchase (or free app got): only the SHA-256 of its licence
+-- key, and the key's last four characters. Kept 7 years after it ends.
+CREATE TABLE IF NOT EXISTS appvault_purchases (
+    id TEXT PRIMARY KEY,
+    listing_id TEXT NOT NULL,
+    buyer_id TEXT NOT NULL DEFAULT '',
+    kind TEXT NOT NULL,
+    status TEXT NOT NULL,
+    key_hash TEXT NOT NULL,
+    key_hint TEXT NOT NULL DEFAULT '',
+    checkout_hash TEXT,
+    claimed_at REAL,
+    stripe_account TEXT NOT NULL DEFAULT '',
+    payment_intent TEXT NOT NULL DEFAULT '',
+    subscription TEXT NOT NULL DEFAULT '',
+    customer TEXT NOT NULL DEFAULT '',
+    amount_cents INTEGER NOT NULL DEFAULT 0,
+    currency TEXT NOT NULL DEFAULT 'usd',
+    fee_cents INTEGER NOT NULL DEFAULT 0,
+    active_until REAL,
+    cancel_at_end INTEGER NOT NULL DEFAULT 0,
+    event_at INTEGER NOT NULL DEFAULT 0,
+    created_at REAL NOT NULL,
+    updated_at REAL NOT NULL,
+    ended_at REAL
+);
+CREATE INDEX IF NOT EXISTS appvault_purchases_listing ON appvault_purchases (listing_id);
+CREATE INDEX IF NOT EXISTS appvault_purchases_buyer ON appvault_purchases (buyer_id);
+CREATE INDEX IF NOT EXISTS appvault_purchases_key ON appvault_purchases (key_hash);
+CREATE INDEX IF NOT EXISTS appvault_purchases_subscription ON appvault_purchases (subscription);
+CREATE INDEX IF NOT EXISTS appvault_purchases_intent ON appvault_purchases (payment_intent);
+CREATE UNIQUE INDEX IF NOT EXISTS appvault_purchases_checkout ON appvault_purchases (checkout_hash);
+-- Each sale and refund, for the builders' numbers: amounts only. 7 years.
+CREATE TABLE IF NOT EXISTS appvault_payments (
+    key TEXT PRIMARY KEY,
+    listing_id TEXT NOT NULL,
+    purchase_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    cents INTEGER NOT NULL,
+    fee_cents INTEGER NOT NULL DEFAULT 0,
+    currency TEXT NOT NULL,
+    at REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS appvault_payments_listing ON appvault_payments (listing_id);
+-- Stripe event ids already applied, so none is applied twice. 90 days.
+CREATE TABLE IF NOT EXISTS appvault_events (
+    id TEXT PRIMARY KEY,
+    at REAL NOT NULL
+);
+-- A refund Stripe reported before its checkout arrived. 30 days.
+CREATE TABLE IF NOT EXISTS appvault_early_refunds (
+    payment_intent TEXT PRIMARY KEY,
+    at REAL NOT NULL
+);
+-- One-time download tickets from My AppVault: only their SHA-256. 10 minutes.
+CREATE TABLE IF NOT EXISTS appvault_tickets (
+    ticket_hash TEXT PRIMARY KEY,
+    version_id TEXT NOT NULL,
+    created_at REAL NOT NULL
+);
 -- The app catalog (catalog.py): every app MTRX Horizyn makes, and whether it
 -- is released to the public. Only released apps are shown on the site. The
 -- owner adds and changes them in the console. Nothing about any visitor.

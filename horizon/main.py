@@ -26,7 +26,7 @@ from fastapi.templating import Jinja2Templates
 
 from jinja2 import pass_context
 
-from . import (app_pages, catalog, config, costs, creators, db, early_access, errors, genesis_ai, genesis_pro, growth,
+from . import (app_pages, appvault, catalog, config, costs, creators, db, early_access, errors, genesis_ai, genesis_pro, growth,
                health, hosts, lock, news, numbers, offers, orbyt_review, ready, showcase, stats, upkeep, vortex)
 
 DEVICE_COOKIE = "mh_d"
@@ -40,6 +40,15 @@ STRIPE_WEBHOOK = "/api/genesis/pro/stripe"
 # Where Stripe sends Orbyt Pitch Review's events (orbyt_review.py): its own
 # endpoint, with its own signing secret.
 REVIEW_WEBHOOK = "/api/orbyt/review/stripe"
+# Where Stripe sends AppVault's Connect events (appvault.py): its own
+# endpoint, with its own signing secret, for events on builders' accounts.
+APPVAULT_WEBHOOK = "/api/appvault/stripe"
+# AppVault's public licence check, which builders' own apps call from
+# anywhere (appvault.licence): not a page of this site, so no Origin.
+APPVAULT_LICENCE = "/api/appvault/licence"
+# AppVault's downloads: a builder's file, never shown in the browser.
+APPVAULT_FILES = ("/appvault/get/", "/appvault/file/")
+APPVAULT_FILE_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox"
 
 # Pilot, the assistant on every public page (static/pilot/, docs/PILOT.md),
 # calls the AI provider the visitor chose straight from their browser, with
@@ -113,7 +122,11 @@ class _HideSecretLinks(logging.Filter):
         message = record.getMessage()
         return not any(secret in message for secret in (
             "/console/add/", "/genesis/pro/welcome", "/pro/welcome", "/early-access/confirm/",
-            "/early-access/unsubscribe/"))
+            "/early-access/unsubscribe/",
+            # AppVault: the page Stripe sends a buyer back to carries the
+            # checkout's id, which shows their first licence key once, and
+            # a download ticket lets anyone holding it fetch a paid app.
+            "/thanks?session_id", "/appvault/file/", "/file/"))
 
 
 logging.getLogger("uvicorn.access").addFilter(_HideSecretLinks())
@@ -176,6 +189,10 @@ def pilot_facts() -> dict:
         # Pilot's own answers link to the right place from any of the three.
         "genesis": hosts.link("genesis").rstrip("/"),
         "orbyt": hosts.link("orbyt").rstrip("/"),
+        # AppVault (appvault.py): where it is, and its cut, from the one
+        # constant the Checkout sessions use.
+        "appvault": hosts.link("appvault").rstrip("/"),
+        "appvault_fee": appvault.FEE_PERCENT,
         "site": settings.public_url if hosts.on() else "",
         # The apps, exactly as Orbyt's "Our apps" lists them (catalog.public:
         # an address only once an app is open), so Pilot's own answer to
@@ -203,8 +220,21 @@ templates.env.globals["pilot_facts"] = pilot_facts
 # Links between the main site and Genesis and Orbyt (hosts.py): the same
 # words on every page, whichever address the page is on.
 def app_url(app: str, rest: str = "") -> str:
-    """Genesis or Orbyt: "/genesis#new", or its own address once moved."""
+    """Genesis, Orbyt or AppVault: "/genesis#new", or its own address once moved."""
     return hosts.link(app, rest)
+
+
+@pass_context
+def _app_url(context, app: str, rest: str = "") -> str:
+    """app_url for templates. AppVault can stay on the main site after
+    Genesis and Orbyt move (its own switch, hosts.on), so on their
+    addresses its path gets the main site's address in front."""
+    url = hosts.link(app, rest)
+    request = context.get("request")
+    netloc = request.url.netloc if request is not None else ""
+    if url.startswith("/") and hosts.which(netloc):
+        return hosts.main_url(netloc) + url
+    return url
 
 
 @pass_context
@@ -217,7 +247,7 @@ def site_url(context, path: str) -> str:
     return hosts.main_url(netloc) + path if hosts.which(netloc) else path
 
 
-templates.env.globals["app_url"] = app_url
+templates.env.globals["app_url"] = _app_url
 templates.env.globals["site_url"] = site_url
 
 # Pilot's pose pictures (docs/PILOT.md): every <pose>.webp or .png in
@@ -269,7 +299,7 @@ class _GzipText(GZipMiddleware):
     async def __call__(self, scope, receive, send):
         path = scope.get("path", "") if scope["type"] == "http" else ""
         if path in ("/", "/privacy", "/terms", "/brand", "/genesis", "/orbyt", "/partners", "/bundle",
-                    "/early-access", "/creators", "/sitemap.xml") or (path.startswith(("/static/", "/console/assets/"))
+                    "/appvault", "/early-access", "/creators", "/sitemap.xml") or (path.startswith(("/static/", "/console/assets/"))
                            and path.endswith(self.TEXT)):
             await super().__call__(scope, receive, send)
         else:
@@ -407,9 +437,12 @@ async def guard(request: Request, call_next):
     # The exact host compared here does not.
     # Stripe's webhooks are the one exception: they come from Stripe, not a
     # page, and their signature is checked instead (genesis_pro.webhook,
-    # orbyt_review.webhook).
+    # orbyt_review.webhook, appvault.webhook). AppVault's licence check is
+    # the other: builders' apps call it from anywhere, it changes nothing,
+    # it is limited per address and no browser can read its answer from
+    # another site (no CORS).
     if (request.method != "GET" and request.url.path.startswith("/api/")
-            and request.url.path not in (STRIPE_WEBHOOK, REVIEW_WEBHOOK)):
+            and request.url.path not in (STRIPE_WEBHOOK, REVIEW_WEBHOOK, APPVAULT_WEBHOOK, APPVAULT_LICENCE)):
         origin = request.headers.get("origin", "")
         try:
             same_site = bool(origin) and urlsplit(origin).netloc == request.url.netloc
@@ -428,6 +461,11 @@ async def guard(request: Request, call_next):
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         else:
             response.headers["Cache-Control"] = "public, max-age=86400"
+    if path.startswith(APPVAULT_FILES) or (path.startswith("/api/console/appvault/version/") and path.endswith("/file")):
+        # A builder's file: always a download, never run as a page.
+        response.headers["Content-Security-Policy"] = APPVAULT_FILE_CSP
+        response.headers["Cache-Control"] = "no-store" if path.startswith("/appvault/file/") else "private, max-age=0"
+        response.headers["X-Robots-Tag"] = "noindex"
     if path.startswith(("/console", "/api/")):
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Robots-Tag"] = "noindex"
@@ -572,8 +610,9 @@ def _projects(extra: list, urls: dict) -> list:
 
 # The date the privacy page and the terms last changed in substance. The
 # Orbyt showcase (1.31.0) changed both for everyone, whatever is switched on,
-# so one date covers every version of the pages.
-LEGAL_UPDATED = "1 December 2026"
+# so one date covers every version of the pages. AppVault (1.32.0) added a
+# section to each.
+LEGAL_UPDATED = "3 December 2026"
 
 
 def _legal(request: Request, page: str) -> HTMLResponse:
@@ -592,6 +631,9 @@ def _legal(request: Request, page: str) -> HTMLResponse:
         "vortex_days": vortex.KEEP_DAYS,
         "showcase_days": {"contact": showcase.CONTACT_DAYS, "rejected": showcase.REJECTED_DAYS,
                           "hidden": showcase.HIDDEN_DAYS},
+        "appvault": {"fee": appvault.FEE_PERCENT, "rejected": appvault.REJECTED_DAYS,
+                     "deleted": appvault.DELETED_DAYS, "superseded": appvault.SUPERSEDED_DAYS,
+                     "years": appvault.PURCHASE_YEARS, "events": appvault.EVENT_DAYS},
         "pro": genesis_pro.ready(),
         "pro_backup_days": genesis_pro.BACKUP_KEEP_AFTER_END // 86400,
         # Orbyt Pitch Review: None, and nothing about it on either page, while it is off.
@@ -688,7 +730,7 @@ def _app_page(request: Request, key: str, template: str) -> HTMLResponse:
     if item is None:
         return not_found(request)
     urls = catalog.for_home()["urls"]
-    if key in ("genesis", "orbyt"):
+    if key in ("genesis", "orbyt", "appvault"):
         open_url, open_label = app_url(key), f"Open {item['name']}"
     elif key == "pilot":
         open_url, open_label = MAC_RELEASES, "Get Pilot for Mac"
@@ -699,7 +741,7 @@ def _app_page(request: Request, key: str, template: str) -> HTMLResponse:
     else:
         open_url, open_label = "", "In development"
     return templates.TemplateResponse(request, template, {
-        "key": key, "item": item, "apps": app_pages.listing(),
+        "key": key, "item": item, "apps": app_pages.listing(), "fee": appvault.FEE_PERCENT,
         "open_url": open_url, "open_label": open_label,
         "base": base_url(request),
     })
@@ -708,7 +750,7 @@ def _app_page(request: Request, key: str, template: str) -> HTMLResponse:
 @app.api_route("/apps", methods=["GET", "HEAD"], response_class=HTMLResponse)
 def apps_index(request: Request):
     return templates.TemplateResponse(request, "apps.html", {
-        "apps": app_pages.listing(), "base": base_url(request)})
+        "apps": app_pages.listing(), "base": base_url(request), "fee": appvault.FEE_PERCENT})
 
 
 @app.api_route("/apps/{key}", methods=["GET", "HEAD"], response_class=HTMLResponse)
@@ -746,6 +788,8 @@ def vortex_page(request: Request):
         # The showcase (showcase.py): approved listings, and whether
         # publishing and contact are open (only while email works).
         "showcase": _showcase_context(),
+        # AppVault's cut, for the line that says Orbyt isn't where you sell.
+        "appvault_fee": appvault.FEE_PERCENT,
     })
 
 
@@ -846,6 +890,185 @@ def orbyt_review_thanks(request: Request):
     }))
 
 
+# ---------------------------------------------------------------- AppVault
+# The app library where builders sell finished apps (appvault.py). Browsing
+# and free downloads always work; listing needs email and MTRX_PUBLIC_URL,
+# and selling needs Stripe too (appvault.selling_ready). Every change is
+# same-site only (see `guard`) and limited per address, except Stripe's
+# webhook (signed) and the licence check (builders' apps call it).
+
+def _appvault_context(request: Request) -> dict:
+    try:
+        listings = appvault.public()
+    except Exception:  # noqa: BLE001 - the page keeps loading while the database can't be read
+        logging.getLogger("horizon").exception("AppVault: couldn't read the listings")
+        listings = []
+    return {
+        "page": "appvault",
+        "contact": config.get().contact_email,
+        "base": base_url(request),
+        "listings": listings,
+        "listing_open": appvault.listing_ready(),
+        "selling": appvault.selling_ready(),
+        "fee": appvault.FEE_PERCENT,
+        "keep": appvault.KEEP_PERCENT,
+        "limits": appvault.LIMITS,
+        "categories": appvault.CATEGORIES,
+        "platforms": appvault.PLATFORMS,
+        "price_types": appvault.PRICE_TYPES,
+        "currencies": appvault.CURRENCIES,
+        "extensions": appvault.EXTENSIONS,
+        "max_mb": config.get().appvault_max_upload_mb,
+        "words": {"keep": appvault.MONEY_KEEP, "cut": appvault.MONEY_CUT, "seller": appvault.MONEY_SELLER,
+                  "orbyt": appvault.ORBYT_DIFF, "closed": appvault.CLOSED, "selling_closed": appvault.SELLING_CLOSED},
+    }
+
+
+@app.api_route("/appvault", methods=["GET", "HEAD"], response_class=HTMLResponse)
+def appvault_page(request: Request):
+    context = _appvault_context(request)
+    context["canonical"] = hosts.canonical("appvault", context["base"])
+    return templates.TemplateResponse(request, "appvault.html", context)
+
+
+# The builder's manage page and the buyer's My AppVault page: their id and
+# private token are after "#" in the emailed link, so they never reach a
+# server log; the page's script sends them in each request's body.
+@app.get("/appvault/manage", response_class=HTMLResponse)
+def appvault_manage_page(request: Request):
+    return _quiet(templates.TemplateResponse(request, "appvault_manage.html", _appvault_context(request)))
+
+
+@app.get("/appvault/me", response_class=HTMLResponse)
+def appvault_me_page(request: Request):
+    return _quiet(templates.TemplateResponse(request, "appvault_me.html", _appvault_context(request)))
+
+
+# Where Stripe sends a buyer after paying. The page asks for their first
+# licence key once (POST /api/appvault/claim); the purchase itself is made
+# only by the webhook.
+@app.get("/appvault/thanks", response_class=HTMLResponse)
+def appvault_thanks_page(request: Request):
+    return _quiet(templates.TemplateResponse(request, "appvault_thanks.html", _appvault_context(request)))
+
+
+def _appvault_download(found) -> Response:
+    """A builder's file, as a download only: the name is made by the server,
+    and the guard adds a CSP that runs nothing."""
+    path, name, size = found
+    response = FileResponse(path, media_type="application/octet-stream", filename=name,
+                            content_disposition_type="attachment")
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Download-Options"] = "noopen"
+    return response
+
+
+@app.api_route("/appvault/get/{listing_id}", methods=["GET", "HEAD"])
+def appvault_free_download(request: Request, listing_id: str):
+    """A free app's file: anyone may download it."""
+    if not appvault._allow("av_get", client_ip(request)):
+        return JSONResponse({"error": appvault.BUSY}, status_code=429)
+    found = appvault.free_file(listing_id)
+    return _appvault_download(found) if found else not_found(request)
+
+
+@app.api_route("/appvault/file/{ticket}", methods=["GET", "HEAD"])
+def appvault_paid_download(request: Request, ticket: str):
+    """A bought app's file, for a short-lived ticket from My AppVault."""
+    found = appvault.ticket_file(ticket)
+    return _appvault_download(found) if found else not_found(request)
+
+
+async def _appvault(request: Request, work, limit: int = 16_384):  # MAX_BODY, defined below
+    body = await _json(request, limit)
+    status, answer = await run_in_threadpool(work, client_ip(request), body)
+    return JSONResponse(answer, status_code=status)
+
+
+@app.get("/api/appvault/apps")
+def appvault_apps():
+    """The public listings, for the page's filters and details view: never
+    an email."""
+    return {"apps": appvault.public(), "selling": appvault.selling_ready()}
+
+
+@app.post("/api/appvault/submit")
+async def appvault_submit(request: Request):
+    return await _appvault(request, appvault.submit)
+
+
+@app.post("/api/appvault/manage")
+async def appvault_manage(request: Request):
+    return await _appvault(request, appvault.manage)
+
+
+@app.post("/api/appvault/checkout")
+async def appvault_checkout(request: Request):
+    return await _appvault(request, appvault.checkout)
+
+
+@app.post("/api/appvault/free")
+async def appvault_free(request: Request):
+    return await _appvault(request, appvault.get_free)
+
+
+@app.post("/api/appvault/me")
+async def appvault_me(request: Request):
+    return await _appvault(request, appvault.me)
+
+
+@app.post("/api/appvault/resend")
+async def appvault_resend(request: Request):
+    return await _appvault(request, appvault.resend)
+
+
+@app.post("/api/appvault/claim")
+async def appvault_claim(request: Request):
+    body = await _json(request)
+    status, answer = await run_in_threadpool(appvault.claim, client_ip(request), body.get("session"))
+    return JSONResponse(answer, status_code=status)
+
+
+@app.post(APPVAULT_LICENCE)
+async def appvault_licence(request: Request):
+    return await _appvault(request, appvault.licence, limit=2048)
+
+
+@app.post("/api/appvault/upload")
+async def appvault_upload(request: Request):
+    """A new version of a builder's app: the file is the raw body, written
+    to the data volume as it arrives and never held in memory. The manage
+    link, the file's name (for its extension only) and the version come in
+    headers. Its own size limit (APPVAULT_MAX_UPLOAD_MB), not MAX_BODY."""
+    headers = request.headers
+    status, start = await run_in_threadpool(
+        appvault.upload_start, client_ip(request), headers.get(appvault.MANAGE_HEADER),
+        headers.get(appvault.NAME_HEADER), headers.get(appvault.VERSION_HEADER), headers.get("content-length", ""))
+    if status != 200:
+        return JSONResponse(start, status_code=status)
+    got = await appvault.receive(request.stream(), appvault.part_path(start["version_id"]), start["limit"],
+                                 start["length"])
+    if got is None:
+        return JSONResponse({"error": f"That upload didn't finish, or was bigger than "
+                                      f"{config.get().appvault_max_upload_mb} MB. Please try again."},
+                            status_code=413)
+    status, answer = await run_in_threadpool(appvault.upload_finish, start, *got)
+    return JSONResponse(answer, status_code=status)
+
+
+@app.post(APPVAULT_WEBHOOK)
+async def appvault_stripe(request: Request):
+    """Stripe's signed Connect events: the only thing that makes a sale."""
+    if not config.get().appvault_webhook_secret:
+        return not_found(request)
+    payload = await _raw(request, 512_000)
+    if payload is None:
+        return JSONResponse({"error": "Too big."}, status_code=413)
+    status, answer = await run_in_threadpool(appvault.webhook, client_ip(request), payload,
+                                             request.headers.get("stripe-signature", ""))
+    return JSONResponse(answer, status_code=status)
+
+
 # The partner page: fridge and refrigeration repair firms, food safety
 # consultants and kitchen equipment sellers recommend CyberLogix AI to the
 # shops they visit (offers.py). Apply opens the Orbyt Partner form,
@@ -898,7 +1121,7 @@ def readyz():
 
 
 # The pages a search engine may list. The console is never one of them.
-PUBLIC_PAGES = ("/", "/genesis", "/orbyt", "/partners", "/bundle", "/privacy", "/terms", "/brand")
+PUBLIC_PAGES = ("/", "/genesis", "/orbyt", "/appvault", "/partners", "/bundle", "/privacy", "/terms", "/brand")
 
 
 def public_pages() -> tuple:
@@ -1573,6 +1796,57 @@ async def showcase_act(request: Request, listing_id: str, action: str):
     db.log(f"Orbyt listing {'approved' if action == 'approve' else 'rejected' if action == 'reject' else 'removed'}",
            f"by {dev['name']}")
     return {"ok": True, "note": note, **(await run_in_threadpool(showcase.console))}
+
+
+# ---------------------------------------------------------------- AppVault, for the owner
+# Listings and files waiting for a check first, with Approve, Reject and
+# Remove, and the latest purchases with Refund (appvault.py). Never 404 to
+# the owner: the console takes a 404 to mean "signed out".
+
+@app.get("/api/console/appvault")
+def appvault_console(request: Request):
+    dev, denied = _owner_only(request)
+    if denied:
+        return denied
+    return appvault.console()
+
+
+# A builder's file, for the owner to check before approving it. A download
+# only, with the same headers as a buyer's.
+@app.get("/api/console/appvault/version/{version_id}/file")
+def appvault_owner_file(request: Request, version_id: str):
+    _dev, denied = _owner_only(request)
+    if denied:
+        return denied
+    found = appvault.owner_file(version_id)
+    if not found:
+        return JSONResponse({"error": "That file is gone."}, status_code=404)
+    return _appvault_download(found)
+
+
+@app.post("/api/console/appvault/{what}/{item_id}/{action}")
+async def appvault_act(request: Request, what: str, item_id: str, action: str):
+    dev, denied = _owner_only(request)
+    if denied:
+        return denied
+    if what == "listing" and action in appvault.LISTING_ACTIONS:
+        done, note = await run_in_threadpool(appvault.act, item_id, action)
+        word = {"approve": "approved", "reject": "rejected", "remove": "removed"}[action]
+        event = f"AppVault listing {word}"
+    elif what == "version" and action in appvault.VERSION_ACTIONS:
+        done, note = await run_in_threadpool(appvault.act_version, item_id, action)
+        event = f"AppVault file {'approved' if action == 'approve' else 'rejected'}"
+    elif what == "purchase" and action == "refund":
+        status, answer = await run_in_threadpool(appvault.refund, item_id)
+        if status != 200:
+            return JSONResponse(answer, status_code=status)
+        done, note, event = True, "", "AppVault refund"
+    else:
+        return JSONResponse({"error": "That isn't something the console can do."}, status_code=400)
+    if not done:
+        return JSONResponse({"error": "That's already gone or already decided."}, status_code=409)
+    db.log(event, f"by {dev['name']}")
+    return {"ok": True, "note": note, **(await run_in_threadpool(appvault.console))}
 
 
 # ---------------------------------------------------------------- Pitch Reviews, for the owner

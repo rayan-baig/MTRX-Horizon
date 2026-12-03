@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+{% include "_head.html" %}
+<link rel="stylesheet" href="{{ asset('css/vortex.css') }}">
+<link rel="stylesheet" href="{{ asset('css/appvault.css') }}">
+<title>Manage your app · AppVault</title>
+<meta name="robots" content="noindex">
+</head>
+<body class="legal-page vortex-page appvault-page">
+<div class="sky" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="{{ site_url('/') }}" aria-label="MTRX Horizyn home">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">
+      <span class="wordmark">MTRX <b>HORIZYN</b></span>
+      <span class="tagline">One vision. Infinite possibilities.</span>
+    </span>
+  </a>
+  <nav class="mainnav" aria-label="Main">
+    <a href="{{ site_url('/') }}">Home</a>
+    <a href="{{ app_url('genesis') }}">Genesis</a>
+    <a href="{{ app_url('orbyt') }}">Orbyt</a>
+    <a href="{{ app_url('appvault') }}" class="active">AppVault</a>
+    <a href="{{ site_url('/privacy') }}">Privacy</a>
+    <a href="{{ site_url('/terms') }}">Terms</a>
+  </nav>
+  <a class="v-home" href="{{ site_url('/') }}">Home</a>
+</header>
+
+{#- A builder's own page for one AppVault listing (horizon/appvault.py).
+    The listing's id and private token are after "#" in the link from their
+    email, so they never reach a server log. While the builder is away at
+    Stripe, the page keeps them in this tab's sessionStorage, because
+    Stripe's return address carries nothing secret. Everything is placed
+    with textContent. -#}
+<main class="vortex appvault" id="appvault" data-home="{{ app_url('appvault') }}" data-fee="{{ fee }}"
+  data-selling="{{ '1' if selling else '' }}">
+  <noscript><p class="panel v-noscript">This page needs JavaScript turned on.</p></noscript>
+  <section class="panel v-panel av-manage" id="av-manage">
+    <p class="eyebrow v-kicker">AppVault</p>
+    <h1 class="v-h">Manage your app</h1>
+    <p class="v-lede" id="av-m-state" role="status">Opening your listing…</p>
+    <div id="av-m-body" hidden>
+      <p class="sc-m-status" id="av-m-status"></p>
+      <p class="sc-sent" id="av-m-done" role="status"></p>
+      <div class="cta-row sc-m-actions">
+        <button class="btn btn-ghost btn-small" type="button" id="av-m-hide"></button>
+        <button class="btn btn-ghost btn-small sc-m-delete" type="button" id="av-m-delete">Delete the listing</button>
+      </div>
+
+      <h2 class="v-paths-title">Getting paid</h2>
+      <div class="av-m-stripe" id="av-m-stripe">
+        <p id="av-m-stripe-state"></p>
+        <div class="cta-row">
+          <button class="btn btn-vortex btn-small" type="button" id="av-m-connect">Connect Stripe</button>
+          <button class="btn btn-ghost btn-small" type="button" id="av-m-dashboard" hidden>Open my Stripe dashboard</button>
+        </div>
+        <p class="av-note">{{ words.keep }} {{ words.cut }} Refunds are made in your Stripe dashboard.</p>
+      </div>
+
+      <h2 class="v-paths-title">Sales</h2>
+      <div class="av-m-sales" id="av-m-sales"></div>
+
+      <h2 class="v-paths-title">Your app's file</h2>
+      <p class="av-note">Allowed: {{ extensions | join(', ') }}. Up to {{ max_mb }} MB. Each new version waits for a
+        quick check before buyers can download it; the older one stays until then.</p>
+      <ul class="av-versions" id="av-m-versions"></ul>
+      <form class="v-form av-upload" id="av-upload" novalidate>
+        <div class="v-grid">
+          <label class="v-field"><span class="v-label">Version</span>
+            <input name="version" type="text" maxlength="20" autocomplete="off" placeholder="e.g. 1.0.0">
+            <small class="v-msg" data-msg-for="version"></small></label>
+          <label class="v-field"><span class="v-label">File</span>
+            <input name="file" type="file" accept="{% for e in extensions %}.{{ e }}{% if not loop.last %},{% endif %}{% endfor %}">
+            <small class="v-msg" data-msg-for="file"></small></label>
+        </div>
+        <progress class="av-progress" id="av-progress" max="100" value="0" hidden></progress>
+        <p class="v-error" data-error role="alert"></p>
+        <div class="v-send"><button class="btn btn-vortex btn-small" type="submit">Upload</button></div>
+        <p class="sc-sent" data-sent role="status"></p>
+      </form>
+
+      <h2 class="v-paths-title">Checking licence keys</h2>
+      <p class="av-note">Your app's id is <code class="av-hash" id="av-m-id"></code>. Your app can send it with a
+        buyer's key to <code class="av-hash">/api/appvault/licence</code> to check the key.
+        <a href="{{ app_url('appvault', '#licence-api') }}">How</a></p>
+
+      <h2 class="v-paths-title">Edit</h2>
+      <p class="sc-feedback">Changing the text or the price sends the listing back for a quick check, and it's off
+        AppVault until then. A new price is only for new buyers: anyone already subscribed keeps their price.</p>
+      <form class="v-form av-sell-form" id="av-m-form" novalidate>
+        <div class="v-grid">
+          <label class="v-field v-wide"><span class="v-label">App name</span>
+            <input name="name" type="text" maxlength="{{ limits.name }}" autocomplete="off">
+            <small class="v-msg" data-msg-for="name"></small></label>
+          <label class="v-field v-wide"><span class="v-label">In one line</span>
+            <input name="line" type="text" maxlength="{{ limits.line }}" autocomplete="off">
+            <small class="v-msg" data-msg-for="line"></small></label>
+          <label class="v-field v-wide"><span class="v-label">Description</span>
+            <textarea name="description" rows="6" maxlength="{{ limits.description }}"></textarea>
+            <small class="v-msg" data-msg-for="description"></small></label>
+          <label class="v-field"><span class="v-label">Category</span>
+            <select name="category">
+              {% for k, name in categories.items() %}<option value="{{ k }}">{{ name }}</option>{% endfor %}
+            </select>
+            <small class="v-msg" data-msg-for="category"></small></label>
+          <fieldset class="v-field v-wide">
+            <legend class="v-label">Runs on</legend>
+            <div class="v-chips">
+              {% for k, name in platforms.items() %}<label class="v-chip"><input type="checkbox" name="platforms" value="{{ k }}"><span>{{ name }}</span></label>
+              {% endfor %}
+            </div>
+            <small class="v-msg" data-msg-for="platforms"></small>
+          </fieldset>
+          <fieldset class="v-field v-wide">
+            <legend class="v-label">Price</legend>
+            <div class="v-chips">
+              {% for k, name in price_types.items() %}<label class="v-chip"><input type="radio" name="price_type" value="{{ k }}"><span>{{ name }}</span></label>
+              {% endfor %}
+            </div>
+            <small class="v-msg" data-msg-for="price_type"></small>
+          </fieldset>
+          <label class="v-field av-paid"><span class="v-label">Amount</span>
+            <input name="amount" type="text" inputmode="decimal" maxlength="8" autocomplete="off">
+            <small class="v-msg" data-msg-for="amount"></small></label>
+          <label class="v-field av-paid"><span class="v-label">Currency</span>
+            <select name="currency">
+              {% for k, name in currencies.items() %}<option value="{{ k }}">{{ k | upper }} · {{ name }}</option>{% endfor %}
+            </select>
+            <small class="v-msg" data-msg-for="currency"></small></label>
+          <p class="av-fee-line av-paid v-wide" id="av-fee-line" role="status"></p>
+          <label class="v-field v-wide"><span class="v-label">Web-app link <em class="v-optional">optional, https:// only</em></span>
+            <input name="web" type="url" maxlength="{{ limits.web }}" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
+            <small class="v-msg" data-msg-for="web"></small></label>
+          <label class="v-field v-wide"><span class="v-label">Support link or email <em class="v-optional">optional</em></span>
+            <input name="support" type="text" maxlength="{{ limits.support }}" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <small class="v-msg" data-msg-for="support"></small></label>
+          <label class="v-field v-wide"><span class="v-label">Your display name</span>
+            <input name="builder" type="text" maxlength="{{ limits.builder }}" autocomplete="nickname">
+            <small class="v-msg" data-msg-for="builder"></small></label>
+        </div>
+        <p class="v-error" data-error role="alert"></p>
+        <div class="v-send">
+          <button class="btn btn-vortex" type="submit">Save changes</button>
+          <p class="v-private">Your email isn't shown here or on AppVault.</p>
+        </div>
+      </form>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn-ghost btn-small" href="{{ app_url('appvault') }}">Back to AppVault</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span class="foot-brand">MTRX HORIZYN</span>
+  <span class="foot-copy">© 2026 MTRX HORIZYN. All rights reserved.</span>
+  {% include "_foot_links.html" %}
+</footer>
+<script src="{{ asset('js/appvault-form.js') }}" defer></script>
+<script src="{{ asset('js/appvault-manage.js') }}" defer></script>
+{% include "_pilot.html" %}
+</body>
+</html>

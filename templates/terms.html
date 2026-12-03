@@ -42,13 +42,53 @@
     decline, hide or remove any listing, at any time, for example if it isn't the builder's own, shares something
     private, misleads people or breaks these terms.</li>
   <li><b>No investment offers.</b> Nothing on Orbyt is an offer to sell or buy shares or any investment, and no
-    money moves through this site. A listing must not offer shares, returns or any investment.</li>
+    money moves through Orbyt. A listing must not offer shares, returns or any investment.</li>
   <li><b>Deals are between you.</b> Any conversation or deal is between the builder and the person who contacted
     them. MTRX Horizyn isn't part of it and isn't responsible for it. Get proper advice and written agreements
     before agreeing anything, and be careful with anyone who asks for money, passwords or ID.</li>
 </ul>
 <p>You can edit, hide or delete your listing, or turn messages off, at any time with the private link we email
   you. Editing the public text sends it back to be checked.</p>
+
+<h2 id="appvault">AppVault</h2>
+<p>AppVault is where builders sell finished apps they made, and where anyone can buy them or get free ones. Apps
+  never run on this site: a buyer gets a download (a file the builder uploaded) and/or a link to the builder's own
+  web app, plus a licence key. These are the rules for it, in plain words:</p>
+<ul>
+  <li><b>Our fee is {{ appvault.fee }}%.</b> MTRX Horizyn takes {{ appvault.fee }}% of each sale (for one-time
+    prices, {{ appvault.fee }}% of the price, rounded to the nearest cent; for monthly subscriptions,
+    {{ appvault.fee }}% of each payment), and nothing else: no ownership, no equity and no claim on any app. The
+    builder keeps the rest, minus Stripe's own card fees, which Stripe charges the builder. Free apps cost nothing
+    to list or to get.</li>
+  <li><b>The builder is the seller.</b> Payments go through Stripe straight to the builder's own Stripe account,
+    and Stripe pays the builder out; MTRX Horizyn never holds the money. The builder is responsible for their app,
+    for what it does, for helping buyers with it and for refunds, and for their own taxes.</li>
+  <li><b>Tax.</b> Depending on where the buyer and the seller are, VAT, GST or sales tax may apply to a sale, and
+    some places treat marketplaces in their own way. Sellers look after their own tax, including registering and
+    paying where they need to. MTRX Horizyn may change how AppVault handles tax if the law needs it.</li>
+  <li><b>Sellers must be 18 or over.</b> Buyers must be 18 or over, or have a parent or guardian's permission.</li>
+  <li><b>What can't be sold.</b> Only apps that are yours to sell. No malware or anything harmful, no stolen or
+    copied code, nothing illegal, no adult content, no gambling, and no app that collects people's data without
+    their clear consent. Apps must do what their listing says.</li>
+  <li><b>We check, and can take things down.</b> Each new listing, each edit and each new file is checked before
+    buyers see it, but we can't test every app fully, so a check isn't a promise that an app is safe or works. We
+    may decline, hide or remove any listing or file at any time, for example if it breaks these rules or someone
+    reports that it isn't the seller's to sell. To report an app, write to us{% if contact %} at the address
+    below{% endif %}.</li>
+  <li><b>Refunds.</b> The seller makes refunds, from their Stripe account; ask them first. MTRX Horizyn can also
+    refund a purchase if something has gone wrong (for example a removed app, or a seller who doesn't answer), and
+    then our fee is refunded too. A refunded purchase's licence key stops working. Nothing here takes away any
+    right you have by law.</li>
+  <li><b>Subscriptions and licence keys.</b> A monthly subscription renews by itself until it's cancelled; cancel
+    any time in My AppVault, and it lasts until the end of the time paid for. A price change is only for new
+    buyers. Each purchase has one licence key: keep it private. A monthly key stops working when the subscription
+    ends, or when a payment fails and Stripe stops trying again.</li>
+  <li><b>If a listing is deleted</b>, buyers can still download it for {{ appvault.deleted }} days, and monthly
+    subscriptions end when the time already paid for runs out (at once if we remove it).</li>
+  <li><b>Between you.</b> Apps are made and sold by their builders, not MTRX Horizyn, and are provided as their
+    builders describe them. As far as the law allows, MTRX Horizyn isn't responsible for any app or for any loss
+    that comes from one.</li>
+</ul>
 
 <h2>Orbyt: work with MTRX Horizyn</h2>
 <p>This part is about messages you send MTRX Horizyn itself through Orbyt: to partner with our apps, to talk to
@@ -58,7 +98,7 @@
   already be working on something similar. Nothing on this site is an offer to sell, or a request to
   buy, any shares or other investment.</p>
 <p>Asking about buying MTRX Horizyn or one of its apps only starts a conversation. Nothing on this
-  site is an offer to sell the company or any app, and no sale happens through this site. Any deal
+  site is an offer to sell the company or any of its apps, and no such sale happens through this site. Any deal
   would need proper written agreements, and advice, first.</p>
 
 {% if review -%}

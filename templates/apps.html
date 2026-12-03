@@ -16,7 +16,7 @@
   <p class="apps-sub">Tap one to see what it does. Each has a hands-on demo with pretend data.</p>
   <h2 class="apps-h2">The apps</h2>
   <ul class="apps-grid">
-    {% for a in apps if a.kind != 'tool' %}
+    {% for a in apps if a.kind not in ('tool', 'market') %}
     <li><a class="apps-tile c-{{ a.color }}" href="{{ site_url('/apps/' ~ a.key) }}">
       <span class="apps-ico">{{ app_icon(a, 48) }}</span>
       <b>{{ a.name }}</b>
@@ -29,6 +29,16 @@
   <h2 class="apps-h2">Side shows <span class="side-badge c-gold">Free tools on this site</span></h2>
   <ul class="side-grid">
     {% for a in apps if a.kind == 'tool' %}
+    <li><a class="side-tile c-{{ a.color }}" href="{{ site_url('/apps/' ~ a.key) }}">
+      {{ app_icon(a, 36) }}
+      <span><b>{{ a.name }}</b><span>{{ a.one }}</span></span>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {#- AppVault is on this site too, but it isn't free to sell on: its own badge. -#}
+  <h2 class="apps-h2">Buy and sell apps <span class="side-badge c-vault">{{ fee }}% fee on sales</span></h2>
+  <ul class="side-grid">
+    {% for a in apps if a.kind == 'market' %}
     <li><a class="side-tile c-{{ a.color }}" href="{{ site_url('/apps/' ~ a.key) }}">
       {{ app_icon(a, 36) }}
       <span><b>{{ a.name }}</b><span>{{ a.one }}</span></span>
