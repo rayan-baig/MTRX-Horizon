@@ -552,14 +552,21 @@
     const n = Math.max(2, grid || 4, p ? 5 : 0);
     const exact = { left: area.left + 3, top: area.top + 3, right: area.right - 3, bottom: area.bottom - 3 };
     const inset = p ? grow(area, p, p) : exact; // the full pad from the area's own edge
+    // Points are looked at on screen only: elementsFromPoint finds nothing
+    // at or past the window's edge, so a pad reaching the bottom or right
+    // edge would miss a button there (1.32.1: "Save my spark" at the bottom
+    // of Genesis at 1024 px, its top 6 px above the edge, between two rows).
+    const win = d.defaultView;
+    const maxX = win && win.innerWidth > 0 ? win.innerWidth - 1 : Infinity;
+    const maxY = win && win.innerHeight > 0 ? win.innerHeight - 1 : Infinity;
     const out = [];
     const seen = new Set();
     const memo = new Map();
     for (let i = 0; i < n; i += 1) {
       for (let j = 0; j < n; j += 1) {
         // From edge to edge, so a line just inside the box is found too.
-        const x = inset.left + ((inset.right - inset.left) * i) / (n - 1);
-        const y = inset.top + ((inset.bottom - inset.top) * j) / (n - 1);
+        const x = Math.min(maxX, Math.max(0, inset.left + ((inset.right - inset.left) * i) / (n - 1)));
+        const y = Math.min(maxY, Math.max(0, inset.top + ((inset.bottom - inset.top) * j) / (n - 1)));
         let stack = [];
         try { stack = d.elementsFromPoint(x, y) || []; } catch (_) { continue; }
         const top = stack.find((el) => !(own && own.contains(el)));

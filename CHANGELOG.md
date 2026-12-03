@@ -4,6 +4,13 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.32.1 (3 December 2026)
+
+**Pilot no longer sits on a button at the very bottom of the screen.** When it checked a corner for
+nearby links and buttons, its last row of checks fell just past the window's edge, where the browser
+finds nothing, so a button whose top was a few pixels above the edge was missed (Genesis's "Save my
+spark" at 1024 px wide). The checks now stay on screen.
+
 ## 1.32.0 (3 December 2026)
 
 **AppVault: an app library where builders sell finished apps.** Builders list apps they made, buyers
