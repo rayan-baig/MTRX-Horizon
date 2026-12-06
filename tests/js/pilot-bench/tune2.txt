@@ -93,7 +93,7 @@
 /orbyt | is it safe to post my project | safe | Yes
 /orbyt | i want to partner with mtrx | form|contactUs |
 /orbyt | can i invest in mtrx horizyn | invest |
-/orbyt | can i sell my game on orbyt | versus | No
+/orbyt | can i sell my game on orbyt | versus|noPay | No
 /orbyt | what's the population of canada | - |
 /orbyt | is it free and how long does approval take | cost|orbytCut & approved|time |
 /appvault | can i sell my app here | sell | Yes

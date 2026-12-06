@@ -772,7 +772,7 @@ def test_genesis_week_leaves_room_for_pilots_corner_on_a_phone(site, browser):
         page.wait_for_selector("#g-week .g-day")
         days = page.eval_on_selector_all("#g-week .g-day-dot", "ds => ds.map(d => d.getBoundingClientRect().toJSON())")
         assert len(days) == 7 and len({round(d["top"]) for d in days}) == 1, (width, days)
-        if width > 360:
-            assert days[-1]["right"] <= width - 70, (width, days[-1])
+        # 1.38.0: at 320 too (it ran to the card's edge, the robot tight against it).
+        assert days[-1]["right"] <= width - 70, (width, days[-1])
         assert page.evaluate("() => document.documentElement.scrollWidth") <= width
         context.close()

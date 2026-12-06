@@ -724,7 +724,8 @@ def test_orbyt_says_who_it_is_for_and_how_it_works_at_once(client):
     hero = page.split('<section class="v-hero panel">', 1)[1].split("</section>", 1)[0]
     # 1.31.0: the showcase first.
     assert "Built in Genesis: projects looking for investors and partners." in hero
-    assert 'href="#show"' in hero and 'href="#projects">Browse projects' in hero
+    # 1.38.0: with no projects yet, no "Browse projects" to an empty list.
+    assert 'href="#show"' in hero and "Browse projects" not in hero
     paths = "".join(re.findall(r'<nav class="v-paths[^"]*"(.*?)</nav>', page, re.S))
     # The most common visitor first, each with who it's for in their words.
     assert [m for m in re.findall(r'data-path="(\w+)"', paths)] == ["show", "partner", "invest", "buy"]

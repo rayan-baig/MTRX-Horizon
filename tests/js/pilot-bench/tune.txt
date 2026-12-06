@@ -125,7 +125,7 @@
 /orbyt | how many investors look at this | howMany |
 /orbyt | can i pay to be at the top | feature | No
 /orbyt | can i change my description later | edit | Yes
-/orbyt | how do i take my project down | edit|hide |
+/orbyt | how do i take my project down | edit|hide|remove |
 /orbyt | can I make my project invisible for now | hide | Yes
 /orbyt | can i pause my listing | hide |
 /orbyt | do i have to be 18 | age | Yes
@@ -174,7 +174,7 @@
 /appvault | how do i cancel a subscription | cancelSub |
 /appvault | will i be charged after cancelling | cancelSub |
 /appvault | can i sell my app as a subscription | monthly | Yes
-/appvault | can i give my app away for free | sell|appvaultText|monthly|appvaultFee | Yes
+/appvault | can i give my app away for free | sell|appvaultText|monthly|appvaultFee|setPrice | Yes
 /appvault | do i need an account to buy | avAccount | No
 /appvault | do you check the apps | avSafe | Yes
 /appvault | could an app have a virus | avSafe |
@@ -194,7 +194,7 @@
 /appvault | do you run the apps on this site | appvaultText | No
 /appvault | how do I see my sales | avEdit|when|paid|sales |
 /appvault | do i pay tax on sales | paid |
-/appvault | can i talk to someone about a problem with my order | refund|contactUs |
+/appvault | can i talk to someone about a problem with my order | refund|contactUs|support |
 /appvault | what's the best game of 2026 | - |
 /appvault | how many apps have been sold | unknown |
 /appvault | how much money does the top seller make | unknown |

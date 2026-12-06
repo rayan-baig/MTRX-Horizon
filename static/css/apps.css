@@ -27,6 +27,9 @@
 .apps-tile span { color: var(--muted); font-size: 15px; line-height: 1.4; }
 .apps-ico img, .apps-ico svg { width: 48px; height: 48px; border-radius: 12px; }
 .apps-go { position: absolute; right: 18px; top: 18px; font-style: normal; color: var(--accent); font-size: 20px; }
+/* 1.38.0: Pilot, the site's helper, as a short note rather than a product tile. */
+.apps-also { margin: 34px 0 0; color: var(--muted); font-size: 15px; }
+.apps-also a { color: var(--text); font-weight: 600; }
 
 /* The side shows: lighter, dashed, a "Free tool" badge, side by side. */
 .side-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px;

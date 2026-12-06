@@ -654,7 +654,12 @@ def test_orbyt_leads_with_the_showcase_and_its_promises(client, mail):
         assert page.index('id="projects"') < page.index(promise) < page.index('data-path="show"')
     form = page.split('id="v-show"', 1)[1].split("</section>", 1)[0]
     assert '<p class="sc-remind"><b>You keep 100%</b>' in form and "sc-promises" not in form
-    assert "Show your project" in page and 'href="#projects">Browse projects' in page
+    # 1.38.0: "Browse projects" only once there's something to browse.
+    assert "Show your project" in page and "Browse projects" not in page
+    listing_id, _ = published(client, mail)
+    approve(listing_id)
+    listed = flat(client.get("/orbyt").text)
+    assert 'href="#projects">Browse projects' in listed and 'class="v-browse"' in listed
     # The partner, investor and buy paths stay.
     for kind in ("partner", "invest", "buy"):
         assert f'data-kind="{kind}"' in page

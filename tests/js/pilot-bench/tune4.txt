@@ -1,0 +1,105 @@
+# Pilot paraphrase benchmark: a fourth TUNING set (1.38.0), written with heldout2.txt before any 1.38.0 tuning.
+# It covers the R16 review's topics in new words (contact email, RankUp's price, clearing cookies, jumping
+# ahead, typed slips, removing a listing, several projects, paying on Orbyt, projects not from Genesis,
+# getting noticed, cancelling a monthly app, setting a price, file types, help with an app).
+# page | question | want | polarity
+/ | whats your email | reach |
+/ | how can i reach you guys | reach|contactUs |
+/ | do you have a contact email | reach |
+/ | where do i send a message to the company | reach|contactUs |
+/ | is there someone i can email with a question | reach|contactUs |
+/ | will i have to pay for rankup | rankupPrice |
+/ | how much will rankup be | rankupPrice |
+/ | is rankup going to be free for families | rankupPrice | Yes
+/ | my daughter wont do her chores, what can help | rankupAbout |
+/ | my teenagers are glued to their phones and never do anything at home | rankupAbout |
+/ | anything to get kids to help with housework | rankupAbout|fit |
+/ | how do i get in touch | reach|contactUs |
+/ | can i email you | reach | Yes
+/ | which app is for restaurants | fit|app |
+/ | does cyberlogix call my phone if the freezer breaks | app |
+/ | must i register before using anything | account | No
+/ | is there an app store for things people built | appvaultText |
+/ | im 13 can i use genesis | homeAge |
+/ | explain omniarmor to me in simple words | app |
+/ | can i put money into your company | invest |
+/ | whats the weather tomorrow | - |
+/ | recommend me a good movie | - |
+/ | do you have a support email for problems | reach|contactUs |
+/ | will rankup have a paid plan | rankupPrice |
+/ | i'd like to email someone about a partnership | reach|contactUs |
+/genesis | will clearing cookies delete my projects | saved | Yes
+/genesis | what if i delete my browsing data | saved |
+/genesis | does wiping cookies lose my plan | saved | Yes
+/genesis | can i skip ahead to the build steps | skip | Yes
+/genesis | can i jump to step 7 | skip | Yes
+/genesis | do i have to go through every step one by one | skip | No
+/genesis | can i do the launch steps first | skip | Yes
+/genesis | how many questons can i ask genesis | askLimit |
+/genesis | is there a limit on ask genesis | askLimit |
+/genesis | how meny ai answers per day | askLimit |
+/genesis | how many times a day can i use ask genesis | askLimit |
+/genesis | i used up my free questions, now what | askLimit|pro |
+/genesis | can genesis make my logo | notGenesis | No
+/genesis | how do i send my project to my brother | export |
+/genesis | i lost all my projects after clearing my history | saved|deleted |
+/genesis | is pro a monthly thing | pro|proVs |
+/genesis | how do i stop paying for genesis pro | proCancel |
+/genesis | whats todays spark | spark|sparkWhat |
+/genesis | where are my old ideas | projects |
+/genesis | i finished every step what do i do | finished |
+/genesis | can i show my plan to investors | genesisShow |
+/genesis | who can read my plans | genesisOwn |
+/genesis | tell me a joke | - |
+/genesis | whats 2 plus 2 | - |
+/genesis | what does the streak mean | sparkWhat|spark |
+/orbyt | how do i remove my listing | remove|hide|edit |
+/orbyt | i want my project taken off orbyt | remove|hide|edit |
+/orbyt | please delete my listing | remove|hide|edit |
+/orbyt | how do i get rid of my post | remove|hide|edit |
+/orbyt | can i list two projects | many | Yes
+/orbyt | is there a limit on how many projects i can show | many | No
+/orbyt | i have three ideas can i post them all | many | Yes
+/orbyt | can people buy my app on orbyt | noPay | No
+/orbyt | could i sell copies of my app through this site | noPay|versus |
+/orbyt | can investors send me money through orbyt | noPay|shares|cost | No
+/orbyt | do i need to have used genesis to post | notGenesisOk | No
+/orbyt | can i show a project i made somewhere else | notGenesisOk | Yes
+/orbyt | does my project have to come from genesis | notGenesisOk | No
+/orbyt | how can i make my listing stand out | tips |
+/orbyt | tips for getting investors interested | tips |
+/orbyt | how do i get more people to see my project | tips|feature |
+/orbyt | what makes a good listing | tips |
+/orbyt | whats the price of the pitch feedback thing | review|cost |
+/orbyt | can i change my project's name | edit |
+/orbyt | do i have to be 18 to post | age | Yes
+/orbyt | can someone steal my idea from my listing | ownIdea|safe |
+/orbyt | what's the capital of france | - |
+/orbyt | is orbyt free for builders | orbytCut|cost | Yes
+/orbyt | if an investor likes my project how do they reach me | contact |
+/orbyt | can i hide my project for a bit | hide | Yes
+/appvault | how do i cancel my subscription to an app | cancelSub |
+/appvault | i dont want to keep paying every month for this app | cancelSub |
+/appvault | stop charging me for photo tidy | cancelSub |
+/appvault | end my monthly plan | cancelSub |
+/appvault | can i choose what to charge | setPrice | Yes
+/appvault | who decides the price of my app | setPrice |
+/appvault | can i make my app free | setPrice | Yes
+/appvault | can i charge monthly for my app | monthly|setPrice | Yes
+/appvault | what file formats are allowed | fileTypes |
+/appvault | can i upload an apk | fileTypes | Yes
+/appvault | what can i upload | fileTypes |
+/appvault | how big can my file be | fileTypes |
+/appvault | the app i bought is broken who do i talk to | support |
+/appvault | an app keeps crashing, who can help | support |
+/appvault | where do i get help with an app i bought | support |
+/appvault | how do i contact the developer | support |
+/appvault | i want a refund | refund |
+/appvault | how much do i keep if i sell for $3 | $2.85 |
+/appvault | whats the cheapest price i can set | setPrice |
+/appvault | is there a maximum price | setPrice |
+/appvault | do i need a stripe account to sell | paid|sell |
+/appvault | can i sell an app for iphone | sell | Yes
+/appvault | how far away is the sun | - |
+/appvault | what currencies can i charge in | setPrice |
+/appvault | does appvault check apps for viruses | avSafe |

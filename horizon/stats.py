@@ -24,7 +24,7 @@ KEEP_DAYS = 400  # a little over the console's longest range (366 days)
 # The longest an app gets to answer, start to finish.
 FETCH_SECONDS = 4
 
-APPS = {
+_APPS = {
     "rankup": {
         "name": "RankUp",
         "tags": ["Family", "Chores", "Routines"],
@@ -41,6 +41,10 @@ APPS = {
         "color": "violet",
     },
 }
+# 1.38.0: in the one order every list uses (app_pages.ORDER: the apps for
+# businesses first, RankUp last), so the console's "Our platforms" and its
+# chart legend read like the home page.
+APPS = {k: _APPS[k] for k in app_pages.ORDER if k in _APPS}
 
 # Where each project really stands. Update the next steps by hand as things
 # move. An app's status is not written here: it comes from the app catalog

@@ -169,7 +169,11 @@
       <p class="v-intro">Builders show their own projects. Browse them and contact the builder directly.</p>
       <div class="cta-row v-hero-go">
         <a class="btn btn-vortex btn-small" href="#show" data-path-link="show">Show your project <span aria-hidden="true">→</span></a>
+        {#- 1.38.0: only when there is something to browse; with no projects
+            yet the button led to an empty list. -#}
+        {%- if showcase.listings %}
         <a class="btn btn-ghost btn-small" href="#projects">Browse projects</a>
+        {%- endif %}
       </div>
       <p class="v-hero-promise"><a href="#promises"><b>You keep 100%</b> · <b>No money moves here</b> · <b>It's public</b></a></p>
     </div>
@@ -311,7 +315,9 @@
 
   <div class="v-paths-head">
     <h2 class="v-paths-title">Show yours, or work with MTRX Horizyn</h2>
+    {%- if showcase.listings %}
     <a class="v-browse" href="#projects">Browse projects <span aria-hidden="true">↑</span></a>
+    {%- endif %}
   </div>
   <nav class="v-paths{% if early %} with-early{% endif %}" aria-label="Choose a path">
     <a class="v-path path-show" href="#show" data-path="show">

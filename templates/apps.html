@@ -14,17 +14,22 @@
 <main class="apps-wrap">
   <h1 class="apps-title">Try every app</h1>
   <p class="apps-sub">Tap one to see what it does. Each has a hands-on demo with pretend data.</p>
-  <h2 class="apps-h2">The apps</h2>
+  {#- 1.38.0: grouped as on the home page (For businesses, For families),
+      each app by its full name. Pilot is the site's helper, not one of the
+      products: a short note at the end. -#}
+  {% for group, heading in groups %}
+  <h2 class="apps-h2">{{ heading }}</h2>
   <ul class="apps-grid">
-    {% for a in apps if a.kind not in ('tool', 'market') %}
+    {% for a in apps if a.get('group') == group %}
     <li><a class="apps-tile c-{{ a.color }}" href="{{ site_url('/apps/' ~ a.key) }}">
       <span class="apps-ico">{{ app_icon(a, 48) }}</span>
-      <b>{{ a.name }}</b>
+      <b>{{ a.full }}</b>
       <span>{{ a.one }}</span>
       <i class="apps-go" aria-hidden="true">→</i>
     </a></li>
     {% endfor %}
   </ul>
+  {% endfor %}
   {#- Genesis and Orbyt are free tools on this site, not apps: their own look.
       1.37.0: "For builders", as the home page groups them (it said "Side shows"). -#}
   <h2 class="apps-h2">For builders <span class="side-badge c-gold">Free tools on this site</span></h2>
@@ -46,6 +51,9 @@
     </a></li>
     {% endfor %}
   </ul>
+  {%- for a in apps if a.kind == 'helper' %}
+  <p class="apps-also">Also on every page: <a href="{{ site_url('/apps/' ~ a.key) }}">{{ a.name }}</a>, the robot helper that answers questions about this site.</p>
+  {%- endfor %}
 </main>
 <footer class="footer">
   <span class="foot-brand">MTRX HORIZYN</span>

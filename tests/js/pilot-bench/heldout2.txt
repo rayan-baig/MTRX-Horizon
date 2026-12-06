@@ -1,0 +1,54 @@
+# Pilot paraphrase benchmark: a second HELD-OUT set (1.38.0), written with tune4.txt before any 1.38.0 tuning,
+# in a different voice from the earlier sets: parents, teenagers, investors, very casual, long and rambling,
+# with typos. Never tuned on: only counted (at most three times), never read for its misses.
+# page | question | want | polarity
+/ | hey so like whats ur email lol | reach |
+/ | As a parent I'd like to contact someone before my son uses this, what's the best address? | reach|contactUs |
+/ | ok real talk does rankup cost anything or nah | rankupPrice |
+/ | My kids (9 and 12) argue every night about whose turn it is to do the dishes. Is there anything here that would help a tired mum? | rankupAbout|fit |
+/ | im an angel investor, how do i get in contact about investing in mtrx | invest |
+/ | wat apps do u hav | ready|app |
+/ | is this whole thing free or is there a catch, asking for my 14 yo | costHome|homeAge |
+/ | does it cost me anythin to use genesis | genesisFree|costHome | No
+/ | I run three cafes and the fridges are my biggest headache honestly | fit|app |
+/ | yo whats horizyn even about | story|made|summary |
+/ | do u guys spam ppl with emails | privacy | No
+/ | can i reach a human being at your company by email | reach|contactUs | Yes
+/ | whats the fastest car in the world | - |
+/genesis | omg if i clear my cookies is my whole project gone?? | saved | Yes
+/genesis | can i just skip to the last step, the first ones are boring | skip | Yes
+/genesis | how many free questons a day do i get from ask genesis | askLimit |
+/genesis | my mum says I need to back up my work, how do i do that | export|saved |
+/genesis | i am 11 is genesis ok for me | homeAge |
+/genesis | can genesis draw pictures for my app | notGenesis | No
+/genesis | i finshed all the steps, wat now | finished |
+/genesis | is genesis pro worth the money for a kid who asks loads of questions | pro|proVs |
+/genesis | My son has been using Genesis on the family laptop but wants to keep going on his own phone, how does he move it across? | export |
+/genesis | does anyone at your company read the ideas kids type in here | genesisOwn | No
+/genesis | do the steps need to be done in order or can i jump around | skip |
+/genesis | can u make my project for me | notGenesis|build | No
+/genesis | whats the best pizza topping | - |
+/orbyt | i'm an investor, is there a way to find projects that are looking for funding | form|summary |
+/orbyt | hiya can i take my project down permanently | remove|hide|edit |
+/orbyt | Me and my daughter have two different app ideas, can we put both of them up? | many | Yes
+/orbyt | can my customers pay me on orbyt | noPay | No
+/orbyt | i built my app with another tool, not genesis, can it still go on orbyt | notGenesisOk | Yes
+/orbyt | any advice to make investors actually click on my project | tips |
+/orbyt | how much does it cost to put my thing on here | cost|orbytCut |
+/orbyt | do you check the listings before they go up | approved|safe|after |
+/orbyt | is my email shown on my listing | email | No
+/orbyt | can i edit my listing after its posted | edit | Yes
+/orbyt | im 16 can i post my project | age |
+/orbyt | who won the superbowl | - |
+/appvault | how do i stop paying every month for the budget app i got | cancelSub |
+/appvault | can i decide how much my game costs | setPrice | Yes
+/appvault | what kinda files does appvault accept for uploads | fileTypes |
+/appvault | the game i paid for wont open, who do i ask for help | support |
+/appvault | my 15 yr old wants to buy an app is that allowed | avAge | Yes
+/appvault | if i charge 20 bucks how much do i actually get | $19.00 |
+/appvault | can i get my money back if the app is rubbish | refund |
+/appvault | lost my licence key help | key |
+/appvault | do i gotta sign up for an account to get an app | avAccount | No
+/appvault | Hi, I'm a developer thinking about selling my productivity tool here. Can I offer it as a monthly subscription, and how much would you take from each payment? | monthly|setPrice & appvaultFee|keep|paid |
+/appvault | can i sell my app for zero dollars | setPrice | Yes
+/appvault | write me an essay on volcanoes | - |

@@ -12,7 +12,7 @@
   {% if status == 200 and waiting and not done %}
   <p class="eyebrow">Early access</p>
   <h1 class="o-title">Confirm your early access</h1>
-  <p class="o-lede">Press Confirm and we'll email you the day {{ names }} opens.</p>
+  <p class="o-lede">Press Confirm and we'll email you the day {{ names }} {{ opens or 'opens' }}.</p>
   <form method="post" action="/early-access/confirm/{{ token }}">
     <button class="btn btn-primary" type="submit">Confirm</button>
   </form>
@@ -21,7 +21,7 @@
   <span class="ea-tick" aria-hidden="true"></span>
   <p class="eyebrow">Confirmed</p>
   <h1 class="o-title">You're on the list!</h1>
-  <p class="o-lede">We'll email you the day {{ names }} opens.
+  <p class="o-lede">We'll email you the day {{ names }} {{ opens or 'opens' }}.
     {%- if first %} You're a founding member, so you'll get a launch discount.{% endif %}</p>
   <ul class="ea-picked">
     {%- for key in apps %}

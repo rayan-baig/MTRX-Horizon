@@ -271,7 +271,10 @@ def test_listing_is_closed_without_email_and_browsing_still_works(client, monkey
     page = client.get("/appvault")
     assert page.status_code == 200
     text = flat(page.text)
-    assert "Listing apps isn't open yet. Check back soon." in text and "Selling isn't open yet" in text
+    assert "Listing apps isn't open yet. Check back soon." in text
+    # 1.38.0: closed and empty is one note, not "Selling isn't open yet" beside a near-identical one.
+    assert "No apps on AppVault yet: listing and selling open soon." in text
+    assert "Selling isn't open yet. Check back soon." not in text and 'id="av-selling-closed"' not in text
     assert "isn't set up" not in text and "aren't set up" not in text
     assert 'id="av-sell-form"' not in text
     answer = submit(client)
@@ -293,11 +296,15 @@ def test_selling_needs_stripe_the_webhook_secret_mail_and_the_public_address(cli
 def test_with_selling_closed_free_apps_still_list_and_download(client, mail):
     from horizon import appvault
     assert not appvault.selling_ready()
-    assert "Selling isn't open yet" in flat(client.get("/appvault").text)
+    empty = flat(client.get("/appvault").text)
+    assert "No apps on AppVault yet, and selling isn't open yet." in empty
+    assert 'id="av-selling-closed"' not in empty
     refused = submit(client, price_type="once", amount="4.99")
     assert refused.status_code == 400 and refused.json()["field"] == "price_type"
     listing_id, _ = live_free_app(client, mail)
     assert client.get(f"/appvault/get/{listing_id}").status_code == 200
+    # With an app listed, the selling notice is back above it.
+    assert 'id="av-selling-closed"' in client.get("/appvault").text
     answer = client.post("/api/appvault/checkout", json={"app": listing_id, "adult": True}, headers=ORIGIN)
     assert answer.status_code == 503 and "isn't open yet" in answer.json()["error"]
     # The webhook isn't there without its secret.

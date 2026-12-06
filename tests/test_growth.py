@@ -839,3 +839,15 @@ def test_orbyt_app_cards_offer_early_access_beside_partner(client, early):
 
 def test_orbyt_app_cards_have_no_early_access_while_the_list_is_off(client):
     assert "Get early access" not in client.get("/orbyt").text
+
+
+def test_opens_agrees_with_how_many_apps(client, early):
+    """1.38.0: "RankUp opens", "OmniArmor.ai and RankUp open"."""
+    from horizon import growth
+    assert growth.opens(["rankup"]) == "opens"
+    assert growth.opens(["rankup", "omniarmor"]) == "open"
+    assert join(client, apps=["rankup", "omniarmor"]).status_code == 200
+    assert wait_for(lambda: len(early) == 1)
+    assert "when OmniArmor.ai and RankUp open." in " ".join(early[0]["body"].split())
+    page = " ".join(client.get(link(early, "confirm")).text.split())
+    assert "and RankUp open." in page and "RankUp opens" not in page

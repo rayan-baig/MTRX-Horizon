@@ -1513,5 +1513,59 @@ def test_pilot_facts_carry_each_apps_key(client):
     apps = json.loads(html.unescape(re.search(r'data-apps="([^"]*)"', page).group(1)))
     # 1.36.0: in the home page's order, RankUp last; each with its longer line.
     assert [a["key"] for a in apps][:3] == ["cyberlogix", "omniarmor", "rankup"]
-    assert all(set(a) == {"key", "name", "line", "long", "open", "url"} for a in apps[:3])
+    # 1.38.0: RankUp also carries its plans line.
+    assert all(set(a) - {"price"} == {"key", "name", "line", "long", "open", "url"} for a in apps[:3])
+    assert [a["key"] for a in apps[:3] if "price" in a] == ["rankup"]
     assert all(set(a) == {"key", "name", "line", "open", "url"} for a in apps[3:])
+
+
+# ---------------------------------------------------------------- 1.38.0
+
+def test_rankups_price_has_one_source(client):
+    """Is RankUp free? Pilot reads the same words as its Learn more card."""
+    import html
+    from horizon import app_pages
+    price = app_pages.WORDS["rankup"]["price"]
+    page = client.get("/").text
+    assert html.escape(price, quote=False) in page or price in page
+    apps = json.loads(html.unescape(re.search(r'data-apps="([^"]*)"', page).group(1)))
+    assert next(a for a in apps if a["key"] == "rankup")["price"] == price
+
+
+def test_pilot_gets_appvaults_rules_the_help_address_and_orbyts_pace(client):
+    from horizon import appvault, config, main, showcase
+    facts = main.pilot_facts()
+    assert facts["appvault_files"].split() == list(appvault.EXTENSIONS)
+    assert facts["appvault_min"] == f"{appvault.MIN_CENTS / 100:,.2f}"
+    assert facts["appvault_max"] == f"{appvault.MAX_CENTS / 100:,.2f}"
+    assert facts["appvault_currencies"] == ", ".join(appvault.CURRENCIES.values())
+    assert facts["reach"] == (config.get().contact_email or config.HELP_EMAIL)
+    assert (facts["show_hour"], facts["show_day"]) == (showcase.RATES["showcase_publish"][0],
+                                                      showcase.RATES["showcase_publish_day"][0])
+    page = client.get("/orbyt").text
+    for attr in ("data-appvault-files", "data-appvault-min", "data-appvault-max", "data-appvault-currencies",
+                 "data-appvault-max-mb", "data-reach", "data-show-hour", "data-show-day"):
+        assert f'{attr}="' in page, attr
+
+
+def test_the_apps_page_groups_the_apps_by_full_name_and_pilot_is_not_one(client):
+    page = " ".join(client.get("/apps").text.split())
+    biz, fam = page.index(">For businesses<"), page.index(">For families<")
+    assert biz < page.index("CyberLogix AI") < page.index("OmniArmor.ai") < fam < page.index("RankUp", fam)
+    assert page.index("CyberLogix AI") > biz
+    # Pilot is a short note at the end, not a product tile.
+    tiles = re.findall(r'class="apps-tile[^"]*"', page)
+    assert len(tiles) == 3, tiles
+    also = page.split('class="apps-also"', 1)[1]
+    assert "Pilot" in also.split("</p>", 1)[0]
+
+
+def test_the_console_lists_rankup_last_in_its_platforms_and_legend(client):
+    from horizon import stats
+    assert list(stats.APPS)[-1] == "rankup"
+    owner(client)
+    page = client.get("/console").text
+    legend = re.findall(r'<span class="lg [a-z]+">([^<]+)</span>', page)
+    assert legend == [a["name"] for a in stats.APPS.values()] and legend[-1] == "RankUp"
+    data = client.get("/api/console/overview").json()
+    assert [a["key"] for a in data["apps"]] == list(stats.APPS)

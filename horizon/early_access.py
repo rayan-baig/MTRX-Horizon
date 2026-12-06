@@ -170,7 +170,7 @@ def confirmation_email(apps: list, confirm: str, unsubscribe: str) -> tuple[str,
         perk = "Founding members get a launch discount.\n\n"
     subject = "Confirm your MTRX Horizyn early access"
     body = (f"Hi,\n\n"
-            f"Someone (we hope you) asked to hear first when {growth.names(apps)} opens.\n\n"
+            f"Someone (we hope you) asked to hear first when {growth.names(apps)} {growth.opens(apps)}.\n\n"
             f"Tap this link, then press Confirm:\n{confirm}\n\n"
             f"{perk}"
             f"Didn't ask for this? Just ignore this email. We'll delete the request in 7 days.\n\n"
@@ -265,7 +265,7 @@ def confirm_check(who: str, raw) -> tuple[int, dict]:
     if row is None:
         return 410, {"error": "This link has run out. Sign up again and we'll send a new one."}
     apps = _apps(_join(set(_apps(row["apps"])) | set(_apps(row["pending"]))))
-    return 200, {"apps": apps, "names": growth.names(apps), "first": False, "waiting": bool(_apps(row["pending"])),
+    return 200, {"apps": apps, "names": growth.names(apps), "opens": growth.opens(apps), "first": False, "waiting": bool(_apps(row["pending"])),
                  "unsubscribe": token("unsubscribe", signup_id)}
 
 
@@ -292,7 +292,7 @@ def confirm(who: str, raw) -> tuple[int, dict]:
         creators.count_signup(row["ref"])
     if first:
         db.log("Early access", "Someone confirmed")
-    return 200, {"apps": apps, "names": growth.names(apps), "first": first,
+    return 200, {"apps": apps, "names": growth.names(apps), "opens": growth.opens(apps), "first": first,
                  "unsubscribe": token("unsubscribe", signup_id)}
 
 

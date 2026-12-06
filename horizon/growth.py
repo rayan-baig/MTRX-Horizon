@@ -120,6 +120,11 @@ def names(keys) -> str:
     return ", ".join(words[:-1]) + " and " + words[-1]
 
 
+def opens(keys) -> str:
+    """The verb after names(keys): "RankUp opens", "OmniArmor.ai and RankUp open" (1.38.0)."""
+    return "opens" if len([k for k in keys if k in APP_NAMES]) < 2 else "open"
+
+
 # ---------------------------------------------------------------- email
 
 def link_base() -> str:

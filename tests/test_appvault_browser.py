@@ -263,6 +263,28 @@ def test_get_it_free_and_just_download(vault_site, browser):  # noqa: F811
     context.close()
 
 
+@pytest.mark.parametrize("size", ((375, 740), (1280, 800)), ids=["375px", "1280px"])
+def test_a_genesis_project_fills_the_form_and_the_focus_moves_on(vault_site, browser, size):  # noqa: F811
+    """1.38.0: after "Sell it on AppVault" fills the form from a Genesis
+    project, the focus is on the first field still empty, in view."""
+    width, height = size
+    context = _context(browser, width, height)
+    page = context.new_page()
+    errors = _watch(page)
+    page.goto(f"{vault_site}/genesis", wait_until="load")
+    page.evaluate("""() => { const G = window.GenesisStore;
+      const made = G.create({ name: 'Paw Board', pitch: 'A noticeboard app for lost pets on my street', audience: 'Neighbours' });
+      G.open(localStorage).save([made.project]); G.offerToAppVault(sessionStorage, made.project.id); }""")
+    page.goto(f"{vault_site}/appvault#sell", wait_until="load")
+    page.wait_for_selector("#av-genesis-note", state="visible")
+    assert page.input_value('#av-sell-form input[name="name"]') == "Paw Board"
+    page.wait_for_function("() => document.activeElement && document.activeElement.name === 'category'")
+    assert page.evaluate("() => { const r = document.activeElement.getBoundingClientRect();"
+                         " return r.top >= 0 && r.bottom <= innerHeight; }")
+    assert errors == []
+    context.close()
+
+
 @pytest.mark.parametrize("size", WIDTHS, ids=[f"{w}px" for w, _ in WIDTHS])
 def test_the_sell_form_shows_the_fee_and_checks_before_sending(vault_site, browser, size):  # noqa: F811
     width, height = size
@@ -281,8 +303,17 @@ def test_the_sell_form_shows_the_fee_and_checks_before_sending(vault_site, brows
     assert page.is_hidden(f"{form} .av-paid >> nth=0")
     page.click(f'{form} button[type="submit"]')
     assert sent == [] and page.inner_text(f'{form} [data-msg-for="name"]')
+    # 1.38.0: focus moves to the first wrong field on the page, in view.
+    in_view = ("() => { const a = document.activeElement, r = a.getBoundingClientRect();"
+               " return [a.name, r.top >= 0 && r.bottom <= innerHeight]; }")
+    page.wait_for_function("() => document.activeElement && document.activeElement.name === 'name'")
+    assert page.evaluate(in_view) == ["name", True]
     page.fill(f'{form} input[name="name"]', "Pocket Planner Two")
     page.fill(f'{form} input[name="line"]', "Plan your month in two minutes")
+    page.evaluate("scrollTo(0, 0)")
+    page.click(f'{form} button[type="submit"]')
+    page.wait_for_function("() => document.activeElement && document.activeElement.name === 'description'")
+    assert page.evaluate(in_view) == ["description", True] and sent == []
     page.fill(f'{form} textarea[name="description"]', "A bigger planner. Works offline, syncs nowhere.")
     page.select_option(f'{form} select[name="category"]', "productivity")
     page.click(f'{form} label.v-chip:has(input[name="platforms"][value="windows"])')

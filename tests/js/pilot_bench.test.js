@@ -18,8 +18,16 @@ test("1.37.0: Pilot answers 88% or more of the held-out wordings correctly, with
   assert.ok(t["confident-wrong"] <= 1, `held-out: ${JSON.stringify(t)}`);
 });
 
+test("1.38.0: the second held-out set (casual, parent, teen and investor wordings, with typos) stays at 82% or more, never with a wrong Yes or No", () => {
+  // Written before 1.38.0's tuning and never tuned on: 66% before, 82% after.
+  const t = tally(run("heldout2"));
+  assert.ok(t.total >= 50, `second held-out set has ${t.total} questions`);
+  assert.ok(t.rate >= 82, `held-out 2: ${JSON.stringify(t)}`);
+  assert.equal(t["confident-wrong"], 0, `held-out 2: ${JSON.stringify(t)}`);
+});
+
 test("1.37.0: the tuning sets stay answered, and never with a wrong Yes or No", () => {
-  for (const file of ["tune", "tune2", "tune3"]) {
+  for (const file of ["tune", "tune2", "tune3", "tune4"]) {
     const results = run(file);
     const t = tally(results);
     const bad = results.filter((r) => r.verdict !== "correct").map((r) => `${r.verdict} [${r.page}] ${r.q}`);

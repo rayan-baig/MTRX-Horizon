@@ -92,7 +92,9 @@
       <h2 class="v-h" id="av-title">Browse apps</h2>
       <p class="v-lede">Each app is its builder's own, and they look after it. Open one to see what you get.</p>
     </div>
-    {%- if not selling %}
+    {#- 1.38.0: with no apps yet, the empty note below says what's closed, in
+        one note instead of two near-identical ones. -#}
+    {%- if not selling and listings %}
     <p class="v-notice av-closed" id="av-selling-closed">{{ words.selling_closed }}</p>
     {%- endif %}
     <div class="sc-filters av-filters" role="group" aria-label="Search and filter the apps">
@@ -144,10 +146,10 @@
       {%- if listing_open and selling %}
       <p>No apps on AppVault yet. Built something finished? <a href="#sell">Be the first to sell it here.</a></p>
       {%- elif listing_open %}
-      <p>No apps on AppVault yet. Built something finished? <a href="#sell">Be the first to list it here</a>: free
-        apps can be listed now, and selling opens soon.</p>
+      <p>No apps on AppVault yet, and selling isn't open yet. Built something finished?
+        <a href="#sell">Be the first to list it here</a>: free apps can be listed now.</p>
       {%- else %}
-      <p>No apps on AppVault yet. Listing opens soon.</p>
+      <p>No apps on AppVault yet: listing and selling open soon.</p>
       {%- endif %}
     </div>
     {%- endif %}

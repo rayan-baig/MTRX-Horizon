@@ -29,6 +29,9 @@ WORDS = {
         "short": "Household chores and routines kids actually do.",
         "long": "A grown-up sets the chores, one-off or every day or week, kids tap Done, and the grown-ups approve "
                 "them and see what got done.",
+        # 1.38.0: its plans, as its Learn more card says them (home.html reads
+        # this, and Pilot's "Is RankUp free?" too).
+        "price": "Free for one child. Standard and Elite plans add more.",
     },
 }
 
@@ -47,6 +50,8 @@ APPS = {
         "icon": "/static/img/rankup-icon.svg",
         "one": WORDS["rankup"]["short"],
         "who": "For families",
+        # 1.38.0: the home page's group, so /apps groups them the same way.
+        "group": "families",
         "steps": [("✅", "A grown-up adds chores"),
                   ("🧹", "Kids do them and tap Done"),
                   ("📈", "Grown-ups approve, and progress adds up")],
@@ -58,6 +63,7 @@ APPS = {
         "icon": "/static/img/cyberlogix-icon.svg",
         "one": WORDS["cyberlogix"]["short"],
         "who": "For restaurants, cafés and shops",
+        "group": "businesses",
         "steps": [("🌡️", "A sensor watches the fridge"),
                   ("📱", "Too warm? You get a text"),
                   ("📋", "Everything is saved for inspectors")],
@@ -69,6 +75,7 @@ APPS = {
         "icon": "/static/img/omniarmor-icon.svg",
         "one": WORDS["omniarmor"]["short"],
         "who": "For small businesses and schools",
+        "group": "businesses",
         "steps": [("📝", "Pick your kind of business"),
                   ("📅", "Enter when you last did each check"),
                   ("🟢", "It shows what's due and what's fine")],
@@ -133,3 +140,7 @@ def get(key: str):
 def listing() -> list:
     """Every app, in order, with its key."""
     return [{"key": k, **APPS[k]} for k in ORDER]
+
+
+# 1.38.0: the founding apps' groups, in the home page's order and words.
+GROUPS = (("businesses", "For businesses"), ("families", "For families"))

@@ -43,12 +43,24 @@
     if (error) error.textContent = "";
   }
 
+  // A field's own control, or the first one beside its message (a group of ticks).
+  function controlOf(form, field) {
+    const named = form.querySelector(`[name="${field}"]`);
+    if (named) return named;
+    const msg = form.querySelector(`[data-msg-for="${field}"]`);
+    const box = msg && msg.closest(".v-field, fieldset");
+    return box ? box.querySelector("input, select, textarea") : null;
+  }
   function showErrors(form, bad) {
     const fields = Object.keys(bad);
     for (const f of fields) say(form, f, bad[f]);
-    if (fields.length) {
-      const first = form.querySelector(`[name="${fields[0]}"]`);
-      if (first) first.focus();
+    // 1.38.0: the first wrong field in page order (Category and Runs on come
+    // before the display name), not the first one checked, scrolled into view.
+    const wrong = fields.map((f) => controlOf(form, f)).filter(Boolean)
+      .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+    if (wrong.length) {
+      wrong[0].focus({ preventScroll: true });
+      wrong[0].scrollIntoView({ block: "center", behavior: "instant" });
     }
     return fields.length > 0;
   }
@@ -361,6 +373,22 @@
       }
       if (window.location.hash !== "#sell") history.replaceState(null, "", "#sell");
       $("sell").scrollIntoView({ block: "start", behavior: "instant" });
+      // 1.38.0: the focus moves to the first field still to fill in (or the
+      // form's heading), so a keyboard or screen reader carries on from there.
+      const empty = [...sell.querySelectorAll("input, select, textarea")].find((el) => el.name && el.name !== F.TRAP
+        && el.type !== "hidden" && !el.disabled && !el.closest("[hidden]")
+        && (el.type === "checkbox" || el.type === "radio" ? !sell.querySelector(`[name="${el.name}"]:checked`) : !el.value));
+      const target = empty || $("sell").querySelector("h2");
+      if (!target) return;
+      if (!empty) target.setAttribute("tabindex", "-1");
+      const go = () => {
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "center", behavior: "instant" });
+      };
+      // While the page is still loading, the browser's own jump to #sell
+      // takes the focus back to the page, so this waits until it has loaded.
+      if (document.readyState === "complete") go();
+      else window.addEventListener("load", () => window.requestAnimationFrame(go), { once: true });
     };
     const G = window.GenesisStore;
     const store = (name) => { try { return window[name]; } catch (_) { return null; } };

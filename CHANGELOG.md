@@ -4,6 +4,37 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.38.0 (6 December 2026)
+
+**Pilot answers more everyday questions, and the pages agree with each other.**
+
+- **Pilot, home page:** "How do I contact you?" gives the real address (the one the home page
+  shows), and says there's no phone line when asked for one. "Is RankUp free?" reads the same words
+  as RankUp's Learn more card ("Free for one child. Standard and Elite plans add more."), from one
+  place. A parent asking about kids or chores gets RankUp straight away.
+- **Pilot, Genesis:** "cookies" gets the clear-your-data answer; "can I jump to step 3?" and "skip
+  ahead" get "tick the steps in any order"; small typos ("questons", "meny") are read.
+- **Pilot, Orbyt:** new answers for taking a listing down for good, showing more than one project
+  (no limit, but up to 3 an hour and 6 a day from one place, the server's own numbers), "can buyers
+  pay me through Orbyt?" (no: Orbyt is a showcase, sell it on AppVault), a project not made in
+  Genesis (fine), and a few tips for getting noticed.
+- **Pilot, AppVault:** stopping a monthly payment, setting your own price (free, one-time or
+  monthly, with the real range and currencies), the file types and size the form takes (from
+  AppVault's own list), and an app that doesn't work (ask the builder first, then refunds).
+- **Pilot, overall:** when two answers score close together, Pilot gives the facts without a
+  leading Yes or No. A second held-out benchmark set (50 questions, casual wordings with typos) and
+  a new tuning set are in `tests/js/pilot-bench/`.
+- **Apps page:** the apps by their full names (CyberLogix AI, OmniArmor.ai) under For businesses
+  and For families, as on the home page. Pilot is a short note at the end, not a product.
+- **Console:** RankUp is last in Our platforms and in the chart's legend, from the same list.
+- **AppVault:** a failed submit moves to the first wrong field on the page and scrolls it into
+  view. After "Bring a project from Genesis" fills the form, focus moves to the first empty field.
+  With nothing listed and selling closed, one note says so (there were two saying nearly the same).
+- **Early access:** "when OmniArmor.ai and RankUp open" (and "opens" for one app), in the email
+  and on the confirm page.
+- **Orbyt:** with no projects yet, there's no "Browse projects" button leading to an empty list.
+- **Genesis:** on a 320 wide phone the spark week leaves room for the robot in the corner.
+
 ## 1.37.0 (6 December 2026)
 
 **Pilot understands more ways of asking, and the site says one thing everywhere.** With no AI key,

@@ -193,6 +193,21 @@ def pilot_facts() -> dict:
         # constant the Checkout sessions use.
         "appvault": hosts.link("appvault").rstrip("/"),
         "appvault_fee": appvault.FEE_PERCENT,
+        # 1.38.0: what a builder may upload and charge (appvault.py's own
+        # lists and limits), so "What files can I upload?" and "Can I set my
+        # own price?" are answered from the same place the form checks.
+        "appvault_files": " ".join(appvault.EXTENSIONS),
+        "appvault_max_mb": settings.appvault_max_upload_mb,
+        "appvault_min": f"{appvault.MIN_CENTS / 100:,.2f}",
+        "appvault_max": f"{appvault.MAX_CENTS / 100:,.2f}",
+        "appvault_currencies": ", ".join(appvault.CURRENCIES.values()),
+        # The address the home page shows for questions ("Questions? Write
+        # to ..."), so "Is there an email I can write to?" gets that address.
+        "reach": settings.contact_email or config.HELP_EMAIL,
+        # How many projects one place can send to Orbyt in an hour and a day
+        # (showcase.RATES), so "Is there a limit?" gets the real numbers.
+        "show_hour": showcase.RATES["showcase_publish"][0],
+        "show_day": showcase.RATES["showcase_publish_day"][0],
         "site": settings.public_url if hosts.on() else "",
         # The apps, exactly as Orbyt's "Our apps" lists them (catalog.public:
         # an address only once an app is open), so Pilot's own answer to
@@ -201,8 +216,11 @@ def pilot_facts() -> dict:
         # card on the home page.
         # 1.36.0: and a founding app's longer description (app_pages.WORDS),
         # so "What is OmniArmor for?" says what the home page says.
+        # 1.38.0: and its plans line where it has one (RankUp: "Free for one
+        # child..."), the same words as its Learn more card.
         "apps": json.dumps([{**{k: a[k] for k in ("key", "name", "line", "open", "url")},
-                             **({"long": app_pages.WORDS[a["key"]]["long"]} if a["key"] in app_pages.WORDS else {})}
+                             **({k: app_pages.WORDS[a["key"]][k] for k in ("long", "price") if k in app_pages.WORDS[a["key"]]}
+                                if a["key"] in app_pages.WORDS else {})}
                             for a in pilot_apps()], separators=(",", ":")),
     }
 
@@ -756,7 +774,7 @@ def _app_page(request: Request, key: str, template: str) -> HTMLResponse:
 @app.api_route("/apps", methods=["GET", "HEAD"], response_class=HTMLResponse)
 def apps_index(request: Request):
     return templates.TemplateResponse(request, "apps.html", {
-        "apps": app_pages.listing(), "base": base_url(request), "fee": appvault.FEE_PERCENT})
+        "apps": app_pages.listing(), "groups": app_pages.GROUPS, "base": base_url(request), "fee": appvault.FEE_PERCENT})
 
 
 @app.api_route("/apps/{key}", methods=["GET", "HEAD"], response_class=HTMLResponse)
@@ -1530,6 +1548,8 @@ def _knock(device_id: str | None, taps) -> JSONResponse:
 def console(request: Request):
     if signed_in(request):
         return templates.TemplateResponse(request, "console.html", {
+            # 1.38.0: the chart's legend, in the same order as "Our platforms" (stats.APPS).
+            "legend": [(a["color"], a["name"]) for a in stats.APPS.values()],
             "early": early_access.enabled(), "creators": creators.enabled(),
             "reviews": orbyt_review.shown_in_console()})
     device_ok = lock.device(request.cookies.get(DEVICE_COOKIE)) is not None

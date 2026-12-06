@@ -130,7 +130,7 @@
         </div>
       </div>
       <div class="legend">
-        <span class="lg green">RankUp</span><span class="lg blue">CyberLogix AI</span><span class="lg violet">OmniArmor.ai</span>
+        {% for color, name in legend %}<span class="lg {{ color }}">{{ name }}</span>{% endfor %}
       </div>
       <div class="chart" id="chart"></div>
     </section>

@@ -197,7 +197,8 @@ def test_the_owner_sees_each_apps_real_numbers(client, monkeypatch, apps_server)
     # The daily totals are saved, not sent with the overview.
     assert all("usage" not in a for a in overview["apps"])
     data = client.get("/api/console/numbers").json()
-    assert [a["key"] for a in data["apps"]] == ["rankup", "cyberlogix", "omniarmor"]
+    # 1.38.0: the console's one order, RankUp last (stats.APPS).
+    assert [a["key"] for a in data["apps"]] == ["cyberlogix", "omniarmor", "rankup"]
     for app in data["apps"]:
         body = bodies[app["key"]]
         rows = sorted(days_of(app["key"], body), key=lambda r: r["day"])

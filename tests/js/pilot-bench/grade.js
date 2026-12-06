@@ -30,10 +30,15 @@ const APPS = JSON.stringify([
   { key: "omniarmor", name: "OmniArmor.ai", line: "Safety checklists that count the deadlines.", open: false, url: "",
     long: "It lists the safety checks that apply to your business, counts the days to each deadline, tells the team before anything is due, and keeps a record an inspector can be shown." },
   { key: "rankup", name: "RankUp", line: "Household chores and routines kids actually do.", open: false, url: "",
-    long: "A grown-up sets the chores, one-off or every day or week, kids tap Done, and the grown-ups approve them and see what got done." },
+    long: "A grown-up sets the chores, one-off or every day or week, kids tap Done, and the grown-ups approve them and see what got done.",
+    price: "Free for one child. Standard and Elite plans add more." },
 ]);
 const FACTS = { apps: APPS, early: "on", appvaultFee: "5", ai: "on", freeDay: "5", freeHour: "3", pro: "on", proPrice: "$4.99",
-  review: "on", reviewPrice: "$19", reviewDays: "5", reviewMode: "ai" };
+  review: "on", reviewPrice: "$19", reviewDays: "5", reviewMode: "ai",
+  // 1.38.0: the address the home page shows, RankUp's plans line (app_pages.WORDS), and what AppVault takes.
+  reach: "help@mtrxhorizyn.com", appvaultFiles: "zip dmg pkg exe msi apk appimage deb rpm tar.gz", appvaultMaxMb: "200",
+  appvaultMin: "1.00", appvaultMax: "1,000.00", appvaultCurrencies: "US dollars, Pounds, Euros, Canadian dollars, Australian dollars",
+  showHour: "3", showDay: "6" };
 
 // What each answer tag looks like: a phrase only that answer has.
 const TAGS = {
@@ -126,6 +131,18 @@ const TAGS = {
   pay: /through Stripe/,
   payWith: /Payments go through Stripe/,
   promise: /I can.t promise that/,
+  // 1.38.0 (tune4.txt, heldout2.txt).
+  reach: /help@mtrxhorizyn\.com/,
+  rankupPrice: /[Ff]ree for one child/,
+  rankupAbout: /^\*\*[^*\n]*RankUp\b/,
+  remove: /\bDelete\b[^\n]*\bfor good\b/,
+  many: /as many (projects|listings)|each (project|one) (as|is|gets) its own listing|more than one (project|listing)/,
+  noPay: /Orbyt is a showcase/,
+  notGenesisOk: /doesn't have to come from Genesis/,
+  tips: /To (get|be) noticed/,
+  setPrice: /[Yy]ou (set|choose|pick) (your own|the) price/,
+  fileTypes: /\.zip\b/,
+  support: /^\*\*Ask the builder\b/,
   unknown: /I don't know|I can't (say|give|tell)|no figures|isn't (set|known) yet|can't promise|no way to know/,
 };
 

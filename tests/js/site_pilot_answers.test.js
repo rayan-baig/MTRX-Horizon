@@ -545,9 +545,9 @@ test("Home: \"Is my info private?\", how old you have to be, \"Can kids use this
   for (const q of ["good morning", "Good morning!", "yo", "good evening", "morning!"]) {
     assert.match(say(q), /^Hi! I'm \*\*Pilot\*\*\./, q);
   }
-  // "Which app is for my kids?" still picks the app.
+  // "Which app is for my kids?" still picks the app; 1.38.0: and a family's question gets the family app itself.
   assert.equal(pick("which app is for my kids"), "Which app fits me?");
-  assert.match(say("which app is for my kids"), /^Which sounds like you\?/);
+  assert.match(say("which app is for my kids"), /^\*\*RankUp:\*\* Household chores and routines kids actually do\./);
   assert.equal(pick("what can I use today"), "What's ready today?");
   for (const q of ["Write me a poem about the sea", "Tell me a joke", "ok"]) assert.equal(pick(q), null, q);
 });
@@ -597,7 +597,10 @@ test("AppVault: typed questions about refunds, age and Orbyt get their own answe
   assert.match(say("Where is my licence key?"), /^\*\*A licence key\*\*/);
   // On home and Orbyt, AppVault questions go to AppVault's answers.
   assert.match(typed("/", { apps: APPS, appvaultFee: "5" }).say("What is AppVault?"), /^\*\*AppVault\*\* is where builders sell/);
-  assert.match(typed("/orbyt", { apps: APPS, appvaultFee: "5" }).say("Can I sell my app here?"), /^\*\*Orbyt is free and only for showing your project/);
+  // 1.38.0: a plain No first (Orbyt is a showcase), then where to sell it.
+  const sellHere = typed("/orbyt", { apps: APPS, appvaultFee: "5" }).say("Can I sell my app here?");
+  assert.match(sellHere, /^\*\*No: Orbyt is a showcase, so no money moves through it\.\*\* Orbyt is free and only for showing your project/);
+  assert.match(sellHere, /list it on AppVault: buyers pay you through Stripe, and MTRX Horizyn takes 5% of each sale/);
 });
 
 test("AppVault: each match word on one answer only, never on another's label", () => {
@@ -702,7 +705,8 @@ const ASKED_TOO = [
   ["/genesis", "does orbit take a cut", "orbytCut"],
   ["/orbyt", "how will investors reach me", "contact"],
   ["/orbyt", "can i change my listing", "edit"],
-  ["/orbyt", "how do i remove my listing", "edit"],
+  // 1.38.0: removing it has its own answer (Delete, or Hide it for now).
+  ["/orbyt", "how do i remove my listing", "remove"],
   ["/orbyt", "will people see my email", "email"],
   ["/orbyt", "when will my listing go live", "approved"],
   ["/orbyt", "how long till my listing is approved", "approved"],
@@ -781,8 +785,9 @@ test("1.34.0: the off-target answers are fixed (an account on AppVault, a kids a
   assert.match(story, /\*\*For builders:\*\* \[Genesis\]\(\/genesis\), \[Orbyt\]\(\/orbyt\) and \[AppVault\]\(\/appvault\)/);
   assert.match(story, /\*\*For families:\*\* \[RankUp\]\(\/#learn-rankup\), household chores and routines kids actually do/);
   assert.doesNotMatch(story, /Which sounds like you|game/);
-  // "Which app is for my kids?" still picks the app.
-  assert.match(home.say("which app is for my kids"), /^Which sounds like you\?/);
+  // "Which app is for my kids?" gets the family app (1.38.0; it was the three-way chooser).
+  assert.match(home.say("which app is for my kids"), /^\*\*RankUp:\*\*/);
+  assert.match(home.say("which app is for my business"), /^Which sounds like you\?/);
   const g = typed("/genesis", { apps: APPS }, { mine: () => [], nextOf: () => null, spark: () => null });
   const steal = g.say("will you steal my idea?");
   assert.match(steal, /^\*\*No\. Your idea is 100% yours, and MTRX Horizyn never sees it\.\*\* Genesis keeps your projects in this browser only/);
