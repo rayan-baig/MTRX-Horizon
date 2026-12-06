@@ -1,7 +1,8 @@
 # Pilot paraphrase benchmark: a fourth HELD-OUT set (1.40.0), written with tune6.txt before any 1.40.0 tuning
 # (tradespeople, chat slang, dictated run-ons, grown-ups asking for someone else, and traps that share a
-# topic's words but mean something else), and split from it at random. Never tuned on: only counted, at most
-# three times, and its misses never printed (see tests/js/pilot_bench.test.js).
+# topic's words but mean something else), and split from it at random. Counted blind three times, its misses
+# never printed. SEEN since: a reviewer looked at its one wrong Yes or No (a real-name question), and that kind
+# of question was fixed in general; it is no longer a blind measure (see tests/js/pilot_bench.test.js).
 # page | question | want | polarity
 / | plumber here, got anything that reminds me when gas safety certs are due on my vans | omni|fit |
 / | ngl is any of this free or is there a catch | costHome |

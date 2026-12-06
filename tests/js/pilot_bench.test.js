@@ -202,17 +202,18 @@ test("1.39.0: \"will I manage?\" is the easy answer, even with an age; the age a
 });
 
 // ---------------------------------------------------------------- 1.40.0: precision over recall
-test("1.40.0: the fourth held-out set stays at 80% or more (right answer, or a chooser holding it), and its one wrong Yes or No doesn't grow", () => {
-  // Written with tune6.txt before 1.40.0's tuning, split from it at random
-  // (seed 19), and never tuned on: counted three times in all, its misses
-  // never printed. Before 1.40.0: 19 correct of 40 (47.5%), no wrong Yes or
-  // No. Mid-way: 31 (77.5%), one. At the end: 32 correct (80%), 3
-  // off-target, 4 misses and one confident wrong answer, unlooked-at (the
-  // target was 90% and none). These floors keep it from sliding back.
+test("1.40.0: the fourth held-out set stays at 82.5% or more (right answer, or a chooser holding it), never with a wrong Yes or No", () => {
+  // Written with tune6.txt before 1.40.0's tuning and split from it at
+  // random (seed 19). Counted blind three times: 47.5% before, 77.5%
+  // mid-way, 80% at the end with one wrong Yes or No. SEEN: a reviewer then
+  // looked at that one ("do I have to show my real name?" got "Yes: the
+  // listing shows your display name"), and must-vs-may leads were fixed as a
+  // class (display names, updates, kids, the safety warning). Counted once
+  // more after: 82.5%, none. It is no longer a blind measure; the aim was 90%.
   const t = tally(run("heldout4"));
   assert.ok(t.total >= 40, `fourth held-out set has ${t.total} questions`);
-  assert.ok(t["confident-wrong"] <= 1, `held-out 4: ${JSON.stringify(t)}`);
-  assert.ok(t.reach >= 80, `held-out 4: ${JSON.stringify(t)}`);
+  assert.equal(t["confident-wrong"], 0, `held-out 4: ${JSON.stringify(t)}`);
+  assert.ok(t.reach >= 82.5, `held-out 4: ${JSON.stringify(t)}`);
 });
 
 test("1.40.0: the seventh tuning set (fresh wordings and traps) stays at 92% or more, never with a wrong Yes or No", () => {
@@ -223,8 +224,8 @@ test("1.40.0: the seventh tuning set (fresh wordings and traps) stays at 92% or 
   assert.ok(t.reach >= 92, JSON.stringify(t));
 });
 
-test("1.40.0: no other set has a confident wrong answer", () => {
-  for (const file of ["tune", "tune2", "tune3", "tune4", "tune5", "tune6", "tune7", "heldout", "heldout2", "heldout3"]) {
+test("1.40.0: no set has a confident wrong answer", () => {
+  for (const file of ["tune", "tune2", "tune3", "tune4", "tune5", "tune6", "tune7", "heldout", "heldout2", "heldout3", "heldout4"]) {
     assert.equal(tally(run(file))["confident-wrong"], 0, file);
   }
 });
@@ -351,4 +352,41 @@ test("1.40.0: a Yes or No only when the winner is strong and the question isn't 
   assert.doesNotMatch(PAGES["/"]("is the kitchen safety bundle a one-off purchase or a subscription"), /^\*\*(Yes|No)\b/);
   // Still a Yes or No for a plain question.
   assert.match(PAGES["/orbyt"]("is my email visible to investors"), /^\*\*No\b/);
+});
+
+test("1.40.0: a fixed-lead answer follows the question: must is a No, may is a Yes (display names, updates, kids, safety)", () => {
+  const o = PAGES["/orbyt"];
+  for (const q of ["do i have to show my real name", "must i use my real name", "is my real name required", "do you need my real name",
+    "do i need to use my real name on the listing", "do i have to use my real name or can i use a nickname", "is it compulsory to give my real name",
+    "is my real name shown on the listing"]) {
+    const text = o(q);
+    assert.match(text, /^\*\*No: (it doesn't have to be your real name|only your display name is shown)/, `"${q}": ${text.slice(0, 80)}`);
+    assert.ok(has(text, "nickname"), q);
+  }
+  for (const q of ["can i use a nickname", "may i use a different name", "is a pen name ok", "could i list it under a made up name",
+    "i'd rather not use my real name on the listing, can i use a nickname", "am i allowed to use a nickname"]) {
+    const text = o(q);
+    assert.match(text, /^\*\*Yes: the listing shows your display name\*\*/, `"${q}": ${text.slice(0, 80)}`);
+  }
+  const a = PAGES["/appvault"];
+  for (const q of ["do updates cost extra", "do i have to pay for updates", "will i need to buy it again to get the new version"]) {
+    assert.match(a(q), /^\*\*No: new versions don't cost extra\.\*\*/, q);
+  }
+  for (const q of ["are updates free", "if i buy an app here do i get the new versions free when the builder updates it"]) {
+    assert.match(a(q), /^\*\*Yes: new versions are free\.\*\*/, q);
+  }
+  const h = PAGES["/"];
+  for (const q of ["is it safe for my daughter to use this site", "is it ok to let my kids poke around this site without me sitting next to them"]) {
+    assert.match(h(q), /^\*\*Yes: anyone can use this site, at any age\.\*\*/, q);
+  }
+  for (const q of ["is it not safe for my kids to use this site alone", "should i be worried about my kids using this site, is it ok"]) {
+    assert.doesNotMatch(h(q), /^\*\*(Yes|No)\b/, q);
+  }
+  // Orbyt's safety warning: "should I send them?" is a No; "should I be worried?" isn't.
+  assert.match(o("someone messaged me through orbyt asking for my bank details, is that normal"), /^\*\*No: never send bank details/);
+  for (const q of ["someone messaged me asking for my bank details, should i be worried", "an investor on orbyt wants a fee upfront, is it a scam"]) {
+    const text = o(q);
+    assert.ok(has(text, "scamWarn"), q);
+    assert.doesNotMatch(text, /^\*\*(Yes|No)\b/, q);
+  }
 });

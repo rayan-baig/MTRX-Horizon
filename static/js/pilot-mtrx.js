@@ -568,7 +568,10 @@
     }
     // 1.37.0: "Is this site safe for my daughter?": Yes, and why, from the privacy page.
     if (/\b(safe|ok|okay|alright|suitable|appropriate)\b/.test(String((ctx && ctx.label) || "").toLowerCase())) {
-      return "**Yes: anyone can use this site, at any age.** There's no account to make, no ads and no tracking, and Genesis keeps ideas in this browser, "
+      // 1.40.0: "isn't it dangerous / not safe for them?" doesn't get that Yes.
+      const worry = /\b(dangerous|unsafe|not safe|risky|harmful|bad for|inappropriate|unsuitable|worr\w*|should i (be )?(worried|watch|supervise))\b/.test(String((ctx && ctx.label) || "").toLowerCase());
+      return (worry ? "**Anyone can use this site, at any age.**" : "**Yes: anyone can use this site, at any age.**")
+        + " There's no account to make, no ads and no tracking, and Genesis keeps ideas in this browser, "
         + "so nothing they write is sent anywhere unless they press Ask Genesis.\n\n"
         + `${rule}\n${grown}${go}`;
     }
@@ -2109,8 +2112,21 @@
     + "proper advice before agreeing anything. You can turn messages off any time with your private manage link."
     + (REACH ? ` Worried about one? Email us at ${REACH}.` : "");
   // A display name on a listing (the form's "Your display name"): any name.
-  const NICKNAME = "**Yes: the listing shows your display name**, the name you type in \"Your display name\" on the form, and it doesn't "
-    + "have to be your real name. Your email is never shown: people reach you with Contact the builder.\n\n[Show your project](/orbyt#show)";
+  // 1.40.0: its lead follows the question. Whether a real name is needed or
+  // shown ("do I have to use my real name?", "is my real name shown?") is a
+  // No; asking leave ("can I use a nickname?", "is a pen name OK?") a Yes.
+  const NICK_REST = "the name you type in \"Your display name\" on the form, and it doesn't have to be your real name. Your email is "
+    + "never shown: people reach you with Contact the builder.\n\n[Show your project](/orbyt#show)";
+  const NICK_SHOWN = /\b((is|are|will|would|does|do) (my|your) (real|actual|full|legal|own|proper) names? (be )?(shown|visible|public|displayed|on (it|the listing|show|display))|(will|would|does|do|can) (people|investors|anyone|everyone|everybody|they|it|orbyt|the listing|strangers) (\w+ )?(see|show|display) my (real|actual|full|legal|own|proper) name)\b/;
+  const NICK_MUST = /\b(have to|has to|must|need to|needs to|required?|requirement|compulsory|mandatory|obligatory|(do|does|will) (you|they|orbyt|it|i) need|need (my|a|your|the) (real|actual|full|legal|own|proper)|insist|forced to)\b/;
+  const NICK_MAY = /\b(can|could|may|might|allowed|ok|okay|alright|all right|fine|possible|let me|permitted)\b/;
+  function nicknameAnswer(ctx) {
+    const t = asked(ctx);
+    if (NICK_SHOWN.test(t)) return `**No: only your display name is shown**, ${NICK_REST}`;
+    if (NICK_MUST.test(t)) return `**No: it doesn't have to be your real name.** The listing shows your display name, ${NICK_REST}`;
+    if (NICK_MAY.test(t)) return `**Yes: the listing shows your display name**, ${NICK_REST}`;
+    return `**The listing shows your display name**, ${NICK_REST}`;
+  }
   // A lost Orbyt manage link: there's no resend for a listing (showcase.py
   // emails it with every message about the listing).
   const LOST_LINK = "**Search your inbox for \"Orbyt\":** every email about your listing (when you sent it, and when it went public) has "
@@ -2122,7 +2138,7 @@
   // 1.40.0: "do I get them free?" is a Yes; "do they cost extra?" a No.
   function updatesAnswer(ctx) {
     const t = asked(ctx);
-    const yes = /\b(free|included|for nothing|automatic\w*|get (the )?(new|newer|latest|updates?))\b/.test(t) && !/\b(cost|pay|charge\w*|extra|money|price)\b/.test(t);
+    const yes = /\b(free|included|for nothing|automatic\w*|get (the )?(new|newer|latest|updates?))\b/.test(t) && !/\b(cost\w*|pay\w*|charge\w*|extra|money|price\w*|again|twice|fee)\b/.test(t);
     const ask = conceptsOf(t).has("yesno") || /\b(do|does|will|would|can|could|is|are) (i|we|you|they|buyers?|it|updates?|new versions?)\b/.test(t);
     const lead = !ask ? "**New versions don't cost extra.**" : yes ? "**Yes: new versions are free.**" : "**No: new versions don't cost extra.**";
     return `${lead}${UPDATES}`;
@@ -2190,8 +2206,10 @@
     build: () => BUILD,
     unsub: () => UNSUB,
     bundle: bundleAnswer,
-    scam: () => SCAM,
-    nickname: () => NICKNAME,
+    // 1.40.0: "should I be worried?", "is it a scam?" aren't a No.
+    scam: (ctx) => (/\b(worr\w*|concern\w*|careful|suspicious|scam\w*|dodgy|fishy|red flags?|warning signs?|fake|sus|shady)\b/.test(asked(ctx))
+      ? SCAM.replace("**No: never send", "**Be careful: never send") : SCAM),
+    nickname: nicknameAnswer,
     lostLink: () => LOST_LINK,
     updates: updatesAnswer,
     keyShare: () => KEY_SHARE,

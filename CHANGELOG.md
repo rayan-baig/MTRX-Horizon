@@ -15,7 +15,9 @@ which version is live.
   answer may be words plus a short list of choices.
 - **Pilot, a Yes or No only when it's sure:** an answer drops its Yes or No when the question is
   asked as a choice ("one-off or monthly?"), and when typed words only matched a button on a word
-  or two. A question with words the site doesn't use, or another service by name ("do I need an
+  or two. A fixed Yes or No follows the question: "do I have to use my real name?" is a No, "can I
+  use a nickname?" a Yes (and the same for updates, kids on the site and the safety warning). A
+  question with words the site doesn't use, or another service by name ("do I need an
   account to use Spotify?"), gets no button's answer on a shared word.
 - **Pilot, the round-18 answers:** emailing a plan to a partner is Download and send the file; a
   buyer's "do I need an account for a free app?" is No accounts; "when does the money land?" is
