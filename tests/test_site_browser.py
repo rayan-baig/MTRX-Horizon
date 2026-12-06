@@ -770,6 +770,10 @@ def test_genesis_week_leaves_room_for_pilots_corner_on_a_phone(site, browser):
         page = context.new_page()
         page.goto(f"{site}/genesis", wait_until="load")
         page.wait_for_selector("#g-week .g-day")
+        # The robot (and the side room the page keeps for it) is only there
+        # once Pilot is on: measure then, not before it has loaded.
+        page.wait_for_function("() => document.documentElement.classList.contains('pilot-on')"
+                               " && document.querySelector('main.pilot-gutter-side')")
         days = page.eval_on_selector_all("#g-week .g-day-dot", "ds => ds.map(d => d.getBoundingClientRect().toJSON())")
         assert len(days) == 7 and len({round(d["top"]) for d in days}) == 1, (width, days)
         # 1.38.0: at 320 too (it ran to the card's edge, the robot tight against it).
