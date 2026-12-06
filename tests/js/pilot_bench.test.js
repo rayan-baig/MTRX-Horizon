@@ -26,15 +26,18 @@ test("1.38.0: the second held-out set (casual, parent, teen and investor wording
   assert.equal(t["confident-wrong"], 0, `held-out 2: ${JSON.stringify(t)}`);
 });
 
-test("1.39.0: the third held-out set (older and less technical visitors, second-language writers, sceptics; several slips, names, questions in parts) doesn't slide back", () => {
-  // Written before 1.39.0's tuning and never tuned on: counted once before the
-  // tuning (27.5%, 2 wrong leads), once part way (72.5%) and once at the end
-  // (77.5%, 3 wrong leads); its misses are never printed. The aim was 88% with
-  // no wrong Yes or No: not reached, so these are floors, never targets.
+test("1.39.0: the third held-out set (older and less technical visitors, second-language writers, sceptics; several slips, names, questions in parts) stays at 85% or more, never with a wrong Yes or No", () => {
+  // Written before 1.39.0's tuning. SEEN: after three blind counts (27.5%
+  // before tuning, 72.5% part way, 77.5% at the end, with 3 wrong leads), a
+  // reviewer looked at its 3 wrong leads, and the three kinds of question
+  // behind them were fixed in general (wanting people to see a plan vs
+  // asking whether they can; a lead-in before a question in parts; "will I
+  // manage?" with an age). Counted once more after: 85%, no wrong lead. It is
+  // no longer a blind measure; the aim was 88%.
   const t = tally(run("heldout3"));
   assert.ok(t.total >= 40, `third held-out set has ${t.total} questions`);
-  assert.ok(t.rate >= 77.5, `held-out 3: ${JSON.stringify(t)}`);
-  assert.ok(t["confident-wrong"] <= 3, `held-out 3: ${JSON.stringify(t)}`);
+  assert.ok(t.rate >= 85, `held-out 3: ${JSON.stringify(t)}`);
+  assert.equal(t["confident-wrong"], 0, `held-out 3: ${JSON.stringify(t)}`);
 });
 
 test("1.37.0: the tuning sets stay answered, and never with a wrong Yes or No", () => {
@@ -149,4 +152,52 @@ test("1.39.0: owning a piece of MTRX Horizyn is investing in it; MTRX owning a p
   assert.match(PAGES["/orbyt"]("does orbyt take a cut of my deal"), /^\*\*No: Orbyt takes no cut\.\*\*/);
   assert.match(PAGES["/appvault"]("does mtrx want a share of my app"), /^\*\*No: your app stays 100% yours\.\*\*/);
   assert.match(PAGES["/appvault"]("do i still own my app"), /^\*\*Yes: your app stays 100% yours\.\*\*/);
+});
+
+test("1.39.0: wanting people to see your plan is showing it on Orbyt; asking whether they can see it is the privacy No", () => {
+  const g = PAGES["/genesis"];
+  for (const q of ["i'd like people with money to see my plan, where do i put it", "how do i get investors to look at my idea",
+    "where can i put my plan so backers notice it", "I want the public to see my project", "help me get investors to see this",
+    "how can i get my idea in front of investors", "can investors see my plan if i put it on orbyt"]) {
+    const text = g(q);
+    assert.ok(has(text, "genesisShow"), `"${q}": ${text.slice(0, 120)}`);
+    assert.doesNotMatch(text, /^\*\*No\b/, q);
+  }
+  for (const q of ["can investors see my plan", "will anyone see what i write", "can people with money see my idea here",
+    "will people be able to see my idea", "can strangers read my plan"]) {
+    const text = g(q);
+    assert.ok(has(text, "genesisOwn"), `"${q}": ${text.slice(0, 120)}`);
+    assert.doesNotMatch(text, /^\*\*Yes\b/, q);
+    assert.ok(!has(text, "genesisShow"), q);
+  }
+});
+
+test("1.39.0: a lead-in (\"my wife asks:\", \"quick q -\", \"two things:\", \"my son wants to know\") doesn't stop a question in parts", () => {
+  const cases = [
+    ["/genesis", "my wife asks: is our idea private, and does genesis cost anything", ["genesisOwn", "genesisFree"]],
+    ["/genesis", "two things: is it safe and does it cost money", ["genesisOwn", "genesisFree"]],
+    ["/genesis", "quick q - is genesis free, and can i untick a step", ["genesisFree", "untick"]],
+    ["/genesis", "my son wants to know is genesis free and can he untick a step", ["genesisFree", "untick"]],
+    ["/appvault", "my husband asks: is there a listing fee, and what currencies can buyers use", ["listingFee", "currencies"]],
+  ];
+  for (const [p, q, tags] of cases) {
+    const text = PAGES[p](q);
+    for (const tag of tags) assert.ok(has(text, tag), `${p} "${q}" has no ${tag}: ${text.slice(0, 160)}`);
+  }
+});
+
+test("1.39.0: \"will I manage?\" is the easy answer, even with an age; the age answer is for being allowed", () => {
+  for (const p of ["/", "/genesis"]) {
+    for (const q of ["I'm 70 and not very technical, will I manage this", "im 80 and hopeless with computers, can i still do it",
+      "i'm 15 can a beginner use this", "is genesis ok for beginners", "i'm 66, is it hard to use"]) {
+      const text = PAGES[p](q);
+      assert.ok(has(text, "easy"), `${p} "${q}": ${text.slice(0, 120)}`);
+      assert.ok(!has(text, "homeAge"), `${p} "${q}"`);
+    }
+    for (const q of ["im 70 am i too old for this", "is there an age limit, i'm 80", "how old do i have to be"]) {
+      assert.ok(has(PAGES[p](q), "homeAge"), `${p} "${q}": ${PAGES[p](q).slice(0, 120)}`);
+    }
+    // "Am I too old?" No; never a Yes that reads as "you are".
+    assert.match(PAGES[p]("im 70 am i too old for this"), /^\*\*No\b/);
+  }
 });

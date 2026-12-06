@@ -27,8 +27,14 @@ which version is live.
   what you're happy for anyone to see).
 - **Pilot, AppVault:** the largest file on its own, listing a free app, the currencies ("can I
   charge in pounds?"), and no listing or monthly fee (only 5% of each sale).
+- **Pilot, three kinds of wrong answer:** wanting people to see your plan ("I'd like people with
+  money to see it, where do I put it?") now gets Show it on Orbyt, while asking whether they can see
+  it stays the privacy No; a lead-in ("my wife asks:", "quick q -", "two things:") no longer stops a
+  question in parts from being split; and "I'm 70 and not very technical, will I manage?" gets the
+  easy answer, with the age answer kept for being allowed ("am I too old?" is now a No).
 - **Benchmark:** 120 new questions in another voice (older visitors, second-language writers,
-  sceptics), split into a tuning set (`tune5.txt`) and a third held-out set (`heldout3.txt`).
+  sceptics), split into a tuning set (`tune5.txt`) and a third held-out set (`heldout3.txt`, now
+  seen: its wrong leads were reviewed and their kinds fixed).
 - **AppVault:** opening "For builders: checking a licence key" no longer makes the page 634px wide on
   a phone: the code sample wraps inside its box, and no opened answer anywhere on the site can widen
   the page.

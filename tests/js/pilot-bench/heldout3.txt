@@ -1,7 +1,8 @@
 # Pilot paraphrase benchmark: a third HELD-OUT set (1.39.0), written with tune5.txt before any 1.39.0 tuning
 # (older and less technical grown-ups, second-language writers and sceptics; several typos, named apps and
-# projects, two-part and negative wordings), and split from it at random. Never tuned on: only counted (at
-# most three times), never read for its misses.
+# projects, two-part and negative wordings), and split from it at random. Counted three times blind, then
+# SEEN: a reviewer read its 3 wrong leads after 1.39.0's first commit, and the kinds of question behind them
+# were fixed in general. No longer a blind measure (see tests/js/pilot_bench.test.js).
 # page | question | want | polarity
 / | my butcher shop needs to log temperature and cleaning checks, which of your aps does that | omni|cyber |
 / | so what can i use right now and what is only coming later | ready |

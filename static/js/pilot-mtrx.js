@@ -541,7 +541,8 @@
     const age = typedAge(ctx);
     const lead = !age ? `**You need to be 18 or over to show a project on Orbyt**, ${ADULT_WHY}. If you're under 18, ask a parent or guardian to publish it for you.`
       : age < 18 ? `**At ${age}, ask a parent or guardian to publish your project for you.** Orbyt's showcase is for 18 and over, ${ADULT_WHY}.`
-        : "**Yes: you can show your project yourself.**";
+        : /\btoo old\b/.test(String((ctx && ctx.label) || "").toLowerCase()) ? `**No: at ${age}, you can show your project yourself.**`
+          : "**Yes: you can show your project yourself.**";
     return `${lead} Either way, the idea stays 100% yours, and you can keep building it in [Genesis](/genesis), free.\n\n[Show your project](/orbyt#show)`;
   }
   // Home's "How old do I have to be?", "Can kids use this?" (1.29.0): anyone
@@ -554,6 +555,8 @@
     const rule = "- **Orbyt's rules:** the showcase is for 18 and over (a parent or guardian can publish a project for someone younger). "
       + "To send us the partner form, under 13, a parent or guardian sends it for you.";
     const go = "\n\n[Start my idea](/genesis#new), or [see Orbyt](/orbyt).";
+    // 1.39.0: "Am I too old?" is a No: nobody is (the Yes read as "you are").
+    if (age >= 18 && /\btoo old\b/.test(String((ctx && ctx.label) || "").toLowerCase())) return `**No: you can use everything here, at ${age} or any age over 18.** There's no account to make.${go}`;
     if (age >= 18) return `**Yes, you can use everything here.** There's no account to make.${go}`;
     if (age) {
       return `**At ${age}, you can plan your idea in Genesis and ask me questions.** To show it on Orbyt, ask a parent or guardian to publish it for you.\n\n${grown}${go}`;
@@ -901,6 +904,7 @@
     const buys = /\b(buy|buying|purchase|get|download)\b/.test(t);
     if (age && age < 18 && sells) return `**No: sellers must be 18 or over.** At ${age}, a parent or guardian could list it for you. Buyers must be 18 or over, or have a parent or guardian's permission. Browsing is for everyone.\n\n[Browse apps](/appvault#browse)`;
     if (age && age < 18 && buys) return `**Yes, with a parent or guardian's permission.** Buyers must be 18 or over, or have that permission; sellers must be 18 or over. Browsing is for everyone.\n\n[Browse apps](/appvault#browse)`;
+    if (age >= 18 && /\btoo old\b/.test(t)) return `**No: at ${age}, you can buy and sell here.** Sellers must be 18 or over; buyers 18 or over, or with a parent or guardian's permission.\n\n[Browse apps](/appvault#browse)`;
     if (age >= 18) return `**Yes: at ${age}, you can buy and sell here.** Sellers must be 18 or over; buyers 18 or over, or with a parent or guardian's permission.\n\n[Browse apps](/appvault#browse)`;
     return APPVAULT_AGE;
   }
@@ -1475,7 +1479,7 @@
     renew: /\b(renew\w*|auto-?renew\w*|automatic\w*|keep (on )?(charging|taking|billing)|charge (me|my card) (again|every|each)|charged (again|every|each)|recurring|every (month|year)|each (month|year)|rebill\w*|roll(s)? over)\b/,
     untick: /\b(ticked\b.*\btoo (early|soon|fast)|(oops|whoops|didn'?t mean)\b.*\bticked|(mistake|accident\w*|wrongly)\b.*\bticks?\b|remove (the |a |my )?tick|take (the |a )?tick (off|away)|untick\w*|un-tick\w*|uncheck\w*|untik\w*|undo (a |the |my |that )?(tick|step|check)|ticked (it |the wrong|a step|the step|by mistake|by accident|wrongly|too soon)|(tick|ticked)\b.*\b(by mistake|by accident|wrong)|wrong step|take (the |a )?tick off|mark (it |a step )?(as )?(not done|undone)|be unticked|unticked)\b/,
     offline: /\b((internet|wi-?fi|connection|signal)( \w+)? (goes|went|is|cuts?|drops?|stops?) (down|off|out)|lose (my |the )?(internet|signal|wi-?fi)|(no|bad|weak) signal|(be|being|stay|get|go) online|online (all the time|always|to use)|internet access|offline|off-line|without (the |an? )?(internet|wifi|wi-fi|connection|signal|data)|no (internet|wifi|wi-fi|connection|signal)|(need|needs|require\w*) (the )?(internet|wifi|wi-fi|a connection)|internet (connection )?(all the time|always)|on (a|the) plane|airplane mode|flight mode|connection drops|lose (my |the )?connection)\b/,
-    techSkill: /\b((will|would|could|can) i (cope|manage|struggle|follow|keep up|figure (it|this) out|understand)|(old|older|elderly) (people|person|folks|users|ladies|men)|seniors?|grandparents?|not (an? )?expert|(genesis|it|this|site) is (difficult|hard|complicated)|is (it|this|genesis) (difficult|hard|complicated)|(hopeless|useless|terrible|bad|rubbish|not great|no good|clueless) (with|at) (computers|technology|tech|phones)|good with (computers|technology|tech)|not (very |that |so )?(technical|techy|good with (computers|technology|tech))|tech(nology)?[- ]?savvy|computer skills|tech skills|technical skills|complicated|hard to use|difficult to use|easy to use|simple to use|is (it|this|genesis) (easy|hard|difficult|simple)|not an expert|(no|not much) experience with (computers|tech)|only know how to use|i'?m (old|70|75|80|85|a pensioner|retired|elderly)|will i manage|can i manage)\b/,
+    techSkill: /\b((will|would|could|can) i (cope|manage|struggle|follow|keep up|figure (it|this) out|understand)|(old|older|elderly) (people|person|folks|users|ladies|men)|seniors?|grandparents?|not (an? )?expert|(genesis|it|this|site) is (difficult|hard|complicated)|is (it|this|genesis) (difficult|hard|complicated)|(hopeless|useless|terrible|bad|rubbish|not great|no good|clueless) (with|at) (computers|technology|tech|phones)|good with (computers|technology|tech)|not (very |that |so )?(technical|techy|good with (computers|technology|tech))|tech(nology)?[- ]?savvy|computer skills|tech skills|technical skills|complicated|hard to use|difficult to use|easy to use|simple to use|is (it|this|genesis) (easy|hard|difficult|simple)|not an expert|(no|not much) experience with (computers|tech)|only know how to use|i'?m (old|70|75|80|85|a pensioner|retired|elderly)|will i manage|can i manage|(can|could) (a|an) (complete |total |absolute )?(beginner|novice|newbie|amateur)|(ok|okay|good|suitable|fine|right) for (a |an |complete |total )*(beginners?|novices?|newbies?)|i'?m (a |an |a complete |a total )?(beginner|novice|newbie))\b/,
     proDoubt: /\b(money to burn|for rich people|(only|just) for (people|those) with money|waste( of money)?|rip-? ?off|pointless|overpriced|too expensive|why (would|should) (i|anyone) (pay|buy|get)|do i (really )?need (it|pro)|necessary|scam)\b/,
     // 1.39.0: "isn't everything still in beta?": what works today, and what's coming.
     notReady: /\b((work|works|working|out|ready|live|available|finished|done) yet|none of (these|the|your|them|this)( apps)?|(they|apps?|it) (are|is) (finished|ready|done)|finished or not|ready or not|(just|all|only|still|mostly) (\w+ )?(prototypes?|demos?|mock-?ups?)|(still|all|everything|it'?s|is it|this|these|they)( \w+){0,2} (in )?beta|unfinished|not (finished|ready|done|working)|half[- ]?(built|finished|done)|work in progress|(still|all) (in )?(beta|development|testing|being built)|actually (finished|ready|work|works|working)|anything (actually )?(work|works|ready|finished))\b/,
@@ -2092,6 +2096,19 @@
     return hit ? hit[2] : null;
   }
   // One part of a question: [id, answer] or null.
+  const OTHERS = "(investors?|people with (money|cash)|(rich|wealthy|moneyed) people|backers?|funders?|sponsors?|the public|everyone|everybody|"
+    + "anyone|people|others|other people|strangers|the world|partners?|buyers?|customers?)";
+  const WANT_SEEN_RE = [
+    new RegExp(`\\b(i'?d like|i would like|i want|i wanna|i'?d love|i hope|hoping|how (do|can|could|would) (i|we) (get|let|make|have)|help me (get|let)|i need|let|so( that)?)( \\w+){0,3} ${OTHERS}( \\w+){0,4} (to )?(see|look at|find|notice|read|discover|view|know about)\\b`),
+    new RegExp(`\\b(get|put) (it|this|my (idea|plan|project|pitch|app)) in front of ${OTHERS}\\b`),
+    new RegExp(`\\bwhere (do|can|should|would) (i|we) (put|post|share|show|publish)\\b.*\\b${OTHERS}\\b|\\b${OTHERS}\\b.*\\bwhere (do|can|should|would) (i|we) (put|post|share|show|publish)\\b`),
+  ];
+  const WANT_SEEN = (t) => WANT_SEEN_RE.some((r) => r.test(t));
+  // "Can anyone see my plan?", "will investors see it?", "is it visible to others?"
+  const ASK_SEEN = (t) => new RegExp(`^((so|and|but|ok|okay|hi|hey),? )?(can|could|will|would|does|do|is|are|might|may)( \\w+){0,2} (${OTHERS}|you|mtrx( horizyn)?|someone|somebody)\\b.*\\b(see|read|look at|access|view|visible)\\b|\\b(is|are) (it|my \\w+) (visible|private|public)\\b|\\b(stays?|kept|keep it) private\\b`).test(t);
+  // Can I cope (not "am I allowed"): the "easy" answer's questions.
+  const ABLE = (t, have) => have.has("techSkill") || /\b(can|could) (a|an) (complete |total |absolute )?(beginner|novice|newbie|amateur|non-?techie)\b|\b(ok|okay|good|suitable|fine|right) for (a |an |complete |total )*(beginners?|novices?|newbies?)\b|\bi'?m (a |an |a complete |a total )?(beginner|novice|newbie)\b/.test(t);
+  const ALLOWED = /\b(old enough|young enough|too (old|young)|age limit|age limits|minimum age|maximum age|age restrictions?|any age|allowed|permitted|is there an age|what age|how old (do|must|should)|under ?1[38]|over ?1[38]|18\+|let (me|him|her|them) (use|join|sign))\b/;
   function intentOf(text) {
     const t = text;
     // A share or stock price is never this site's price ("price" is a word
@@ -2101,6 +2118,20 @@
     // apps is the visitor's question about the company (Investors), never
     // "MTRX never takes equity of your idea", which answers the reverse.
     if (INVEST_IN(t) && answerFor("invest")) return ["invest", answerFor("invest")];
+    // 1.39.0: wanting others to see your work ("I'd like people with money to
+    // see my plan", "how do I get investors to look at it") is showing it, on
+    // Orbyt; only asking whether others can or will see it is the privacy No.
+    // (Getting more people to see what's already shown is Orbyt's tips.)
+    if (WANT_SEEN(t) && !ASK_SEEN(t) && answerFor("genesisShow")
+      && !/\b(more|noticed|attention|views|traffic|promote|seen more)\b/.test(t)) return ["genesisShow", answerFor("genesisShow")];
+    // And "can investors see my plan?" in Genesis is that No (it isn't on
+    // Orbyt unless you put it there), not "Show it on Orbyt".
+    // Asked about after showing it ("...if I put it on Orbyt?"), they can: Orbyt's answer.
+    if (ASK_SEEN(t) && answerFor("genesisOwn") && new RegExp(`\\b${OTHERS}\\b`).test(t)) {
+      const shown = /\b(orbyt|orbit|showcase|publish\w*|post(ed|ing)?|list(ed|ing)?|show(n|ed|ing)? (it|my \w+))\b/.test(t);
+      if (!shown) return ["genesisOwn", answerFor("genesisOwn")];
+      if (answerFor("genesisShow")) return ["genesisShow", answerFor("genesisShow")];
+    }
     const scores = new Map();
     const add = (id, n, order) => {
       const was = scores.get(id) || { n: 0, regex: false, order: 999 };
@@ -2131,6 +2162,10 @@
     // "Who are the best investors?": a recommendation this site can't give.
     if (/\b((who|which|what) (are|is)|what'?s|whats) (the|a) (best|top|good|biggest|richest|most \w+)\b/.test(t)
       && !["contactUs", "fileKind", "listFee", "currency", "untick", "offline", "genesisName", "orbytName", "vaultName", "appName", "appWord", "project", "listing", "page"].some((c) => have.has(c))) return null;
+    // 1.39.0: "I'm 70 and not very technical, will I manage?" asks whether
+    // it's easy, not whether you're allowed: the age answer only for being
+    // old or young enough, or an age limit.
+    if (ABLE(t, have) && !ALLOWED.test(t)) scores.delete("age");
     const ranked = [...scores.entries()].filter(([id, s]) => s.n > 0 && answerFor(id))
       .sort((a, b) => b[1].n - a[1].n || a[1].order - b[1].order);
     if (!ranked.length) return null;
@@ -2296,7 +2331,11 @@
   // 1.39.0: and "whether", "must", "if it" ("... and whether it costs anything", ", and must I register first").
   const ASKS = "(is|are|do|does|did|can|could|will|would|should|how|what|whats|what's|who|where|when|why|which|may|am i|any|if i|if it|if there|whether|must|have you|have u|got any)";
   function partsOf(t) {
-    const cut = t.replace(new RegExp(`(\\?|,|;|\\.|\\b(and|or|also|plus|but)\\b)\\s+(and |or |also |so |but )?(?=${ASKS}\\b)`, "g"), "\u0001")
+    // 1.39.0: and after a lead-in ("my wife asks: is it private, and does
+    // it cost anything", "quick q - ...", "two things: ...", "my son wants to
+    // know is it free"): the lead-in is kept with the first part.
+    const cut = t.replace(new RegExp(`(\\?|,|;|\\.|:|\\s[-–—]|\\b(and|or|also|plus|but)\\b)\\s+(and |or |also |so |but )?(?=${ASKS}\\b)`, "g"), "\u0001")
+      .replace(new RegExp(`(?<=\\b(asks?|asked|asking|wants? to know|wanted to know|like to know|wondering|wonders?|says))\\s+(?=${ASKS}\\b)`, "g"), "\u0001")
       .replace(/\?/g, "\u0001");
     const bits = cut.split("\u0001").map((s) => s.replace(/^[\s,.;]*(and|or|also|so|but)?\s*/, "").trim()).filter((s) => s.split(" ").length >= 2);
     const out = [];
