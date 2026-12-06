@@ -534,7 +534,8 @@ def test_home_main_button_is_start_my_idea_and_a_computer_shows_ready_today(site
         assert at["copy"] <= at["hero"] + 1, (width, at)
         assert at["tilesTop"][0] < at["view"], (width, at)
         assert at["wide"] <= width, (width, at)
-        assert "Genesis" not in at["facts"] and "Orbyt" not in at["facts"] and any("Projects" in f for f in at["facts"]), (width, at)
+        # 1.34.0: the Projects tile is the Apps tile (six apps, as the cards).
+        assert "Genesis" not in at["facts"] and "Orbyt" not in at["facts"] and "Apps" in at["facts"], (width, at)
         context.close()
 
 

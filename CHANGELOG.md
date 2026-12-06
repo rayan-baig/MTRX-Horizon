@@ -4,6 +4,47 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.34.0 (6 December 2026)
+
+**Plan it. Show it. Sell it.** The home page's headline now covers all three tools that are ready
+today, with "From first idea to first sale." as its calm second line (also in the page's description
+and share text). Pilot answers the questions builders actually ask about Orbyt and AppVault, and the
+console's showcase, AppVault and Pitch Review lists get the whole width.
+
+- **Pilot, with no AI key,** now answers on the right page: whether Orbyt takes a cut or any equity,
+  what AppVault takes and how much a seller keeps (worked out from the server's own 5% fee), when and
+  how payouts come, how to sell, edit a listing or sell a subscription, who owns an app or an idea,
+  whether an email stays private, how long approval takes, how investors make contact, whether it's
+  safe, and the difference between Orbyt and AppVault. On Genesis, "Will you steal my idea?" gets a
+  real answer (it's yours, and it stays in this browser), and "How do I sell it?" and "Show it to
+  investors" point to AppVault and Orbyt. Typos such as "orbit", "appvalt" and "payed" are understood.
+  "Do I need an account?" on AppVault and "Why is there a kids app here?" on Home were answered by the
+  wrong button; they now get their own answers (no accounts, private links; the company's story). On
+  AppVault, "How do I sell my app?" replaces "What apps are coming?" among Pilot's buttons, and on
+  Orbyt (while Pitch Review is off) "Bring a Genesis project" is answered at once instead of being sent
+  to the AI. "Is Orbyt free?" still gets the no-key reply on Home and Orbyt, where its two words belong
+  to two other buttons; it's answered on Genesis and AppVault.
+- **Console:** the Orbyt showcase, AppVault and Pitch Reviews sections span the full width, and on a
+  phone or narrow window a **Sections** menu reaches every section (Sign out moves into it on a phone).
+  On a laptop-width window the top bar drops the device name so **Sign out** stays on one line.
+- **Orbyt:** after **Contact the builder**, a clear "Sent" panel replaces the form and takes the focus;
+  on a computer an opened project fills the whole row, with its details and the contact form side by
+  side. The three promises show once, near the top, with a one-line reminder in the form, and the
+  leftover 18+ box no longer shows above "Received.". The top menu has AppVault.
+- **AppVault:** the search box and the manage page's file picker match the other fields. The promises
+  sit below the apps, so the first row of apps is on a computer's first screen. Each app has a tile
+  with its initials on one of six calm tones (a monogram, not an uploaded picture: uploads would need a
+  new checked-image pipeline). The "approved" email now says only what's still missing (Stripe, or a
+  file or web-app link). Genesis's **Built it? Sell it on AppVault** fills in the sell form from the
+  project, the way **Show it on Orbyt** does.
+- **Genesis:** "On to Launch!" and the other toasts sit just under the top bar instead of over the
+  logo. The Launch step reads "Show it on Orbyt, or sell it on AppVault.", and the menu has AppVault.
+- **One calm tone:** RankUp is "Household chores and routines kids actually do" everywhere (Pilot,
+  Orbyt's Our apps, early access, the projects list); Orbyt's Our apps buttons are neutral like the
+  home cards. The Projects tile is now the Apps tile and counts the six apps on the cards (3 ready, 3
+  in development), the phone's hero paragraph is shorter (with room above the first group of cards
+  for Pilot's handle), and the home page's top menu has AppVault.
+
 ## 1.33.0 (6 December 2026)
 
 **The home page shows all six apps as one even family.** Genesis, Orbyt, AppVault, CyberLogix AI,

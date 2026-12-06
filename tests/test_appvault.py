@@ -916,3 +916,39 @@ def test_the_tables_exist(tmp_path, monkeypatch):
         names = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     assert {"appvault_listings", "appvault_versions", "appvault_purchases", "appvault_buyers", "appvault_events",
             "appvault_payments", "appvault_tokens", "appvault_buyer_tokens", "appvault_tickets"} <= names
+
+
+def test_the_approved_email_says_only_what_is_still_missing(monkeypatch):
+    """1.34.0: it said "It shows once it has an approved file or a web-app
+    link" even to a builder whose listing had a link already."""
+    from horizon import appvault
+    monkeypatch.setenv("MTRX_PUBLIC_URL", SITE)
+    row = {"id": "av-test-0001", "name": "Pocket Planner", "builder": "Ada", "price_type": "free",
+           "charges_enabled": 0, "web": "https://planner.example/app"}
+    _, text = appvault.approved_email(row, "LINK")
+    assert "It's on AppVault now" in text and "Before buyers can see it" not in text
+    assert "approved file" not in text and "web-app link" not in text
+    _, text = appvault.approved_email({**row, "web": ""}, "LINK", has_file=True)
+    assert "It's on AppVault now" in text and "Before buyers" not in text
+    _, text = appvault.approved_email({**row, "web": ""}, "LINK")
+    assert "Before buyers can see it, upload your app (it's checked too) or add a web-app link" in text
+    _, text = appvault.approved_email({**row, "price_type": "once"}, "LINK")
+    assert "Before buyers can see it, connect your Stripe account with your manage link." in text
+    _, text = appvault.approved_email({**row, "price_type": "once", "web": ""}, "LINK")
+    assert "connect your Stripe account, and upload your app" in text
+
+
+def test_each_listing_has_a_monogram_tile_made_from_its_name():
+    """1.34.0: cards were text only. A tile with the app's initials on one of
+    a few tones, made from the name and id: nothing uploaded or served."""
+    from horizon import appvault
+    assert appvault.monogram("Pocket Planner") == "PP"
+    assert appvault.monogram("kettle") == "K"
+    assert appvault.monogram("  ✨ 3D printer queue") == "3P"
+    assert appvault.monogram("élan vital") == "ÉV"
+    assert appvault.monogram("!!!") == "A"
+    tones = {appvault.tone(f"av-{i:04d}") for i in range(60)}
+    assert tones == set(range(appvault.MONOGRAM_TONES))
+    assert appvault.tone("av-0001") == appvault.tone("av-0001")
+    template = (Path(__file__).resolve().parent.parent / "templates" / "appvault.html").read_text()
+    assert '<span class="av-mono av-tone-{{ a.tone }}" aria-hidden="true">{{ a.monogram }}</span>' in template

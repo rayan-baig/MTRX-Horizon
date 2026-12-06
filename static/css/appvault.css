@@ -19,6 +19,17 @@
 .av-search { flex: 2 1 220px; max-width: 360px; }
 .av-search input, .av-filters select { width: 100%; min-width: 0; }
 .av-card { --sc: var(--av); }
+/* Each app's tile (1.34.0): its initials on one of six calm tones. */
+.av-mono {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  font: 700 17px/1 var(--head); letter-spacing: 0.02em; color: #eef2ff;
+  background: color-mix(in srgb, var(--mono, #5b6b9a) 34%, rgba(5, 8, 22, 0.9));
+  border: 1px solid color-mix(in srgb, var(--mono, #5b6b9a) 55%, transparent);
+}
+.av-mono:empty { display: none; }
+.av-tone-0 { --mono: #6d8bd6; } .av-tone-1 { --mono: #5fb3a8; } .av-tone-2 { --mono: #c79b52; }
+.av-tone-3 { --mono: #a07cc8; } .av-tone-4 { --mono: #c97a86; } .av-tone-5 { --mono: #7fa66a; }
+.av-d-head .av-mono { width: 52px; height: 52px; font-size: 20px; }
 .av-price {
   flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; white-space: nowrap;
   color: var(--av); border: 1px solid color-mix(in srgb, var(--av) 60%, transparent);
@@ -84,4 +95,16 @@
   .av-search { max-width: none; flex-basis: 100%; }
   .av-buy .btn, .av-free .btn { width: 100%; justify-content: center; }
   .av-d-head { flex-wrap: wrap; }
+}
+.av-genesis-note { margin: 0 0 12px; }
+
+/* 1.34.0: the three promises, once, under the apps. */
+.av-how { display: grid; gap: 10px; min-width: 0; scroll-margin-top: 96px; }
+
+/* 1.34.0: on a computer the first row of apps is on the first screen
+   (1280 x 800): a slimmer hero, a little less space above it. */
+@media (min-width: 721px) {
+  .appvault-page main { padding-top: 18px; }
+  .av-hero { padding-block: 22px; }
+  .av-hero .v-title { font-size: clamp(48px, 5vw, 64px); }
 }

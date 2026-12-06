@@ -127,6 +127,8 @@
   function drawDetail(a) {
     current = a;
     $("av-d-name").textContent = a.name;
+    const mono = $("av-d-mono");
+    if (mono) { mono.textContent = a.monogram || ""; mono.className = `av-mono av-tone-${Number(a.tone) || 0}`; }
     $("av-d-price").textContent = a.price;
     $("av-d-line").textContent = a.line;
     $("av-d-meta").textContent = `${a.category_name} · ${a.platform_names.join(", ")}`;
@@ -277,12 +279,57 @@
       button.disabled = false;
       if (res && res.ok) {
         sell.hidden = true;
+        $("sell").classList.add("sc-sent-state");
         $("av-received").hidden = false;
+        $("av-received").scrollIntoView({ block: "center", behavior: "instant" });
         $("av-received-line").textContent = data.message || "Received.";
         return;
       }
       refused(sell, res, data, "That didn't send. Please try again.");
     });
+
+    // 1.34.0: arrived from Genesis's "Built it? Sell it on AppVault" with a
+    // project: the form is filled in from it, for the builder to check.
+    // Only its id was handed over, through this tab's sessionStorage, and
+    // the project is read from this browser's own Genesis storage; or, with
+    // Genesis on another address, its words come by message from the tab
+    // that opened this one, only from Genesis's own address.
+    const useProject = (project) => {
+      const fields = F.fromGenesis(project);
+      if (!fields.name && !fields.line) return;
+      for (const [name, value] of Object.entries(fields)) {
+        const input = sell.elements.namedItem(name);
+        if (value && input && !input.value) input.value = value;
+      }
+      const note = $("av-genesis-note");
+      if (note) {
+        note.textContent = `Filled in from your Genesis project “${fields.name}”. Check it over and finish the rest: `
+          + "nothing is sent until you press the button.";
+        note.hidden = false;
+      }
+      if (window.location.hash !== "#sell") history.replaceState(null, "", "#sell");
+      $("sell").scrollIntoView({ block: "start", behavior: "instant" });
+    };
+    const G = window.GenesisStore;
+    const store = (name) => { try { return window[name]; } catch (_) { return null; } };
+    if (G && typeof G.takeAppVaultOffer === "function") {
+      const id = G.takeAppVaultOffer(store("sessionStorage"));
+      const project = id ? G.open(store("localStorage")).load().find((p) => p.id === id) : null;
+      if (project) useProject(project);
+    }
+    const genesis = main.dataset.genesis || "";
+    const from = (() => { try { return new URL(genesis, window.location.href).origin; } catch (_) { return ""; } })();
+    if (from && from !== window.location.origin && window.opener && window.location.hash === "#sell") {
+      const take = (e) => {
+        if (e.origin !== from || e.source !== window.opener || !e.data || e.data.type !== "genesis-app") return;
+        const p = e.data.project || {};
+        const text = (v) => (typeof v === "string" ? v : "");
+        useProject({ name: text(p.name), pitch: text(p.pitch), audience: text(p.audience) });
+        window.removeEventListener("message", take);
+      };
+      window.addEventListener("message", take);
+      try { window.opener.postMessage({ type: "appvault-ready" }, from); } catch (_) { /* Genesis closed */ }
+    }
   }
 
   // ------------------------------------------------------------ my link again

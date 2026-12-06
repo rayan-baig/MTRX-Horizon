@@ -362,10 +362,10 @@
   const HANDOFF_MS = 10 * 60 * 1000;
   const ID = /^[A-Za-z0-9-]{1,64}$/;
 
-  function offerToVortex(session, id, now) {
+  function offerToVortex(session, id, now, key) {
     if (!session || typeof id !== "string" || !ID.test(id)) return false;
     try {
-      session.setItem(HANDOFF_KEY, JSON.stringify({ id, at: now || Date.now() }));
+      session.setItem(key || HANDOFF_KEY, JSON.stringify({ id, at: now || Date.now() }));
       return true;
     } catch (_) {
       return false;
@@ -373,12 +373,12 @@
   }
 
   // The offered project's id, or null. Reading it removes it.
-  function takeVortexOffer(session, now) {
+  function takeVortexOffer(session, now, key) {
     if (!session) return null;
     let raw = null;
     try {
-      raw = session.getItem(HANDOFF_KEY);
-      session.removeItem(HANDOFF_KEY);
+      raw = session.getItem(key || HANDOFF_KEY);
+      session.removeItem(key || HANDOFF_KEY);
     } catch (_) {
       return null;
     }
@@ -388,6 +388,13 @@
     const age = (now || Date.now()) - offer.at;
     return age >= -60000 && age <= HANDOFF_MS ? offer.id : null;
   }
+
+  // 1.34.0: "Built it? Sell it on AppVault" hands the project over to
+  // AppVault's sell form the same way, under its own key, so the two never
+  // take each other's offer.
+  const APPVAULT_HANDOFF_KEY = "mtrx-appvault-handoff";
+  const offerToAppVault = (session, id, now) => offerToVortex(session, id, now, APPVAULT_HANDOFF_KEY);
+  const takeAppVaultOffer = (session, now) => takeVortexOffer(session, now, APPVAULT_HANDOFF_KEY);
 
   // ---------------------------------------------------------------- Genesis Pro
   // A Pro key is kept in this browser's storage under PRO_KEY, so Pro stays on
@@ -988,7 +995,7 @@
     KEY, LIMITS, STAGES, CHECKLIST, line, block, addressProblem, suggestAddress, nameWarning,
     check, create, progress, clean, cleanList, exportText, importText, open,
     steps, hiddenSteps, addStep, hideStep, showStep,
-    HANDOFF_KEY, offerToVortex, takeVortexOffer,
+    HANDOFF_KEY, offerToVortex, takeVortexOffer, APPVAULT_HANDOFF_KEY, offerToAppVault, takeAppVaultOffer,
     PRO_KEY, proKey, readProKey, keepProKey, forgetProKey, planText, planFileName,
     EXAMPLES, example, nextStep,
     DAILY_KEY, DAILY_LIMIT, FREEZE_EARN, PROMPTS, SPARK_EXAMPLES, dayKey, dayNumber, promptFor, cleanDays, streak, lastDays, openDaily,

@@ -14,10 +14,10 @@
 MTRX Horizyn is a software company, the parent company of three apps: RankUp, CyberLogix AI and OmniArmor.ai. Its website is mtrxhorizyn.com; each app lives on its own subdomain (rankup., cyberlogix., omniarmor.mtrxhorizyn.com). The site also has Genesis (turn an idea into a plan, free) and Orbyt (a showcase where builders show their own Genesis projects to investors and partners, and the official place to work with MTRX Horizyn) and AppVault (an app library where builders sell finished apps, for a small share of each sale). Every number the site shows is real or absent; nothing is made up.
 Status: until launch, all three apps are "in development" and the site says so everywhere. An app gets an "Open" button only on the day it opens. Never say an app is open unless the page shows an Open button for it.
 
-## RankUp: a chores game for families
+## RankUp: household chores and routines kids actually do
 - A parent sets a chore; the child does it and snaps a photo as proof.
 - A smart photo check gives its opinion, but the parent always makes the call.
-- Approved chores earn points, levels and arcade tokens across 15 game worlds and 24 games.
+- Approved chores earn points and levels, and unlock rewards inside the app (15 themed worlds and 24 short games).
 - Free for one child. Standard and Elite plans add more.
 
 ## CyberLogix AI: fridge and freezer alarms that call you

@@ -13,11 +13,11 @@ APPS = {
     "rankup": {
         "name": "RankUp", "full": "RankUp", "color": "green",
         "icon": "/static/img/rankup-icon.svg",
-        "one": "Kids do chores and earn points, levels and games.",
+        "one": "Household chores and routines kids actually do.",
         "who": "For families",
         "steps": [("✅", "A grown-up adds chores"),
                   ("🧹", "Kids do them and tap Done"),
-                  ("🏆", "They earn coins and level up")],
+                  ("📈", "Grown-ups approve, and progress adds up")],
         "shots": ["/static/img/rankup-screen-1.webp", "/static/img/rankup-screen-2.webp"],
         "kind": "app",
     },

@@ -237,6 +237,19 @@ age rule, and what needs a grown-up), "yo" and "good morning" (Home). "Give me a
 tell you without an AI key:" over a typed question's answer is the core's (`MATCH_LEAD`), on every such
 answer; once per chat would be a core change.
 
+**MTRX site 1.34.0.** Builders' questions about Orbyt and AppVault get answers of their own on the page
+where they're asked (topics such as `orbytCut`, `equity`, `contact`, `edit`, `email`, `approved`,
+`keep`, `when`, `subscription`, `account`, `safe`, `story`, `genesisOwn`), with every amount from the
+server's own settings (AppVault's fee, the Pitch Review's price). The core takes an item only when no
+other has as many of the typed words, so each page's `TUNE` table in `static/js/pilot-mtrx.js` puts
+the words of one question together on one item; the topic then answers, whichever item that is. The
+config's `topicOf(text)` names the topic typed words get, for the tests (a table of the questions with
+their pages and topics in tests/js/site_pilot_answers.test.js). On AppVault "How do I sell my app?"
+takes the place of "What apps are coming?", and Orbyt's "Bring a Genesis project" (while Pitch Review
+is off) is answered at once instead of being an AI prompt. One limit is the core's: "Is Orbyt free?"
+on Home and on Orbyt can't be told apart from "Is Genesis free?" or the price answer and "What is
+Orbyt?" (each has one of its two words), so it gets the no-key reply there.
+
 ### Moving an app to core 1.4.3 (from 1.4.2)
 
 A small patch: typed questions, the row under an answer, the no-key reply, the phone's side gutter, a

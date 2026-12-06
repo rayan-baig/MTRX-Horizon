@@ -645,9 +645,11 @@ def test_orbyt_leads_with_the_showcase_and_its_promises(client, mail):
     assert page.index("Built in Genesis: projects looking for investors and partners") < page.index('id="sc-title"')
     assert page.index('id="projects"') < page.index('data-path="show"') < page.index('data-path="partner"')
     for promise in PROMISES:
-        # Near the showcase and again in the publish form.
-        assert page.count(promise) == 2, promise
+        # 1.34.0: once, near the showcase; the publish form has a one-line reminder.
+        assert page.count(promise) == 1, promise
         assert page.index(promise) < page.index('id="projects"')
+    form = page.split('id="v-show"', 1)[1].split("</section>", 1)[0]
+    assert '<p class="sc-remind"><b>You keep 100%</b>' in form and "sc-promises" not in form
     assert "Show your project" in page and 'href="#projects">Browse projects' in page
     # The partner, investor and buy paths stay.
     for kind in ("partner", "invest", "buy"):

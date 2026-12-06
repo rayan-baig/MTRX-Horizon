@@ -118,9 +118,9 @@
     <a href="{{ site_url('/') }}">Home</a>
     <a href="{{ app_url('genesis') }}">Genesis</a>
     <a href="{{ app_url('orbyt') }}" class="active" aria-current="page">Orbyt <small class="orbyt-sub">· Showcase</small></a>
+    <a href="{{ app_url('appvault') }}">AppVault</a>
     <a href="{{ site_url('/privacy') }}">Privacy</a>
     <a href="{{ site_url('/terms') }}">Terms</a>
-    <a href="{{ site_url('/brand') }}">Brand</a>
   </nav>
   <a class="v-home" href="{{ site_url('/') }}">Home</a>
 </header>
@@ -161,9 +161,9 @@
     </div>
   </section>
 
-  {#- The three plain promises, near the showcase and again in the publish
-      form (horizon/showcase.py holds the words). -#}
-  <ul class="sc-promises" aria-label="How the showcase works">
+  {#- The three plain promises, once, near the showcase (horizon/showcase.py
+      holds the words); the publish form has a one-line reminder. -#}
+  <ul class="sc-promises" id="promises" aria-label="How the showcase works">
     <li class="sc-keep"><b>You keep 100%.</b> {{ showcase.promises.keep }}</li>
     <li class="sc-money"><b>No money moves here.</b> {{ showcase.promises.money }}</li>
     <li class="sc-public"><b>It's public.</b> {{ showcase.promises.public }}</li>
@@ -272,8 +272,15 @@
           don't keep the message, and the builder's email stays private. MTRX Horizyn isn't part of any deal.
           <a href="{{ site_url('/privacy#showcase') }}">Privacy</a></p>
       </div>
-      <p class="sc-sent" id="sc-contact-sent" role="status"></p>
     </form>
+    {#- Once sent, the form gives way to this, in the same place, brought into
+        view and focused, so it's plain the message has gone. -#}
+    <div class="sc-done" id="sc-contact-done" tabindex="-1" hidden>
+      <p class="sc-done-title"><span class="sc-done-mark" aria-hidden="true">✓</span> Message sent to the builder of <b id="sc-contact-done-to"></b></p>
+      <p class="sc-sent" id="sc-contact-sent" role="status"></p>
+      <p class="sc-done-small">Your message is on its way, so there's no need to send it again.</p>
+      <button class="btn btn-ghost btn-small" type="button" id="sc-contact-close">Done</button>
+    </div>
     {%- endif %}
   </section>
 
@@ -375,11 +382,8 @@
     <h2 class="v-h">Show it on Orbyt</h2>
     <p class="v-lede">Post your Genesis project for investors, partners and future co-founders to find. After a
       quick check it's public, and people contact you through Orbyt without seeing your email.</p>
-    <ul class="sc-promises sc-promises-form">
-      <li class="sc-keep"><b>You keep 100%.</b> {{ showcase.promises.keep }}</li>
-      <li class="sc-money"><b>No money moves here.</b> {{ showcase.promises.money }}</li>
-      <li class="sc-public"><b>It's public.</b> {{ showcase.promises.public }}</li>
-    </ul>
+    <p class="sc-remind"><b>You keep 100%</b> · <b>No money moves here</b> · <b>It's public</b>
+      <a href="#promises">What that means</a></p>
     {%- if not showcase.open %}
     <p class="v-notice sc-closed-note" id="sc-closed">{{ showcase.closed }}</p>
     {%- else %}

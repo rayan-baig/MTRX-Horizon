@@ -145,3 +145,36 @@ test("1.17.0: after sending, a reply-by date from the promised 7 days, in plain 
     "What happens next: a real person reads your message and emails you back by Sunday 29 November. "
     + "If it's a yes, or we have a question, that email is where we start.");
 });
+
+test("Built it? Sell it on AppVault pre-fills the sell form, under its own key (1.34.0)", () => {
+  const F = require(path.join(__dirname, "..", "..", "static", "js", "appvault-form.js"));
+  const nova = S.create(idea).project;
+  nova.notes = "my private notes";
+  const local = genesisWith(nova);
+  const session = memoryStorage();
+  assert.equal(S.offerToAppVault(session, nova.id), true);
+  const handed = session.data.get(S.APPVAULT_HANDOFF_KEY);
+  assert.deepEqual(Object.keys(JSON.parse(handed)).sort(), ["at", "id"]);
+  assert.ok(!handed.includes("Nova"));
+  // Orbyt's offer and AppVault's never take each other's.
+  assert.equal(S.takeVortexOffer(session), null);
+  assert.equal(session.data.has(S.APPVAULT_HANDOFF_KEY), true);
+  const id = S.takeAppVaultOffer(session);
+  assert.equal(id, nova.id);
+  assert.equal(S.takeAppVaultOffer(session), null, "read once");
+  const project = S.open(local).load().find((p) => p.id === id);
+  const fields = F.fromGenesis(project);
+  assert.deepEqual(fields, { name: "Nova", line: "Homework reminders that work", description: "Who it's for: Students." });
+  assert.ok(!JSON.stringify(fields).includes("private notes"));
+  // Cut to the form's limits; nothing given, nothing filled.
+  const long = F.fromGenesis({ name: "N".repeat(500), pitch: "  a   b  ", audience: "" });
+  assert.equal(long.name.length, F.LIMITS.name);
+  assert.equal(long.line, "a b");
+  assert.equal(long.description, "");
+  assert.deepEqual(F.fromGenesis(null), { name: "", line: "", description: "" });
+  // A stale or bad offer is ignored.
+  S.offerToAppVault(session, nova.id, Date.now() - 11 * 60 * 1000);
+  assert.equal(S.takeAppVaultOffer(session), null);
+  assert.equal(S.offerToAppVault(session, "../x"), false);
+  assert.equal(S.offerToAppVault(blocked, nova.id), false);
+});

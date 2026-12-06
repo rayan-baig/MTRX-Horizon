@@ -1390,7 +1390,8 @@ test("the MTRX site 1.4.0: its pills work with no key: Genesis's start form, and
   const chips = run("/orbyt", { apps }).chips();
   assert.equal(typeof chips[0].answer, "function");
   assert.match(chips[1].answer({ label: chips[1].label }), /quick check/);
-  assert.equal(chips[2].prompt, "How do I show a project from Genesis on Orbyt?");
+  // 1.34.0: "Bring a Genesis project" is answered at once too (it was an AI prompt).
+  assert.match(chips[2].answer({ label: chips[2].label }), /^\*\*In Genesis, open your project and press Show it on Orbyt\.\*\*/);
   // Words from the catalog can't add markdown of their own.
   const odd = JSON.stringify([{ name: "**Big** [x](//e)", line: "_a_", open: false, url: "" }]);
   assert.match(run("/", { apps: odd }).welcomePills[3].answer({}), /\*\*Big x\(\/\/e\)\*\*: a/);
@@ -1407,7 +1408,7 @@ test("the MTRX site 1.20.0: Orbyt's \"What's a Pitch Review?\" answer is there o
   // Off: the three suggestions as before, and nothing about it in the facts.
   const off = run("/orbyt", { review: "off", reviewPrice: "", reviewDays: "" });
   assert.equal(off.chips().length, 3);
-  assert.equal(off.chips()[2].prompt, "How do I show a project from Genesis on Orbyt?");
+  assert.equal(off.chips()[2].label, "Bring a Genesis project");
   assert.ok(!JSON.stringify(off.chips()).includes("Pitch Review"));
   assert.equal(off.facts.review, false);
   assert.equal(off.facts.reviewPrice, "");

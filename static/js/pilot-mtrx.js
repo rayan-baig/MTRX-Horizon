@@ -153,17 +153,28 @@
   // Home's "Which app fits me?" (1.22.0): a three-way chooser from the site's
   // own words, no AI needed.
   const FIT = {
-    rankup: "**For a family**, to turn chores into points and games",
+    rankup: "**For a family**, household chores and routines kids actually do",
     cyberlogix: "**For a business with fridges or freezers**, alarms that call you",
     omniarmor: "**For a business with safety checks**, checklists that count the deadlines",
   };
   function fitAnswer() {
     const rows = APPS.filter((a) => FIT[a.key]).map((a) => `- ${FIT[a.key]}: ${appLink(a)}${a.open ? "" : " (in development)"}`);
-    if (!rows.length) return "MTRX Horizyn's apps are on the [home page](/): a chores game for families, and alarms and checklists for businesses.";
+    if (!rows.length) return "MTRX Horizyn's apps are on the [home page](/): household chores and routines for families, and alarms and checklists for businesses.";
     const soon = APPS.some((a) => FIT[a.key] && !a.open);
     return `Which sounds like you?\n\n${rows.join("\n")}`
       + (soon && early ? "\n\n[Get early access](/#early-access) to hear the day yours opens." : "")
       + "\n\nGot an idea of your own instead? [Genesis](/genesis) turns it into a plan, free.";
+  }
+
+  // "Why is there a kids app here?" (1.34.0): the company's one idea, for
+  // builders, businesses and families, with the apps' own lines (FIT).
+  function storyAnswer() {
+    const named = (key, fallback) => { const a = APPS.find((x) => x.key === key); return a ? appLink(a) : fallback; };
+    return "**MTRX Horizyn makes software that keeps people on top of what matters**, at work and at home:\n\n"
+      + "- **For builders:** [Genesis](/genesis), [Orbyt](/orbyt) and [AppVault](/appvault), to plan an idea, show it and sell it.\n"
+      + `- **For businesses:** ${named("cyberlogix", "CyberLogix AI")}, fridge and freezer alarms that call you, and ${named("omniarmor", "OmniArmor.ai")}, checklists that count the safety deadlines.\n`
+      + `- **For families:** ${named("rankup", "RankUp")}, household chores and routines kids actually do.\n\n`
+      + "The same idea each time: the important things don't slip. [About MTRX Horizyn](/#company)";
   }
 
   // What happens once a builder shows a project (1.31.0), from the page,
@@ -233,6 +244,103 @@
   const APPVAULT_VS = `**Orbyt is free and only for showing your project:** no money moves through it, and you keep 100%. `
     + `To sell a finished app, use **AppVault**: buyers pay you through Stripe, and MTRX Horizyn takes ${fee} of each sale and nothing else.\n\n`
     + "[Sell it on AppVault](/appvault#sell) or [show it on Orbyt](/orbyt#show).";
+
+  // 1.34.0: more of what builders ask, from the same pages (the terms, the
+  // privacy page, the forms and the emails). Every number is the server's:
+  // the AppVault cut (data-appvault-fee) and the Pitch Review's price.
+  const FEE_CENTS = FEE ? Math.floor((1000 * FEE + 50) / 100) : 0; // on a $10.00 sale, as appvault.fee_cents
+  const dollars = (c) => `$${(c / 100).toFixed(2)}`;
+  const reviewPriceText = words(d.reviewPrice);
+  const ORBYT_CUT = "**No: Orbyt takes no cut.** Showing your project is free, MTRX Horizyn takes no equity and no share of it, "
+    + "and no money moves through Orbyt: investors and partners contact you directly, and any deal is between you."
+    + (review ? ` The only paid thing is an optional ${reviewPriceText} Pitch Review, for feedback before you publish.` : "")
+    + `\n\nSelling a finished app is different: on [AppVault](/appvault), MTRX Horizyn takes ${fee} of each sale, and nothing else.`
+    + "\n\n[Show your project](/orbyt#show)";
+  const EQUITY = "**No. MTRX Horizyn never takes equity, shares or ownership** of your idea or your app.\n\n"
+    + "- **Genesis** is free, and your ideas stay in this browser.\n"
+    + "- **Orbyt** is free: no cut, and no money moves through it.\n"
+    + `- **AppVault** takes ${fee} of each sale, and nothing else.\n\n`
+    + "Whatever you make stays 100% yours.";
+  const ORBYT_CONTACT = "**Through Contact the builder**, on each listing. An investor or partner writes their message there, and it "
+    + "comes to the builder by email, with the sender's address to reply to. The builder answers them directly: MTRX Horizyn "
+    + "doesn't see the replies or join any deal, and the builder's email is never shown.\n\n"
+    + "Builders can turn messages off any time with their private manage link.\n\n[Browse projects](/orbyt#projects)";
+  const ORBYT_EDIT = "**Use your private manage link.** We email it to you when you send your listing, and with every email about it. "
+    + "With it you can edit, hide or delete your listing, or turn messages off.\n\n"
+    + "Editing the public text sends it for another quick check, and it's hidden until then. Keep the link to yourself: "
+    + "anyone with it can change your listing.";
+  const ORBYT_EMAIL = "**Yes: your email is never shown on Orbyt.** We use it only to send your private manage link, news about your "
+    + "listing, and the messages people send with Contact the builder. When you reply to someone, they see your address, "
+    + "because you're writing to them.\n\nKeep email addresses and phone numbers out of the public text. [Privacy](/privacy#showcase)";
+  const ORBYT_APPROVED = "**There's no set wait.** A person at MTRX Horizyn checks each new listing, and each edit to its public text, "
+    + "and we email you once it's public. If it isn't approved, we email you, and you can change it and send it again "
+    + "with your manage link.\n\n[Show your project](/orbyt#show)";
+  const ORBYT_SAFE = "**Here's how Orbyt keeps it calm:**\n\n"
+    + "- A person at MTRX Horizyn checks every listing before it goes public.\n"
+    + "- Your email is never shown. Messages come to your inbox, and you choose whether to reply.\n"
+    + "- Your manage link lets you hide or delete your listing, or turn messages off, any time.\n"
+    + "- Listings are public, so share only what you're happy for anyone to see.\n\n"
+    + "MTRX Horizyn doesn't check who sends a message or join any deal, so take your time and check anyone before you agree to anything.";
+  const APPVAULT_FEE = `**MTRX Horizyn takes ${fee} of each AppVault sale**, and nothing else: no ownership, no equity and no claim on the app. `
+    + `The builder keeps ${keep}, minus Stripe's own card fees. Free apps cost nothing to list or to get.\n\n`
+    + "Showing a project on Orbyt is free, with no cut.\n\n[Open AppVault](/appvault)";
+  const APPVAULT_KEEP = `**You keep ${keep} of each sale**, minus Stripe's own card fees, which Stripe charges you. MTRX Horizyn takes ${fee}, and nothing else.`
+    + (FEE_CENTS ? `\n\nFor example, on a $10.00 sale MTRX Horizyn's fee is ${dollars(FEE_CENTS)}, and ${dollars(1000 - FEE_CENTS)} is yours before Stripe's fees.` : "")
+    + ` On a monthly price it's ${fee} of each payment. Free apps cost nothing.\n\n[Sell your app](/appvault#sell)`;
+  const APPVAULT_WHEN = "**Stripe pays you, on Stripe's own payout schedule.** Each sale goes straight to your own Stripe account "
+    + "(MTRX Horizyn never holds the money), and Stripe sends it on to your bank on the schedule in your Stripe account. "
+    + "Your manage link opens your Stripe dashboard and shows your sales.\n\n"
+    + `You keep ${keep} of each sale, minus Stripe's card fees. [Sell your app](/appvault#sell)`;
+  const APPVAULT_SELL = "**Use Sell your app on this page** (18 or over): your app's name, one line, a description, the category, "
+    + "platforms and price (free, one-time or monthly), and your email (never shown). After a quick check it's public.\n\n"
+    + "With the private manage link we email you, upload your app (or give your web-app link) and, for a paid app, connect "
+    + `your own Stripe account. Buyers pay you directly, and MTRX Horizyn takes ${fee} of each sale.\n\n[Sell your app](/appvault#sell)`;
+  const APPVAULT_OWN = "**You do: your app stays 100% yours.** MTRX Horizyn takes " + fee + " of each sale and nothing else, "
+    + "with no ownership, no equity and no claim on the app. You can hide or delete your listing any time with your manage link.\n\n"
+    + "Only list an app that's yours to sell: no copied code.\n\n[The AppVault rules](/terms#appvault)";
+  const APPVAULT_SUBSCRIPTION = "**Yes: a price can be monthly.** Buyers subscribe through Stripe and can cancel any time in My AppVault "
+    + `(it lasts until the end of the time paid for). MTRX Horizyn takes ${fee} of each payment.\n\n`
+    + "Each subscriber gets a licence key that stops working when the subscription ends, and your app can ask AppVault whether a "
+    + "key is still good. Prices can also be free or one-time.\n\n[Sell your app](/appvault#sell)";
+  const APPVAULT_ACCOUNT = "**No accounts on AppVault.**\n\n"
+    + "- **Buying or getting an app:** we email you a private **My AppVault** link with your downloads, licence keys and subscriptions. Lost it? We send it again.\n"
+    + "- **Selling:** we email you a private **manage link** to upload your app, edit your listing and see your sales. "
+    + "For a paid app you connect your own Stripe account, which Stripe pays you through.\n\n[Send me my link again](/appvault#mine)";
+  const APPVAULT_SAFE = "**Every new listing, edit and file is checked before buyers see it.** A check can't test every app fully, "
+    + "so it isn't a promise that an app is safe or works.\n\n"
+    + "- Each download shows its SHA-256, so you can check the file is the one that was checked.\n"
+    + "- Payments are taken by Stripe, on its own checkout page: card details never reach MTRX Horizyn.\n"
+    + "- Something wrong? Ask the builder first. MTRX Horizyn can take an app down, and refund a purchase if something's gone wrong.\n\n"
+    + "[The AppVault rules](/terms#appvault)";
+  const APPVAULT_EDIT = "**Use your private manage link**, emailed when you list your app. With it you can edit the listing, upload "
+    + "your app and new versions, connect Stripe, see your sales, and hide or delete the listing.\n\n"
+    + "Each edit and each new file is checked before buyers see it. Keep the link to yourself: anyone with it can change your listing.";
+  const APPVAULT_APPROVED = "**There's no set wait.** A person at MTRX Horizyn checks each new listing, edit and file, and we email you "
+    + "when your app is approved. A paid app goes on sale once your Stripe account is connected, and buyers see it once it has an "
+    + "approved file or a web-app link.\n\n[Sell your app](/appvault#sell)";
+  const APPVAULT_EMAIL = "**Your email is never shown on AppVault.**\n\n"
+    + "- **Sellers:** we use it only for your private manage link and news about your listing and sales.\n"
+    + "- **Buyers:** we use it only to send your licence key and My AppVault link. The seller doesn't get your email from us: "
+    + "they see their sales as totals.\n\nCard details go to Stripe, never to us. [Privacy](/privacy#appvault)";
+  // Genesis (1.34.0): "Will you steal my idea?", "How do I sell it?" and "Show it to investors".
+  const GENESIS_OWN = "**No. Your idea is 100% yours, and MTRX Horizyn never sees it.** Genesis keeps your projects in this browser "
+    + "only, with no account. The only words that ever leave it are the few you choose to send with Ask Genesis (the name, "
+    + "one line, who it's for, the stage and your question), to write the answer, and they aren't stored.\n\n"
+    + "MTRX Horizyn takes no cut, equity or ownership. If you later show it on Orbyt, the listing is public, so share only what "
+    + "you're happy for anyone to see.";
+  const GENESIS_SELL = "**When it's finished, sell it on AppVault.** In your project, **Built it? Sell it on AppVault** fills in the sell "
+    + "form from it (its name, one line and who it's for). After a quick check it's public, buyers pay you through Stripe, "
+    + `and MTRX Horizyn takes ${fee} of each sale, and nothing else. Sellers must be 18 or over.\n\n[Sell your app](/appvault#sell)`;
+  const GENESIS_SHOW = "**Show it on Orbyt, free.** In your project, **Show it on Orbyt** fills in the listing from it. After a quick "
+    + "check it's public, and investors and partners reach you with Contact the builder: your email is never shown, and you "
+    + "keep 100%.\n\nShowing a project is for 18 and over; if you're younger, a parent or guardian can publish it for you.\n\n"
+    + "[Show your project](/orbyt#show)";
+
+  // Orbyt's "Bring a Genesis project" (1.34.0), from genesis.js and the privacy page.
+  const GENESIS_BRING = "**In Genesis, open your project and press Show it on Orbyt.** This form fills in from it: its name, "
+    + "one line and who it's for. It passes from page to page inside this browser, and nothing is sent until you "
+    + "press the button to send your listing. Then add the rest, and it goes public after a quick check.\n\n"
+    + "[Open Genesis](/genesis) or [show your project](/orbyt#show)";
 
   const START_IDEA = "**Genesis** turns an idea into a plan, one small step at a time. It's free, needs no account, and your ideas stay in "
     + "this browser.\n\n1. Write it in three lines: a name, one line about it, and who it's for.\n2. Tick off easy steps from Spark to Launch.\n\n"
@@ -515,11 +623,38 @@
   const GREET = /^(hi+|hello|hey+|hiya|howdy|yo|(good )?(morning|afternoon|evening))\b[\s,!.]*(there|pilot)?[\s!.?]*$/;
   const IDEA_HAD = /\b(i|we)('ve| have|'ve got| got| have got)\b.*\bideas?\b|\bidea for\b|^(my )?idea\b/;
   const EXAMPLE_ASK = /\b(give|suggest|need|want)\b.*\bideas?\b|\bany ideas\b|\bideas? (please|for me)\b|\bexample\b/;
+  // 1.34.0: what builders ask about Orbyt and AppVault, on every page where
+  // it fits ("Does Orbyt take a cut?", "How much do I keep?", "Who owns my
+  // app?"), with the names as they're often typed ("orbit", "app vault",
+  // "appvalt").
+  const ORB = /\b(orbyt|orbit|orbyte|orbt|obryt|orybt|showcase)\b/;
+  const VAULT = /\b(app ?vault|app ?valt|appvalt|app ?vualt|app ?volt|vault)\b/;
+  const CUT = /\b(cut|cuts|commission|percent|percentage|equity|stake|fee|fees)\b|%/;
+  const MONEY = /\b(free|cost|costs|price|pay|paid|charge|charges|money)\b/;
+  const orbytCut = (all) => (t) => ORB.test(t) && !VAULT.test(t) && (CUT.test(t) || /\btakes? (a|any|anything|money)\b/.test(t) || (all && MONEY.test(t)));
+  const EQUITY_ASK = /\bequity\b|\bstakes?\b|\b(take|want|get|own)s? (a |any )?(share|part|piece|slice) (of|in)\b|\bshares in\b/;
+  const vaultFee = (t) => VAULT.test(t) && /\b(take|takes|taking|cut|fee|fees|commission|percent|percentage|charge|charges|much|keep)\b|%/.test(t);
+  const VERSUS = /\b(differen\w*|versus|vs|compare\w*|same thing)\b/;
+  const versus = (t) => VERSUS.test(t) || (ORB.test(t) && VAULT.test(t));
+  const OWN_ASK = /\bwho owns?\b|\bownership\b|\bowner of\b|\b(steal|stole|stolen|copy|copied|nick|take|taking)\b.*\b(my )?(idea|ideas|project|app)\b/;
+  const AGE18 = /\b18\b|\badults?\b|\bgrown ?ups?\b|\bunder ?age\b/;
+  const EDIT_ASK = /\b(edit|editing|change|update|fix|hide|delete|remove|unlist|take down)\b.*\b(listing|listings|project|app|it|description|price|post)\b|\bmanage link\b|^edit\b/;
+  const APPROVED_ASK = /\bapprov\w*\b|\b(go|goes|going|be|is) (live|public)\b|\bpublished\b|\baccepted\b|\bquick check\b/;
+  const EMAIL_ASK = (t) => /\b(e-?mails?|email address|phone)\b/.test(t)
+    && /\b(private|shown|show|showing|public|see|seen|sees|visible|share|shared|safe|hidden|hide|sell|sold|who)\b/.test(t);
+  const SAFE_ASK = /\b(safe|safety|secure|security|trust|trustworthy|legit|scam|scams|virus|viruses|malware|dangerous|risky|risk)\b/;
+  const STORY_ASK = /\bwhy\b.*\b(kids?|children|child|family|families|rankup|chores?|business|businesses|different|so many|these|three|six)\b.*\b(apps?|here|site|make|company)?\b|\b(kids?|family) apps? (here|on this)\b|\bwhat (does|do) (mtrx( horizyn)?|you|the company) (do|make)\b|\bwhat ties\b/;
   const TOPICS = {
     "/": [
       ["greet", GREET, greeting],
       ["pilot", /\bpilot\b|^who are you\b/, () => PILOT_TEXT],
-      ["appvault", /\bapp ?vault\b|\bsell(ing)? (my|an?|the|our) (app|game)\b/, () => APPVAULT_TEXT],
+      ["story", STORY_ASK, storyAnswer],
+      ["versus", versus, () => APPVAULT_VS],
+      ["appvaultFee", vaultFee, () => APPVAULT_FEE],
+      ["orbytCut", orbytCut(true), () => ORBYT_CUT],
+      ["equity", EQUITY_ASK, () => EQUITY],
+      ["own", OWN_ASK, () => OWN_IDEA],
+      ["appvault", (t) => VAULT.test(t) || /\bsell(ing)? (my|an?|the|our) (app|game)\b/.test(t), () => APPVAULT_TEXT],
       ["made", /\bwho('s| is)? ?(made|makes|built|created|runs|is behind)\b|\b(made|built|created) (this|it|the (web)?site|mtrx)\b|\b(company|founder)\b/, () => MADE],
       ["privacy", /\b(data|privacy|private|safe|secure|security|track|tracking|tracked|cookies?|info|information|personal)\b/, () => PRIVACY],
       ["age", /\bhow old\b|\bold enough\b|\b(age|ages|aged)\b|\b(i'?m|i am|im)\s+\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b|\b(kids?|children|child|teens?|teenagers?)\b.*\b(use|join|try|allowed|sign ?up)\b/, homeAgeAnswer],
@@ -531,6 +666,19 @@
     "/genesis": [
       ["greet", GREET, greeting],
       ["pilot", /\bpilot\b|^who are you\b/, () => PILOT_TEXT],
+      ["versus", versus, () => APPVAULT_VS],
+      ["appvaultFee", vaultFee, () => APPVAULT_FEE],
+      ["orbytCut", orbytCut(true), () => ORBYT_CUT],
+      ["equity", EQUITY_ASK, () => EQUITY],
+      // "Who owns my idea if I put it on Orbyt?": the showcase's promises.
+      ["own", (t) => ORB.test(t) && OWN_ASK.test(t), () => OWN_IDEA],
+      // "Will you steal my idea?", "Is it safe?": ownership, and where it's kept.
+      ["genesisOwn", (t) => OWN_ASK.test(t) || /\b(safe|secure|private|privacy|see|read|look at)\b.*\b(idea|ideas|project|projects|it|this)\b|\b(idea|ideas|project|projects)\b.*\b(safe|secure|private)\b|\bis (it|this) (safe|private|secure)\b|^(safe|private)\b/.test(t), () => GENESIS_OWN],
+      ["genesisSell", /\bsell\w*\b|\bmake money\b|\bearn (money )?from\b|\b(app ?store|marketplace)\b/, () => GENESIS_SELL],
+      ["appvault", VAULT, () => APPVAULT_TEXT],
+      ["genesisShow", (t) => /\binvestors?\b|\bfunding\b|\bpartners?\b|\b(show|pitch|present|publish|post|list)\b.*\b(it|idea|project|world|people|everyone|public)\b.*\b(investors?|people|world|everyone|online|public|orbyt|orbit)?\b/.test(t)
+        && !/\b(my projects|saved|where)\b/.test(t), () => GENESIS_SHOW],
+      ["age", /\bhow old\b|\bold enough\b|\b(age|ages|aged)\b|\b(i'?m|i am|im)\s+\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b/, homeAgeAnswer],
       // "How do I start a project?", "Where do I begin?" (1.29.0).
       ["start", /\b(how|where) (do|can|should|would) (i|we|you) (start|begin)\b|\b(start|begin|create|make)( a| an| my| another)?( new)? (project|idea)\b|^(start|begin)\b/, () => START_IDEA],
       ["example", EXAMPLE_ASK, exampleIdea],
@@ -543,17 +691,29 @@
     "/orbyt": [
       ["greet", GREET, greeting],
       ["pilot", /\bpilot\b|^who are you\b/, () => PILOT_TEXT],
-      ["appvault", /\bapp ?vault\b|\bsell(ing)? (it|this|(my|an?|the|our) (app|game|project))\b/, () => APPVAULT_VS],
+      ["versus", versus, () => APPVAULT_VS],
+      ["appvaultFee", vaultFee, () => APPVAULT_FEE],
+      ["appvault", (t) => VAULT.test(t) || /\bsell(ing)? (it|this|(my|an?|the|our) (app|game|project))\b/.test(t), () => APPVAULT_VS],
+      ["equity", EQUITY_ASK, () => EQUITY],
+      ["orbytCut", (t) => orbytCut(false)(t) || (CUT.test(t) && !/\b(stripe|card)\b/.test(t)) || /\btakes? (a|any) cut\b/.test(t), () => ORBYT_CUT],
       ["age", /\b(i'?m|i am|im|age|aged)\s+\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b|\b(how old|old enough|age|young|younger|teen|teenager|kids?|child|children|under ?1[38])\b/, ageAnswer],
+      ["email", EMAIL_ASK, () => ORBYT_EMAIL],
+      ["contact", (t) => (/\bcontact\w*\b|\breach (me|us|the builder|builders?)\b|\bget in touch\b|\bmessage (me|us|the builder|builders?)\b|\b(investors?|partners?|people|buyers?)\b.*\b(find|message|email|reach|talk to|write to)\b/.test(t))
+        && !/\b(contact|reach|email|write to|message) (you|mtrx|the company)\b/.test(t), () => ORBYT_CONTACT],
+      ["edit", EDIT_ASK, () => ORBYT_EDIT],
       ...(review ? [
         ["reviewWho", /\breview\b.*\b(person|people|human|someone|somebody|staff|real|written|writes|write|writing|wrote|ai|robots?|bots?|automatic|automated|computer|machine|who)\b|\b(person|people|human|someone|somebody|staff|real|written|writes|write|writing|who|ai|robots?|bots?|computer)\b.*\breview\b/, reviewWho],
         ["reviewTime", /\breview\b.*\b(long|take|takes|time|when|fast|quick|soon|hours?|days?)\b|\b(long|when|fast|quick|soon)\b.*\breview\b/, reviewTime],
       ] : []),
+      ["approved", APPROVED_ASK, () => ORBYT_APPROVED],
       // "How long does it take?", "How fast?": the whole wait (1.29.0); a
       // question about the reply keeps "What happens after I send?".
       ["time", (t) => /\bhow (long|fast|quick|quickly|soon)\b|\bhow much time\b/.test(t) && !/\b(reply|replies|respond|answer|hear)\b/.test(t), timeAnswer],
       ["cost", /\b(cost|costs|price|pay|paid|much|free|charge|money|fee|fees)\b/, costAnswer],
       ["build", /\b(build|make|create|develop|code)\b.*\b(my|an?|the|our)\b.*\b(app|game|website|site|idea)\b(?!.*\bwithout\b)|\b(build|make) (it|this) for (me|us)\b/, () => BUILD],
+      // "Who can see my listing?": the showcase's promises (listings are public).
+      ["public", /\bwho (can|could|will|gets to) see\b|\b(is|are) (it|my listing|my project|listings) public\b/, () => OWN_IDEA],
+      ["safe", (t) => SAFE_ASK.test(t) && !/\b(idea|ideas)\b/.test(t), () => ORBYT_SAFE],
       ["howPitch", (t) => /\bsubmit\b|^(how|where) (do|can|should|would) (i|we) (send|pitch|show|publish|post|list)\b|\b(send|show|publish|post|list) (my|an|the|our|a) (idea|pitch|project)\b/.test(t)
         && !/\b(after|happens|then|next)\b/.test(t), () => PITCH_HOW],
       ["idea", IDEA_HAD, () => PITCH_IT],
@@ -561,25 +721,41 @@
     "/appvault": [
       ["greet", GREET, greeting],
       ["pilot", /\bpilot\b|^who are you\b/, () => PILOT_TEXT],
-      ["age", /\bhow old\b|\bold enough\b|\b(age|ages|aged|young|younger|teens?|teenagers?|kids?|child|children|parent|guardian|under ?18)\b|\b(i'?m|i am|im)\s+\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b/, () => APPVAULT_AGE],
+      ["account", (t) => /\bacc?ounts?\b|\bsign ?(up|in)\b|\blog ?in\b|\bregister\b|\bpassword\b/.test(t) && !/\b(stripe|bank)\b/.test(t), () => APPVAULT_ACCOUNT],
+      ["age", (t) => AGE18.test(t) || /\bhow old\b|\bold enough\b|\b(age|ages|aged|young|younger|teens?|teenagers?|kids?|child|children|parent|guardian|under ?18|minors?)\b|\b(i'?m|i am|im)\s+\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b/.test(t), () => APPVAULT_AGE],
       ["refund", /\brefund(s|ed|ing)?\b|\bmoney back\b/, () => APPVAULT_REFUND],
-      ["orbyt", /\borbyt\b|\bshowcase\b/, () => APPVAULT_VS],
-      ["key", /\blicen[cs]e\b|\bkeys?\b/, () => APPVAULT_KEY],
-      ["paid", /\b(payouts?|paid out|stripe|bank|earn|earnings|tax|taxes|vat)\b|\bget paid\b/, () => APPVAULT_PAID],
+      ["versus", (t) => ORB.test(t) || VERSUS.test(t), () => APPVAULT_VS],
+      ["email", EMAIL_ASK, () => APPVAULT_EMAIL],
+      ["subscription", /\bsubscri\w*\b|\bmonthly\b|\brecurring\b|\b(per|a|every) month\b/, () => APPVAULT_SUBSCRIPTION],
+      ["own", OWN_ASK, () => APPVAULT_OWN],
+      ["safe", SAFE_ASK, () => APPVAULT_SAFE],
+      ["keep", /\bhow much (do|will|would|can|does) (i|we|you|sellers?|builders?|the builder) (keep|get|make|earn)\b|\bwhat (do|will|does) (i|we|sellers?|builders?|the builder) (keep|get|earn|make)\b|\b(keep|earn|make) (per|from (a|each)) sale\b|\bmy share\b/, () => APPVAULT_KEEP],
+      ["when", /\bwhen\b.*\b(paid|pay|payouts?|money|payments?)\b|\bhow (long|soon|fast|quickly)\b.*\b(paid|payouts?|money)\b|\bpayout (schedule|times?|dates?|days?)\b/, () => APPVAULT_WHEN],
+      ["fee", (t) => vaultFee(t) || (CUT.test(t) && !/\b(stripe|card)\b/.test(t)) || /\bhow much (does|do) (you|mtrx( horizyn)?|it) (take|charge|keep)\b/.test(t), () => APPVAULT_FEE],
+      ["key", /\blicen[cs]e\b|\bkeys?\b|\bdownloads?\b|\bmy app ?vault\b/, () => APPVAULT_KEY],
+      ["paid", /\b(payouts?|paid out|payed|stripe|bank|earn|earnings|tax|taxes|vat)\b|\bget paid\b/, () => APPVAULT_PAID],
+      ["edit", EDIT_ASK, () => APPVAULT_EDIT],
+      ["approved", APPROVED_ASK, () => APPVAULT_APPROVED],
+      ["sell", /\b(how|where|can) (do |can |should |would )?(i|we)\b.*\b(sell|list|upload|publish|put)\b|\bsell(ing)? (my|an?|the|our) (app|game|software|tool)\b|^sell\b/, () => APPVAULT_SELL],
+      // What it is, what it costs and buying: "Is it free?", "How does AppVault work?", "Can I buy an app?".
+      ["what", /\b(free|cost|costs|price|prices|how much|buy|buying|purchase)\b|\bhow does (it|this|app ?vault) work\b|\bwhat is (it|this|app ?vault)\b/, () => APPVAULT_TEXT],
     ],
   };
   // Every pill's and suggestion's own words on this page, made plain: a
   // button pressed, or its words typed, always gets that button's answer.
   const plainLabel = (t) => String(t || "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   const LABELS = new Set();
+  // The topic typed words are about on this page ([id, test, answer]), or
+  // null: none, or a button's own words.
+  function topicFor(asked) {
+    if (!asked || LABELS.has(plainLabel(asked))) return null;
+    const text = String(asked).toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, " ").trim();
+    return (TOPICS[path] || []).find(([, test]) => (typeof test === "function" ? test(text) : test.test(text))) || null;
+  }
   function topical(answer) {
     return (ctx) => {
-      const asked = ctx && typeof ctx.label === "string" ? ctx.label : "";
-      if (asked && !LABELS.has(plainLabel(asked))) {
-        const text = asked.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, " ").trim();
-        const hit = (TOPICS[path] || []).find(([, test]) => (typeof test === "function" ? test(text) : test.test(text)));
-        if (hit) return hit[2](ctx);
-      }
+      const hit = topicFor(ctx && typeof ctx.label === "string" ? ctx.label : "");
+      if (hit) return hit[2](ctx);
       return typeof answer === "function" ? answer(ctx) : answer;
     };
   }
@@ -638,6 +814,11 @@
       "price", "free", "difference", "different", "versus", "share", "sale", "list"],
     sellers: ["seller", "payout", "stripe", "bank", "earn", "earnings", "keep", "card", "payment", "refund", "refunded",
       "tax", "taxes", "vat", "connect", "account", "money", "back"],
+    // "How do I sell my app?" on AppVault (1.34.0): selling, and what a
+    // seller asks next ("Who owns my app?", "Can I sell a subscription?", "Is
+    // my email private?", "How long until it's approved?").
+    sell: ["sell", "selling", "list", "upload", "publish", "own", "subscription", "cancel", "edit", "listing", "email", "private",
+      "until", "approved", "see", "18"],
     licence: ["key", "keys", "license", "licence", "code", "serial", "activate", "activation", "valid", "check", "download",
       "downloads", "file", "install", "lost", "new", "subscription", "cancel", "monthly", "link"],
     // "Explain this page" with no key: the page itself, a hello, Pilot, and
@@ -668,28 +849,93 @@
     ? MATCH.idea.filter((w) => !["app", "game", "start"].includes(w)).concat(["submit", "10", "11", "12", "13", "14", "15", "16", "17"])
     : path === "/genesis" ? MATCH.idea.filter((w) => w !== "start" && w !== "begin").concat(["saved", "keep", "lose", "lost", "disappear", "gone"])
       : MATCH.idea;
+  // 1.34.0: the words each page's answers need so the builders' questions
+  // ("Does Orbyt take a cut?", "How much do I keep?", "Who owns my app?",
+  // tests/js/site_pilot_answers.test.js) reach an answer on that page: [added,
+  // taken off]. The core picks an item only when no other has as many of the
+  // typed words, so a question's words sit together on one item; the topics
+  // above then give the right reply whichever item that is.
+  const TUNE = {
+    "/": {
+      idea: [["own", "sell"]],
+      explain: [["share", "mtrx"], ["here"]],
+      free: [["take", "cut", "equity", "orbit", "appvalt", "really"]],
+    },
+    "/genesis": {
+      idea: [["mtrx"]],
+      orbyt: [["free", "take", "cut", "equity", "put", "safe", "16", "publish", "appvault", "find", "orbit"]],
+      explain: [["make"], ["free"]],
+      apps: [["sell"]],
+    },
+    "/appvault": {
+      orbyt: [["free", "difference", "versus", "diffrent", "orbit"], ["work"]],
+      explain: [["buy", "app"], ["18", "here"]],
+      appvault: [["account", "safe", "take", "equity", "percentage", "buyer", "sign", "acount", "work", "payout", "refund"],
+        ["sell", "selling", "list", "buy", "cost", "free", "difference", "versus", "library", "store", "marketplace"]],
+      sellers: [["cost", "paid", "much", "make", "payed"], ["payout", "refund", "refunded", "account"]],
+      licence: [["charge"], ["subscription", "cancel"]],
+    },
+  };
+  // On Orbyt each list is given whole, one set with Pitch Review on and one
+  // with it off: its button ("What's a Pitch Review?", or "Bring a Genesis
+  // project") holds different words, and the price words move with it.
+  const ORBYT_COMMON = {
+    idea: ["begin", "invent", "invention", "plan", "planner", "give", "suggest", "example", "submit",
+      "10", "11", "12", "13", "14", "15", "16", "17", "publish"],
+    own: ["app", "own", "owner", "ownership", "mine", "build", "without", "steal", "copy", "share", "secret", "safe", "rights",
+      "make", "create", "game", "sell"],
+    apps: ["appvault", "rankup", "cyberlogix", "omniarmor", "open", "opening", "launch", "release", "coming", "soon", "date",
+      "early", "access", "diference"],
+    form: ["pitch", "form", "investor", "invest", "buy", "business", "partner", "orbyt", "im", "age", "old", "young", "teen", "kid",
+      "project", "showcase", "contact", "difference", "reach", "builder"],
+  };
+  TUNE["/orbyt"] = review ? {
+    ...ORBYT_COMMON,
+    explain: ["page", "here", "site", "hi", "hello", "hey", "hiya", "yo", "good", "morning", "afternoon", "evening", "pilot",
+      "until", "go", "live", "till", "scam"],
+    after: ["long", "reply", "person", "human", "real", "read", "answer", "email", "hear", "back", "wait", "keep", "delete",
+      "private", "remove", "see", "edit", "change", "listing", "approved"],
+    review: ["long", "review", "price", "cost", "pay", "paid", "money", "much", "free", "refund", "take", "written", "writes", "ai",
+      "writing", "robot", "fast", "cut", "equity", "commission"],
+  } : {
+    ...ORBYT_COMMON,
+    // The button's own name holds "project", so the form doesn't.
+    form: ORBYT_COMMON.form.filter((w) => w !== "project"),
+    explain: ["page", "here", "site", "hi", "hello", "hey", "hiya", "yo", "good", "morning", "afternoon", "evening", "pilot", "scam"],
+    after: ["long", "reply", "person", "human", "real", "read", "answer", "hear", "wait", "keep",
+      "free", "cost", "much", "price", "pay", "take", "fast", "cut", "equity", "commission"],
+    bring: ["genesis", "bring", "project", "remove", "edit", "change", "delete", "listing", "approved", "email", "private", "people", "see", "until",
+      "till", "go", "live"],
+  };
+  const tuned = (key, list) => {
+    const t = (TUNE[path] || {})[key];
+    if (Array.isArray(t) && typeof t[0] === "string") return t;
+    const [add, drop] = t || [[], []];
+    return list.filter((w) => !(drop || []).includes(w)).concat(add || []);
+  };
   // While Pitch Review is off, "Is it free?" and the like go to what happens
   // after showing a project, which says it is free.
   const AFTER = review ? AFTER_SEND : `${AFTER_SEND} Showing a project is free.`;
   const CHIPS = {
-    "/": [["Which app fits me?", { answer: fitAnswer, match: MATCH.fit }],
-      ["What's ready today?", { answer: readyAnswer, match: MATCH.ready }],
-      ["Is Genesis free?", { answer: freeAnswer, match: MATCH.free }]],
-    "/genesis": [["Show my projects", { answer: projectsAnswer, match: MATCH.projects }],
-      ["What's my next step?", { answer: nextAnswer, match: MATCH.next }],
-      ["Help with today's spark", { answer: sparkAnswer, match: MATCH.spark }]],
+    "/": [["Which app fits me?", { answer: fitAnswer, match: tuned("fit", MATCH.fit) }],
+      ["What's ready today?", { answer: readyAnswer, match: tuned("ready", MATCH.ready) }],
+      ["Is Genesis free?", { answer: freeAnswer, match: tuned("free", MATCH.free) }]],
+    "/genesis": [["Show my projects", { answer: projectsAnswer, match: tuned("projects", MATCH.projects) }],
+      ["What's my next step?", { answer: nextAnswer, match: tuned("next", MATCH.next) }],
+      ["Help with today's spark", { answer: sparkAnswer, match: tuned("spark", MATCH.spark) }]],
     // At most three: while Pitch Review is on, its answer takes the third place.
-    "/orbyt": [["Which form is for me?", { answer: FORM_CHOOSER, match: MATCH.form }],
+    "/orbyt": [["Which form is for me?", { answer: FORM_CHOOSER, match: tuned("form", MATCH.form) }],
       // Without Pitch Review (1.29.0): "How long does it take?" too, and
       // still 20 words at most (the core reads no more).
-      ["What happens after I send?", { answer: AFTER, match: review ? MATCH.after
-        : MATCH.after.filter((w) => w !== "back").concat(["free", "cost", "much", "price", "pay", "take", "fast"]) }],
-      review ? ["What's a Pitch Review?", { answer: REVIEW, match: MATCH.review }]
-        : ["Bring a Genesis project", "How do I show a project from Genesis on Orbyt?"]],
+      ["What happens after I send?", { answer: AFTER, match: tuned("after", review ? MATCH.after
+        : MATCH.after.filter((w) => w !== "back").concat(["free", "cost", "much", "price", "pay", "take", "fast"])) }],
+      review ? ["What's a Pitch Review?", { answer: REVIEW, match: tuned("review", MATCH.review) }]
+        // 1.34.0: answered at once (it was an AI prompt, so with no key it only asked for one).
+        : ["Bring a Genesis project", { answer: GENESIS_BRING, match: tuned("bring", []) }]],
     // AppVault (1.32.0): three answers at once, from the site's own words.
-    "/appvault": [["What is AppVault?", { answer: APPVAULT_TEXT, match: MATCH.appvault }],
-      ["How do sellers get paid?", { answer: APPVAULT_PAID, match: MATCH.sellers }],
-      ["What's a licence key?", { answer: APPVAULT_KEY, match: MATCH.licence }]],
+    "/appvault": [["What is AppVault?", { answer: APPVAULT_TEXT, match: tuned("appvault", MATCH.appvault) }],
+      ["How do sellers get paid?", { answer: APPVAULT_PAID, match: tuned("sellers", MATCH.sellers) }],
+      ["What's a licence key?", { answer: APPVAULT_KEY, match: tuned("licence", MATCH.licence) }]],
     "/partners": [["How do partners earn?", "How do CyberLogix AI partners earn?"], ["What can partners see?", "What can a partner see in the partner portal?"],
       ["How do I apply?", "How do I apply to be a partner?"]],
     "/bundle": [["What does it do?", "What does the Kitchen Safety Bundle do?"], ["What does it cost?", "How much does the bundle cost?"],
@@ -725,10 +971,13 @@
   // to Genesis's start form on the main site), so "I have an idea for a
   // game" or "Give me an idea" typed with no key gets its own reply. The
   // answer ends with that same link.
-  const startPill = { icon: "spark", label: "Help with my idea", answer: own(START_IDEA), match: ideaMatch };
-  const secondPill = onOrbyt ? { icon: "chat", label: "Who owns my idea?", answer: own(OWN_IDEA), match: MATCH.own }
-    : { icon: "chat", label: "What is Orbyt?", answer: own(ORBYT_TEXT), match: path === "/" ? MATCH.orbyt.concat(MATCH.homeAge) : MATCH.orbyt };
-  const appsPill = { icon: "bolt", label: "What apps are coming?", answer: own(appsAnswer), match: MATCH.apps };
+  const startPill = { icon: "spark", label: "Help with my idea", answer: own(START_IDEA), match: tuned("idea", ideaMatch) };
+  const secondPill = onOrbyt ? { icon: "chat", label: "Who owns my idea?", answer: own(OWN_IDEA), match: tuned("own", MATCH.own) }
+    : { icon: "chat", label: "What is Orbyt?", answer: own(ORBYT_TEXT), match: tuned("orbyt", path === "/" ? MATCH.orbyt.concat(MATCH.homeAge) : MATCH.orbyt) };
+  // On AppVault (1.34.0) "How do I sell my app?" in its place: there, the
+  // apps are builders' own, and MTRX Horizyn's coming apps are on Home and Orbyt.
+  const appsPill = path === "/appvault" ? { icon: "bolt", label: "How do I sell my app?", answer: own(APPVAULT_SELL), match: tuned("sell", MATCH.sell) }
+    : { icon: "bolt", label: "What apps are coming?", answer: own(appsAnswer), match: tuned("apps", MATCH.apps) };
   const keyPill = { icon: "key", label: "Add my AI key", action: "settings" };
   // "Explain this page" (1.28.0): with no key, on Home, Genesis and Orbyt,
   // the page's built-in summary (SUMMARIES), at once; with a key, the AI's
@@ -738,7 +987,7 @@
   const aiExplain = { icon: "bars", label: "Explain this page", action: "explain-screen" };
   const keySet = () => { try { return Boolean(window.Pilot.ready && window.Pilot.ready()); } catch (_) { return false; } };
   const explainPill = () => (summaryAnswer && !keySet()
-    ? { icon: "bars", label: "Explain this page", answer: summaryAnswer, match: MATCH.explain[path] } : aiExplain);
+    ? { icon: "bars", label: "Explain this page", answer: summaryAnswer, match: tuned("explain", MATCH.explain[path]) } : aiExplain);
   // This page's suggestions: an AI prompt (words), or an answer given at once (core 1.4.0).
   const pageChips = (CHIPS[path] || []).map(([label, what]) => (typeof what === "string" ? { label, prompt: what }
     : { label, ...what, ...(what.answer ? { answer: own(what.answer) } : {}) }));
@@ -819,6 +1068,9 @@
       return AVOID.concat(wide ? AVOID_WIDE : []);
     },
     screen,
+    // 1.34.0: which topic typed words get here (an id such as "orbytCut"),
+    // or null. Only tests/js/site_pilot_answers.test.js reads it.
+    topicOf: (text) => { const hit = topicFor(String(text || "")); return hit ? hit[0] : null; },
     // A suggestion is an AI prompt (words), or an answer given at once (core 1.4.0).
     chips: () => pageChips,
     taskPrompt: () => TASKS[path] || "Help me get started on this page.",

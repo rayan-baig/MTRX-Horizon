@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def test_home_page_shows_all_three_apps(client):
     page = client.get("/").text
-    for name in ("RankUp", "CyberLogix AI", "OmniArmor.ai", "Three apps on the way."):
+    for name in ("RankUp", "CyberLogix AI", "OmniArmor.ai", "Plan it. Show it. Sell it."):
         assert name in page
 
 
@@ -227,18 +227,17 @@ def test_projects_on_the_home_page_are_the_real_list(client):
     # An app's status comes from the catalog: "In development" until it opens.
     assert rows == [(p["name"], p["kind"], p.get("status", "In development"), p["next"]) for p in stats.PROJECTS]
     # The count in the panel is the length of that same list, and its line
-    # says it in the card's own words (1.22.0): this website (Genesis and
-    # Orbyt) is the live one, and the rest are apps in development. It used
-    # to say "1 live, 3 in development", which the card didn't.
+    # says it in the card's own words. 1.34.0: one row per app, the same six
+    # as the cards on the page, so "Apps 6" agrees with the six cards (it
+    # said "Projects 4", counting this site once).
+    cards = page.count("<article class=\"app-card ")
+    assert len(stats.PROJECTS) == 6 == cards, cards
     assert (f'<a class="fact fact-projects" href="#projects">' in page
-            and f'<span class="fact-k">Projects</span><b class="fact-v">{len(stats.PROJECTS)}</b>' in page)
-    # 1.25.0: the number and the words add up: this site (with Genesis and
-    # Orbyt) plus 3 apps is 4. "Genesis & Orbyt live · 3 apps" read like 5.
-    # 1.33.0: AppVault is part of this site too, and the line says so.
-    assert _projects_line(page) == "This site (Genesis, Orbyt &amp; AppVault) + 3 apps in development"
-    assert "Genesis &amp; Orbyt live" not in page and "This site (Genesis &amp; Orbyt)" not in page
-    assert '<p class="project-sum">4 projects: this website (with Genesis, Orbyt and AppVault) and 3 apps.</p>' in sheet
-    assert "1 live, 3 in development" not in page
+            and f'<span class="fact-k">Apps</span><b class="fact-v">{len(stats.PROJECTS)}</b>' in page)
+    assert _projects_line(page) == "3 ready, 3 in development"
+    assert "Genesis &amp; Orbyt live" not in page and "This site (Genesis" not in page
+    assert '<p class="project-sum">6 apps: 3 ready, 3 in development.</p>' in sheet
+    assert "Projects</span><b" not in page and "1 live, 3 in development" not in page
     assert "<span>Underway</span>" not in page
 
 
@@ -247,7 +246,7 @@ def _projects_line(page: str) -> str:
     together, so a narrow tile breaks it only at a dot)."""
     tile = page.split('<a class="fact fact-projects"', 1)[1].split("</a>", 1)[0]
     line = tile.split('<span class="fact-s">', 1)[1].rsplit("</span>", 1)[0]
-    assert re.fullmatch(r'<span class="fact-part">[^<]+</span>( \+ <span class="fact-part">[^<]+</span>)*', line), line
+    assert re.fullmatch(r'<span class="fact-part">[^<]+</span>(, <span class="fact-part">[^<]+</span>)*', line), line
     return re.sub(r"<[^>]+>", "", line)
 
 
@@ -259,7 +258,7 @@ def test_the_projects_list_never_says_built_and_flips_at_launch(client, monkeypa
     page = client.get("/").text
     sheet = page.split('id="projects"', 1)[1].split("</section>", 1)[0]
     status = dict(re.findall(r"<b>(.*?)</b>.*?<em class=\"status\">(.*?)</em>", sheet, re.S))
-    assert status == {"MTRX Horizyn": "Live", "CyberLogix AI": "In development",
+    assert status == {"Genesis": "Ready", "Orbyt": "Ready", "AppVault": "Ready", "CyberLogix AI": "In development",
                       "OmniArmor.ai": "In development", "RankUp": "In development"}
     assert "Built" not in sheet and "hosting" not in sheet and "domain" not in sheet
     monkeypatch.setenv("CYBERLOGIX_URL", "https://cyberlogix.example")
@@ -268,7 +267,7 @@ def test_the_projects_list_never_says_built_and_flips_at_launch(client, monkeypa
     status = dict(re.findall(r"<b>(.*?)</b>.*?<em class=\"status\">(.*?)</em>", sheet, re.S))
     assert status["CyberLogix AI"] == "Open" and status["RankUp"] == "In development"
     # The Projects tile's line changes with it.
-    assert _projects_line(client.get("/").text) == "This site (Genesis, Orbyt &amp; AppVault) + 3 apps: 1 open, 2 in development"
+    assert _projects_line(client.get("/").text) == "4 ready, 2 in development"
 
 
 def test_each_app_has_open_and_learn_more(client, monkeypatch):
@@ -990,8 +989,9 @@ def test_until_launch_every_part_of_the_home_page_says_the_apps_are_in_developme
     about = page.split('id="company"', 1)[1].split("</section>", 1)[0]
     assert "parent company of three apps, all in development, and" in about
     assert "(3 in development)" not in page
-    # The headline too: the apps are on the way.
-    assert "Three apps on the way." in page
+    # 1.34.0: the headline is about the three tools that work today, so it
+    # never claims anything about the apps.
+    assert "on the way" not in page.split('class="hero-copy"', 1)[1].split("</h1>", 1)[0]
     # Released in the console but with no address: still in development.
     assert "Open RankUp" not in page and "RankUp is in development." in page
 
@@ -1008,7 +1008,7 @@ def test_the_day_the_apps_open_the_home_page_says_so(client, monkeypatch):
     monkeypatch.setenv("MTRX_OPEN_APPS", "all")
     page = client.get("/").text
     assert "parent company of three apps, all open now" in page
-    assert "Three apps, open now." in page and "on the way" not in page
+    assert "From first idea to first sale." in page and "on the way" not in page
     assert "In development" not in page and 'aria-label="Open RankUp"' in page
     monkeypatch.setenv("MTRX_OPEN_APPS", "rankup, cyberlogix")
     page = client.get("/").text
@@ -1058,9 +1058,12 @@ def test_the_live_panel_comes_back_once_an_app_reports(client, monkeypatch):
 def test_the_home_page_says_plainly_what_the_company_makes(client):
     page = client.get("/").text
     hero = page.split('class="hero-copy"', 1)[1].split("</section>", 1)[0]
-    # 1.27.0: the headline matches "Ready today" under it: what works today
-    # (Genesis), and honestly where the apps are.
-    assert '<h1><span class="line">Plan your idea today.</span> <span class="line gradient-text">Three apps on the way.</span></h1>' in hero
+    # 1.34.0: the headline names what the three tools that work today do
+    # (Genesis, Orbyt and AppVault: plan, show, sell), in two short lines.
+    assert '<h1><span class="line">Plan it. Show it. Sell it.</span> <span class="line gradient-text">From first idea to first sale.</span></h1>' in hero
+    head = page.split("</head>", 1)[0]
+    for tag in ('<meta name="description" content="Plan it, show it, sell it.', '<meta property="og:description" content="Plan it. Show it. Sell it.'):
+        assert tag in head, tag
     assert "One Vision." not in hero and "Infinite Possibilities." not in hero
     # Plain lines on the cards, never vague ones; and they show on phones too.
     # 1.33.0: each says the problem it solves, in the same calm voice (RankUp

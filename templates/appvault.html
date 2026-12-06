@@ -41,7 +41,7 @@
 </header>
 
 <main class="vortex appvault" id="appvault" data-selling="{{ '1' if selling else '' }}" data-fee="{{ fee }}"
-  data-home="{{ app_url('appvault') }}" data-max-mb="{{ max_mb }}">
+  data-home="{{ app_url('appvault') }}" data-genesis="{{ app_url('genesis') }}" data-max-mb="{{ max_mb }}">
   <noscript><p class="panel v-noscript">Searching, buying and the forms on this page need JavaScript turned on.
     You can still read about each app below.</p></noscript>
 
@@ -58,14 +58,6 @@
       </div>
     </div>
   </section>
-
-  {#- The money, plainly (horizon/appvault.py holds the words and the fee). -#}
-  <ul class="sc-promises av-promises" aria-label="How AppVault works">
-    <li class="sc-keep"><b>You keep {{ keep }}%.</b> {{ words.keep }}</li>
-    <li class="sc-money"><b>We take {{ fee }}%.</b> {{ words.cut }}</li>
-    <li class="sc-public"><b>You're the seller.</b> {{ words.seller }}</li>
-  </ul>
-  <p class="av-orbyt" id="av-orbyt">{{ words.orbyt }} <a href="{{ app_url('orbyt') }}">Go to Orbyt</a></p>
 
   <section class="sc-show av-browse" id="browse" aria-labelledby="av-title">
     <div class="sc-head">
@@ -101,6 +93,7 @@
       <li class="sc-card av-card" id="a-{{ a.id }}" data-id="{{ a.id }}" data-category="{{ a.category }}"
         data-platforms="{{ a.platforms | join(' ') }}" data-price="{{ a.price_type }}">
         <div class="sc-card-head">
+          <span class="av-mono av-tone-{{ a.tone }}" aria-hidden="true">{{ a.monogram }}</span>
           <h3 class="sc-name">{{ a.name }}</h3>
           <span class="av-price">{{ a.price }}</span>
         </div>
@@ -119,11 +112,25 @@
     {%- endif %}
   </section>
 
+  {#- The money, plainly (horizon/appvault.py holds the words and the fee),
+      once, right under the apps (1.34.0: it sat above them and pushed the
+      first row of apps off a computer's first screen; the sell form keeps a
+      one-line reminder). -#}
+  <section class="av-how" id="how" aria-label="How AppVault works">
+    <ul class="sc-promises av-promises">
+      <li class="sc-keep"><b>You keep {{ keep }}%.</b> {{ words.keep }}</li>
+      <li class="sc-money"><b>We take {{ fee }}%.</b> {{ words.cut }}</li>
+      <li class="sc-public"><b>You're the seller.</b> {{ words.seller }}</li>
+    </ul>
+    <p class="av-orbyt" id="av-orbyt">{{ words.orbyt }} <a href="{{ app_url('orbyt') }}">Go to Orbyt</a></p>
+  </section>
+
   {#- One app's details, filled in by the script from /api/appvault/apps
       when the address ends #a-<id>, so each app has a link to share. -#}
   <section class="panel av-detail" id="av-detail" hidden aria-labelledby="av-d-name" tabindex="-1">
     <button class="btn btn-ghost btn-small av-back" type="button" id="av-back">← All apps</button>
     <div class="av-d-head">
+      <span class="av-mono" id="av-d-mono" aria-hidden="true"></span>
       <h2 class="v-h" id="av-d-name"></h2>
       <span class="av-price" id="av-d-price"></span>
     </div>
@@ -176,15 +183,13 @@
     <h2 class="v-h" id="av-sell-title">Sell your app on AppVault</h2>
     <p class="v-lede">List a finished app you made. After a quick check it's public. You upload the file (or give
       your web-app link), connect your own Stripe account, and buyers pay you directly.</p>
-    <ul class="sc-promises sc-promises-form av-promises">
-      <li class="sc-keep"><b>You keep {{ keep }}%.</b> {{ words.keep }}</li>
-      <li class="sc-money"><b>We take {{ fee }}%.</b> {{ words.cut }}</li>
-      <li class="sc-public"><b>You're the seller.</b> {{ words.seller }}</li>
-    </ul>
+    <p class="sc-remind"><b>You keep {{ keep }}%</b> · <b>We take {{ fee }}%</b> · <b>You're the seller</b>
+      <a href="#how">How it works</a></p>
     {%- if not listing_open %}
     <p class="v-notice av-closed" id="av-closed">{{ words.closed }}</p>
     {%- else %}
     <p class="v-young av-adult">You need to be 18 or over to sell on AppVault.</p>
+    <p class="v-genesis-note av-genesis-note" id="av-genesis-note" role="status" hidden></p>
     <form class="v-form av-sell-form" id="av-sell-form" novalidate>
       <div class="v-grid">
         <label class="v-field v-wide"><span class="v-label">App name</span>
@@ -318,6 +323,7 @@
   <span class="foot-copy">© 2026 MTRX HORIZYN. All rights reserved.</span>
   {% include "_foot_links.html" %}
 </footer>
+<script src="{{ asset('js/genesis-store.js') }}" defer></script>
 <script src="{{ asset('js/appvault-form.js') }}" defer></script>
 <script src="{{ asset('js/appvault.js') }}" defer></script>
 {% include "_pilot.html" %}

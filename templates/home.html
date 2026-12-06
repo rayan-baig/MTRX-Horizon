@@ -3,9 +3,9 @@
 <head>
 {% include "_head.html" %}
 <title>MTRX Horizyn</title>
-<meta name="description" content="MTRX Horizyn makes software that keeps people on top of what matters: Genesis, Orbyt and AppVault for builders, and, as the parent company of CyberLogix AI, OmniArmor.ai and RankUp, apps for businesses and families.">
+<meta name="description" content="Plan it, show it, sell it. MTRX Horizyn makes software that keeps people on top of what matters: Genesis, Orbyt and AppVault for builders, and, as the parent company of CyberLogix AI, OmniArmor.ai and RankUp, apps for businesses and families.">
 <meta property="og:title" content="MTRX Horizyn">
-<meta property="og:description" content="Software that keeps people on top of what matters: Genesis, Orbyt and AppVault for builders; CyberLogix AI, OmniArmor.ai and RankUp for businesses and families.">
+<meta property="og:description" content="Plan it. Show it. Sell it. From first idea to first sale with Genesis, Orbyt and AppVault, plus CyberLogix AI, OmniArmor.ai and RankUp for businesses and families.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MTRX Horizyn">
 <meta property="og:url" content="{{ base }}/">
@@ -61,31 +61,24 @@
   {% endfor %}
 </ul>
 {%- endmacro -%}
-{#- The Projects tile's line, in the Projects card's own words. 1.25.0: the
-    number and the words add up ("4" is this site, with Genesis, Orbyt and
-    AppVault, plus 3 apps); "Genesis & Orbyt live · 3 apps" read like 5.
-    1.33.0: AppVault is part of this site too, so the line names it. -#}
+{#- The Apps tile's line, in the Projects card's own words. 1.34.0: one row
+    per app, the same six as the cards on this page, so the number is the
+    cards' number: "6 apps: 3 ready, 3 in development" (it said "Projects 4",
+    counting this site once, beside six cards). -#}
 {%- macro projects_line(plist) -%}
-{%- set site_live = plist | selectattr("status", "equalto", "Live") | list | length -%}
-{%- set apps_open = plist | selectattr("status", "equalto", "Open") | list | length -%}
-{%- set apps_dev = plist | selectattr("status", "equalto", "In development") | list | length -%}
-{%- set apps_all = apps_open + apps_dev -%}
+{%- set ready = plist | selectattr("status", "in", ["Ready", "Live", "Open"]) | list | length -%}
+{%- set dev = plist | length - ready -%}
 {%- set parts = [] -%}
-{%- if site_live %}{% set _ = parts.append("This site (Genesis, Orbyt & AppVault)") %}{% endif -%}
-{%- if apps_all -%}
-{%- set noun = apps_all ~ " app" ~ ("s" if apps_all != 1 else "") -%}
-{%- if not apps_open %}{% set _ = parts.append(noun ~ " in development") %}
-{%- elif not apps_dev %}{% set _ = parts.append(noun ~ " open") %}
-{%- else %}{% set _ = parts.append(noun ~ ": " ~ apps_open ~ " open, " ~ apps_dev ~ " in development") %}{% endif -%}
-{%- endif -%}
-{#- Each part keeps together, so a narrow tile breaks the line at the plus. -#}
-{%- for part in parts %}{% if not loop.first %} + {% endif %}<span class="fact-part">{{ part }}</span>{% endfor -%}
+{%- if ready %}{% set _ = parts.append(ready ~ " ready") %}{% endif -%}
+{%- if dev %}{% set _ = parts.append(dev ~ " in development") %}{% endif -%}
+{#- Each part keeps together, so a narrow tile breaks the line at the comma. -#}
+{%- for part in parts %}{% if not loop.first %}, {% endif %}<span class="fact-part">{{ part }}</span>{% endfor -%}
 {%- endmacro -%}
 {#- The same count in a sentence, for the Projects card. -#}
 {%- macro projects_sum(plist) -%}
-{%- set site_live = plist | selectattr("status", "equalto", "Live") | list | length -%}
-{%- set apps_all = plist | length - site_live -%}
-{{ plist | length }} project{{ "s" if plist | length != 1 }}:{% if site_live %} this website (with Genesis, Orbyt and AppVault){% endif %}{% if site_live and apps_all %} and{% endif %}{% if apps_all %} {{ apps_all }} app{{ "s" if apps_all != 1 }}{% endif %}.
+{%- set ready = plist | selectattr("status", "in", ["Ready", "Live", "Open"]) | list | length -%}
+{%- set dev = plist | length - ready -%}
+{{ plist | length }} app{{ "s" if plist | length != 1 }}:{% if ready %} {{ ready }} ready{% endif %}{% if ready and dev %},{% endif %}{% if dev %} {{ dev }} in development{% endif %}.
 {%- endmacro -%}
 {%- macro count(value) -%}{{ "{:,}".format(value) if value is number else "—" }}{%- endmacro -%}
 <input type="checkbox" id="calm" class="calm-switch" aria-hidden="true" tabindex="-1">
@@ -107,7 +100,8 @@
     {% if live %}<a href="#activity">Analytics</a>{% endif %}
     <a href="#company">About</a>
     {% if not demo %}<a href="{{ app_url('genesis') }}" class="nav-genesis">Genesis</a>
-    <a href="{{ app_url('orbyt') }}" class="nav-vortex">Orbyt <small class="orbyt-sub">· Showcase</small></a>{% endif %}
+    <a href="{{ app_url('orbyt') }}" class="nav-vortex">Orbyt <small class="orbyt-sub">· Showcase</small></a>
+    <a href="{{ app_url('appvault') }}" class="nav-appvault">AppVault</a>{% endif %}
   </nav>
   <div class="tools">
     <form class="search" role="search" id="search">
@@ -136,25 +130,26 @@
     <div class="hero-art" role="img" aria-label="The MTRX Horizyn city under a ringed planet"></div>
     <div class="hero-copy">
       <p class="eyebrow">Welcome to MTRX Horizyn</p>
-      {#- 1.27.0: the headline says what works today (Genesis, the first
-          card below) and, honestly, where the apps are: on the way until
-          one opens. The demo has no Genesis, so it keeps the line about the
-          apps. -#}
+      {#- 1.34.0: the headline names what the three tools that work today
+          do (Genesis plans it, Orbyt shows it, AppVault sells it), and a
+          calm second line says where they take you. The apps for
+          businesses and families follow in the line under it. The demo has
+          no Genesis, so it keeps the line about the apps. -#}
       {%- if demo %}
       <h1><span class="line">Three apps that watch,</span> <span class="line gradient-text">warn and motivate.</span></h1>
       {%- else %}
-      <h1><span class="line">Plan your idea today.</span> <span class="line gradient-text">
-        {%- if opened == 0 %}{{ how_many | string | capitalize }} apps on the way.
-        {%- elif opened == total %}{{ how_many | string | capitalize }} apps, open now.
-        {%- else %}More apps on the way.{% endif %}</span></h1>
+      <h1><span class="line">Plan it. Show it. Sell it.</span> <span class="line gradient-text">From first idea to first sale.</span></h1>
       {%- endif %}
       {#- 1.33.0: "Ready today" is on the app cards now (the first three
           below), so the hero no longer has a row of its own for it. One
           line says what the company is, then what works here today, then
           the apps it is making, in the same order as the cards. -#}
-      <p class="lede">MTRX Horizyn makes software that keeps people on top of what matters: an idea, a fridge, a deadline, the chores.
+      {#- 1.34.0: on a phone the asides (in .hero-aside) are left out, so the
+          paragraph is about four lines instead of seven; the cards just
+          below say each app's status. -#}
+      <p class="lede">MTRX Horizyn makes software that keeps people on top of what matters<span class="hero-aside">: an idea, a fridge, a deadline, the chores</span>.
         {%- if not demo %} Builders can use <a href="/apps/genesis">Genesis</a>, <a href="/apps/orbyt">Orbyt</a> and <a href="/apps/appvault">AppVault</a> here today.{% endif %}
-        For businesses and families, MTRX Horizyn is the parent company of {{ how_many }} apps, {{ apps_words }}{% if more %}, including{% else %}:{% endif %}
+        For businesses and families,<span class="hero-aside"> MTRX Horizyn is the parent company of {{ how_many }} apps, {{ apps_words }}{% if more %}, including{% else %}:{% endif %}</span><span class="hero-join"> there's</span>
         <a href="#learn-cyberlogix">CyberLogix AI</a>, <a href="#learn-omniarmor">OmniArmor.ai</a> and <a href="#learn-rankup">RankUp</a>.</p>
       <div class="cta-row">
         {#- 1.28.0: the main button is what works today, Genesis, on a phone
@@ -247,7 +242,8 @@
           project list, and the apps' own active users once they report. On
           a phone, where the top links are folded into the menu, this is
           where Genesis and Orbyt are, once each. -#}
-      {%- set plist = projects or [] %}
+      {#- The demo has no Genesis, Orbyt or AppVault, so it counts only the apps. #}
+      {%- set plist = (projects or []) | rejectattr("site") | list if demo else projects or [] %}
       {%- set live_now = plist | selectattr("status", "in", ["Live", "Open"]) | list | length %}
       <ul class="facts" aria-label="Where to go next">
         {%- if not demo %}
@@ -261,11 +257,11 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="12" cy="12" r="3.5"/></svg>
           <span class="fact-k">AppVault</span><b class="fact-v">Sell</b><span class="fact-s">Your finished app, or buy one</span></a></li>
         {%- endif %}
-        {#- Honest about what the count holds: this website is one of the
-            projects, and it is the live one. #}
+        {#- The count is the number of app cards on this page, and the line
+            says how many work today. #}
         <li><a class="fact fact-projects" href="#projects">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c1-4 3-6 6-7m-3 3 3 3m-2.5-6.5C11 7 15 3 21 3c0 6-4 10-8.5 11.5z"/><circle cx="15" cy="9" r="1.5"/></svg>
-          <span class="fact-k">Projects</span><b class="fact-v">{{ plist | length }}</b><span class="fact-s">{{ projects_line(plist) }}</span></a></li>
+          <span class="fact-k">Apps</span><b class="fact-v">{{ plist | length }}</b><span class="fact-s">{{ projects_line(plist) }}</span></a></li>
         {%- if n.users_online is not none %}
         {#- Real numbers only: active users once an app reports them. #}
         <li><a class="fact fact-users" href="#activity">
@@ -331,7 +327,7 @@
   ("rankup", "RankUp", "RankUp", "Household chores and routines kids actually do.", [
     "A parent sets a chore, the child does it and snaps a photo as proof.",
     "A smart photo check gives its opinion. The parent always makes the call.",
-    "Approved chores earn points, levels and arcade tokens across 15 game worlds and 24 games.",
+    "Approved chores earn points and in-app rewards, so kids can see their progress add up.",
     "Free for one child. Standard and Elite plans add more."]),
   ("cyberlogix", "CyberLogix", "CyberLogix AI", "Fridge and freezer alarms that call you.", [
     "Wireless sensors watch freezers, server racks, vaccine fridges and more.",
@@ -402,9 +398,10 @@
     <a class="sheet-x" href="#" aria-label="Close">×</a>
     <p class="eyebrow">Projects</p>
     <h2>Where everything stands</h2>
-    <p class="project-sum">{{ projects_sum(projects or []) }}</p>
+    {%- set prows = (projects or []) | rejectattr("site") | list if demo else projects or [] %}
+    <p class="project-sum">{{ projects_sum(prows) }}</p>
     <ul class="project-rows">
-      {% for p in projects or [] %}
+      {% for p in prows %}
       <li><span><b>{{ p.name }}</b><small>{{ p.kind }}</small></span>
         <em class="status">{{ p.status }}</em>{% if p.next %}<span class="next">Next: {{ p.next }}</span>{% endif %}</li>
       {% endfor %}

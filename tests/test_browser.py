@@ -1042,3 +1042,20 @@ def test_pilot_near_the_page_end_keeps_off_dense_footer_words(site, browser, siz
     assert r["hidden"] or not over, (r, "on the footer's words")
     assert not r["under"], r
     context.close()
+
+
+@pytest.mark.parametrize("size", [(375, 700), (1280, 800)])
+def test_genesis_toasts_sit_under_the_top_bar_not_over_the_logo(site, browser, size):
+    """1.34.0: "On to Launch!" and the other toasts covered the logo; they sit
+    just under the top bar while it's on screen."""
+    width, height = size
+    context = browser.new_context(viewport={"width": width, "height": height}, is_mobile=width < 800, has_touch=width < 800)
+    page = context.new_page()
+    page.goto(f"{site}/genesis", wait_until="load")
+    page.click("text=Save my spark")
+    page.wait_for_function("() => document.getElementById('g-toast').classList.contains('show')")
+    page.wait_for_timeout(400)  # its slide-in
+    toast, bar, logo = (page.eval_on_selector(sel, "e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }")
+                        for sel in ("#g-toast", "body > .topbar", "body > .topbar .brand"))
+    assert toast[0] >= bar[1] and toast[0] > logo[1], (toast, bar, logo)
+    context.close()

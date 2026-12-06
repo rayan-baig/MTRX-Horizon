@@ -594,6 +594,7 @@ def init():
     with connect() as conn:
         conn.executescript(SCHEMA)
         catalog.seed(conn)
+        catalog.retone(conn)
 
 
 def log(event: str, detail: str = ""):

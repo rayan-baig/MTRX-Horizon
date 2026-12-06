@@ -233,10 +233,27 @@
 .v-optional { font-style: normal; font-weight: 400; font-size: 12px; color: var(--faint); }
 .v-count { margin-left: auto; font-weight: 400; font-size: 12px; color: var(--faint); }
 .v-count.over { color: var(--red); }
-.vortex input[type="text"], .vortex input[type="email"], .vortex input[type="url"], .vortex select, .vortex textarea {
+.vortex input[type="text"], .vortex input[type="email"], .vortex input[type="url"], .vortex input[type="search"],
+.vortex select, .vortex textarea {
   width: 100%; min-height: 46px; padding: 10px 14px; border-radius: 10px;
   background: var(--bg-2); border: 1px solid var(--line-strong); color: var(--text); font: 15px/1.4 var(--body);
 }
+/* A search box looks like the other boxes, with a small magnifier. */
+.vortex input[type="search"] {
+  -webkit-appearance: none; appearance: none; padding-left: 40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9b6d8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E") 13px center / 18px no-repeat, var(--bg-2);
+}
+.vortex input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+/* A file picker: a calm button and the file's name beside it. */
+.vortex input[type="file"] {
+  width: 100%; max-width: 100%; min-height: 46px; padding: 6px; border-radius: 10px; cursor: pointer;
+  background: var(--bg-2); border: 1px dashed var(--line-strong); color: var(--muted); font: 14px/1.4 var(--body);
+}
+.vortex input[type="file"]::file-selector-button {
+  margin-right: 12px; min-height: 34px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line-strong); background: rgba(96, 165, 250, 0.12); color: var(--text); font: 600 13.5px/1 var(--body);
+}
+.vortex input[type="file"]:hover::file-selector-button { border-color: var(--v-cyan); }
 .vortex textarea { min-height: 140px; resize: vertical; line-height: 1.5; }
 .vortex select {
   -webkit-appearance: none; appearance: none; padding-right: 40px; cursor: pointer;
@@ -326,12 +343,15 @@
 }
 .v-app {
   display: grid; grid-template-rows: auto 1fr auto; gap: 10px; padding: 18px; border-radius: var(--radius); min-width: 0;
-  border: 1px solid color-mix(in srgb, var(--ac) 45%, var(--line));
-  background: radial-gradient(ellipse 70% 90% at 0 0, color-mix(in srgb, var(--ac) 14%, transparent), transparent 70%), var(--panel);
+  /* 1.34.0: as the home page's cards: one quiet panel and thin border for
+     every app, its icon and a faint tint (the same strength for each) the
+     only colour, and the same neutral buttons. */
+  border: 1px solid var(--line);
+  background: radial-gradient(120% 90% at 0 0, color-mix(in srgb, var(--ac) 7%, transparent), transparent 55%), rgba(8, 15, 40, 0.8);
 }
+.v-app:hover, .v-app:focus-within { border-color: var(--line-strong); }
 .v-app-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.v-app-head img { width: 44px; height: 44px; border-radius: 12px; flex: none;
-  box-shadow: 0 0 16px color-mix(in srgb, var(--ac) 45%, transparent); }
+.v-app-head img { width: 44px; height: 44px; border-radius: 12px; flex: none; }
 .v-app-head .v-badge { width: 44px; height: 44px; border-radius: 12px; font-size: 20px; }
 /* An app's name never breaks inside a word ("OmniArmo/r.ai"): on phones the
    status goes under the name instead (below). */
@@ -341,19 +361,18 @@
 .v-app-actions .btn { min-height: 34px; padding: 0 12px; font-size: 13px; text-decoration: none; }
 .v-app-open {
   margin-left: auto; flex: none; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
-  color: var(--ac); text-decoration: none; border: 1px solid color-mix(in srgb, var(--ac) 60%, transparent);
+  color: var(--text); text-decoration: none; border: 1px solid var(--line-strong);
 }
-.v-app-open:hover { background: color-mix(in srgb, var(--ac) 14%, transparent); }
+.v-app-open:hover { background: rgba(96, 165, 250, 0.12); }
 .v-app-soon {
   margin-left: auto; flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
   color: var(--muted); border: 1px dashed var(--line-strong); white-space: nowrap;
 }
-.v-app-pick { border-color: color-mix(in srgb, var(--pc) 55%, transparent); color: var(--text); }
-.v-app-pick:hover { border-color: var(--pc); }
-/* Get early access, beside Partner on this: the app's own colour, filled. */
-.v-app-early { border: 1px solid transparent; color: #071022; font-weight: 600;
-  background: color-mix(in srgb, var(--ac, var(--v-cyan)) 85%, white 15%); }
-.v-app-early:hover { background: var(--ac, var(--v-cyan)); }
+.v-app-pick { border-color: var(--line-strong); color: var(--text); }
+.v-app-pick:hover { border-color: var(--v-cyan); }
+/* Get early access, beside Partner on this: the same calm button for every app. */
+.v-app-early { border: 1px solid var(--line-strong); color: var(--text); font-weight: 600; background: rgba(96, 165, 250, 0.12); }
+.v-app-early:hover { border-color: var(--v-cyan); }
 
 /* ---------- the partner page and the bundle ---------- */
 .v-more { margin: -4px 0 16px; color: var(--muted); font-size: 14px; }
@@ -627,6 +646,13 @@
 .sc-money { border-color: color-mix(in srgb, var(--v-amber) 45%, var(--line)) !important; }
 .sc-public { border-color: color-mix(in srgb, var(--v-cyan) 45%, var(--line)) !important; }
 .sc-promises-form { margin: -6px 0 18px; }
+/* The promises' one-line reminder in a form (1.34.0: the full three are on
+   the page once). */
+.sc-remind { margin: -6px 0 16px; font-size: 13.5px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+.sc-remind b { color: var(--text); font-weight: 600; white-space: nowrap; }
+.sc-remind a { margin-left: 6px; color: var(--v-cyan); white-space: nowrap; }
+/* Once sent, only the "Received." panel stays in the section. */
+.sc-sent-state > :not(.v-kicker):not(.v-h):not(.sc-received) { display: none !important; }
 .sc-show { display: grid; gap: 14px; scroll-margin-top: 96px; min-width: 0; }
 .sc-head .v-lede { margin-bottom: 0; }
 .sc-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; }
@@ -686,6 +712,32 @@
 .sc-contact-head { margin: 0; font-size: 14.5px; overflow-wrap: anywhere; }
 .sc-sent { margin: 0; color: var(--v-green); font-size: 14px; }
 .sc-sent:empty { display: none; }
+/* Contact the builder, once sent: the form gives way to this panel. */
+.sc-done {
+  display: grid; gap: 8px; justify-items: start; margin-top: 4px; padding: 16px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--v-green) 55%, var(--line)); background: rgba(5, 22, 18, 0.6);
+}
+.sc-done[hidden] { display: none; }
+.sc-done:focus { outline: 2px solid var(--v-green); outline-offset: 2px; }
+.sc-done-title { margin: 0; font: 700 16px/1.35 var(--head); color: var(--text); overflow-wrap: anywhere; }
+.sc-done-mark {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 6px; border-radius: 50%;
+  background: var(--v-green); color: #04140e; font-size: 14px; vertical-align: -3px;
+}
+.sc-done-small { margin: 0; font-size: 13px; color: var(--faint); }
+.sc-detail:has(> .sc-done:not([hidden])) .sc-contact-open { display: none; }
+/* On a computer an opened project takes the whole row: its details on the
+   left, the contact form (or the sent panel) beside them. */
+@media (min-width: 721px) {
+  .sc-card:has(> .sc-more[open]) { grid-column: 1 / -1; padding: 20px 24px; }
+  .sc-card:has(> .sc-more[open]) .sc-desc { max-width: 75ch; }
+  .sc-card:has(> .sc-more[open]) .sc-detail:has(> .sc-contact:not([hidden]), > .sc-done:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 10px 28px; align-items: start;
+  }
+  .sc-detail > * { grid-column: 1; }
+  .sc-detail > .sc-contact, .sc-detail > .sc-done { grid-column: 2; grid-row: 1 / span 8; margin-top: 0; }
+  .sc-card:has(> .sc-more[open]) .sc-contact .v-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .v-paths-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; margin-top: 6px; }
 .v-paths-title { margin: 0; font: 700 clamp(19px, 2.6vw, 24px)/1.2 var(--head); }
 .v-browse { font-size: 14px; font-weight: 600; color: var(--v-cyan); }

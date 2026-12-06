@@ -10,7 +10,7 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "..", "static", "js", "pilot-mtrx.js"), "utf8");
 const APPS = JSON.stringify([
-  { key: "rankup", name: "RankUp", line: "A chores game for families.", open: false, url: "" },
+  { key: "rankup", name: "RankUp", line: "Household chores and routines kids actually do.", open: false, url: "" },
   { key: "cyberlogix", name: "CyberLogix AI", line: "Fridge alarms that call you.", open: false, url: "" },
   { key: "omniarmor", name: "OmniArmor.ai", line: "Compliance checklists.", open: false, url: "" },
 ]);
@@ -608,6 +608,185 @@ test("AppVault: each match word on one answer only, never on another's label", (
       // (stemmed words, as the panel keeps them)
       seen.set(w, item.label);
       for (const other of items) if (other !== item) assert.ok(!P.wordsOf(other.label).includes(w), `"${w}" is in "${other.label}"`);
+    }
+  }
+});
+
+// ---------------------------------------------------------------- 1.34.0: what builders ask, by page
+
+// Each question, the page it's asked on, and the topic (TOPICS in
+// static/js/pilot-mtrx.js) that answers it; "@label" when no topic does and
+// that suggestion's own answer is the one. Every one must be found with no
+// key (matchTyped picks an item) and get that topic, with Pitch Review and
+// Genesis Pro off and on. ("Is Orbyt free?" on Home and Orbyt is the one left
+// out: on Home its two words are "What is Orbyt?"'s and "Is Genesis free?"'s,
+// on Orbyt the form's and the price answer's, each pinned by the tests above,
+// so the core's tie rule can't pick either. It's answered on Genesis and
+// AppVault.)
+const ASKED = [
+  ["/", "does Orbyt take a cut?", "orbytCut"],
+  ["/", "do you take equity", "equity"],
+  ["/", "I'm 16 can I publish", "age"],
+  ["/", "how much does AppVault take?", "appvaultFee"],
+  ["/", "who owns my idea if I put it on orbyt", "own"],
+  ["/", "is it safe", "privacy"],
+  ["/", "why is there a kids app here?", "story"],
+  ["/", "what's the difference with orbyt", "versus"],
+  ["/", "how do I sell my app", "appvault"],
+  ["/", "will you steal my idea?", "own"],
+  ["/genesis", "will you steal my idea?", "genesisOwn"],
+  ["/genesis", "how do I sell it", "genesisSell"],
+  ["/genesis", "show it to investors", "genesisShow"],
+  ["/genesis", "does Orbyt take a cut?", "orbytCut"],
+  ["/genesis", "Is Orbyt free?", "orbytCut"],
+  ["/genesis", "do you take equity", "equity"],
+  ["/genesis", "who owns my idea if I put it on orbyt", "own"],
+  ["/genesis", "is it safe", "genesisOwn"],
+  ["/genesis", "I'm 16 can I publish", "age"],
+  ["/genesis", "how much does AppVault take?", "appvaultFee"],
+  ["/orbyt", "does Orbyt take a cut?", "orbytCut"],
+  ["/orbyt", "do you take equity", "equity"],
+  ["/orbyt", "I'm 16 can I publish", "age"],
+  ["/orbyt", "how do investors contact me", "contact"],
+  ["/orbyt", "how do I edit my listing", "edit"],
+  ["/orbyt", "is my email private", "email"],
+  ["/orbyt", "how long until approved", "approved"],
+  ["/orbyt", "what's the difference with orbyt", "versus"],
+  ["/orbyt", "who owns my idea if I put it on orbyt", "@Who owns my idea?"],
+  ["/orbyt", "is it safe", "safe"],
+  ["/orbyt", "how much does AppVault take?", "appvaultFee"],
+  ["/orbyt", "how do I sell my app", "appvault"],
+  ["/appvault", "when do I get paid?", "when"],
+  ["/appvault", "how do payouts work", "paid"],
+  ["/appvault", "How much do I keep?", "keep"],
+  ["/appvault", "how do I sell my app", "@How do I sell my app?"],
+  ["/appvault", "what's the difference with orbyt", "versus"],
+  ["/appvault", "can kids buy apps", "age"],
+  ["/appvault", "Do I have to be 18 to sell?", "age"],
+  ["/appvault", "who owns my app", "own"],
+  ["/appvault", "can I sell a subscription", "subscription"],
+  ["/appvault", "do I need an account", "account"],
+  ["/appvault", "is it safe", "safe"],
+  ["/appvault", "how much does AppVault take?", "fee"],
+  ["/appvault", "does Orbyt take a cut?", "versus"],
+  ["/appvault", "Is Orbyt free?", "versus"],
+  ["/appvault", "do you take equity", "fee"],
+  ["/appvault", "how do I edit my listing", "edit"],
+  ["/appvault", "is my email private", "email"],
+  ["/appvault", "how long until approved", "approved"],
+  ["/appvault", "I'm 16 can I publish", "age"],
+];
+// More ways to ask, typos included.
+const ASKED_TOO = [
+  ["/", "does orbit take a percentage", "orbytCut"],
+  ["/", "how much does app vault charge", "appvaultFee"],
+  ["/", "whats appvalt's cut", "appvaultFee"],
+  ["/", "do you want a share of my company", "equity"],
+  ["/", "why do you make a kids app", "story"],
+  ["/", "what does mtrx do", "story"],
+  ["/", "is orbyt really free?", "orbytCut"],
+  ["/genesis", "can you see my idea", "genesisOwn"],
+  ["/genesis", "will mtrx steal my idea", "genesisOwn"],
+  ["/genesis", "how can i sell my app", "genesisSell"],
+  ["/genesis", "can I make money from this", "genesisSell"],
+  ["/genesis", "how do i find investors", "genesisShow"],
+  ["/genesis", "how do i pitch it to investors", "genesisShow"],
+  ["/genesis", "is my idea private", "genesisOwn"],
+  ["/genesis", "does orbit take a cut", "orbytCut"],
+  ["/orbyt", "how will investors reach me", "contact"],
+  ["/orbyt", "can i change my listing", "edit"],
+  ["/orbyt", "how do i remove my listing", "edit"],
+  ["/orbyt", "will people see my email", "email"],
+  ["/orbyt", "when will my listing go live", "approved"],
+  ["/orbyt", "how long till my listing is approved", "approved"],
+  ["/orbyt", "do you take a commission", "orbytCut"],
+  ["/orbyt", "is this a scam", "safe"],
+  ["/orbyt", "whats the diference between orbyt and appvault", "versus"],
+  ["/appvault", "when will i get my money", "when"],
+  ["/appvault", "how much will I make per sale", "keep"],
+  ["/appvault", "what percentage do you take", "fee"],
+  ["/appvault", "can my kid buy an app", "age"],
+  ["/appvault", "do i need to be 18 to sell apps", "age"],
+  ["/appvault", "can i charge monthly", "subscription"],
+  ["/appvault", "do buyers need to sign up", "account"],
+  ["/appvault", "how do i list my app", "sell"],
+  ["/appvault", "is appvault safe", "safe"],
+  ["/appvault", "will the seller see my email", "email"],
+  ["/appvault", "who owns the apps", "own"],
+  ["/appvault", "how is it diffrent from orbit", "versus"],
+  ["/appvault", "do i need an acount", "account"],
+  ["/appvault", "how do i get payed", "paid"],
+];
+const FACTS = [{ apps: APPS, early: "on", appvaultFee: "5" },
+  { apps: APPS, early: "on", appvaultFee: "5", review: "on", reviewPrice: "$19", reviewDays: "5", reviewMode: "ai", pro: "on", proPrice: "$4.99" }];
+
+for (const [name, table] of [["the questions builders asked", ASKED], ["30 more wordings, typos included", ASKED_TOO]]) {
+  test(`1.34.0: ${name} get the right built-in answer on each page`, () => {
+    assert.ok(table.length >= 30);
+    for (const data of FACTS) {
+      const pages = {};
+      for (const [pathname, q, want] of table) {
+        const page = pages[pathname] || (pages[pathname] = { ...typed(pathname, data, { mine: () => [], nextOf: () => null, spark: () => null }), config: mount(pathname, data) });
+        const picked = page.pick(q);
+        assert.ok(picked, `${pathname}: "${q}" matched nothing (${data.review ? "review on" : "review off"})`);
+        if (want.startsWith("@")) {
+          assert.equal(picked, want.slice(1), `${pathname}: "${q}"`);
+          assert.equal(page.config.topicOf(q), null, `${pathname}: "${q}"`);
+        } else assert.equal(page.config.topicOf(q), want, `${pathname}: "${q}"`);
+        assert.ok(page.say(q).length > 40, `${pathname}: "${q}"`);
+      }
+    }
+  });
+}
+
+test("1.34.0: the money in these answers is the server's own (AppVault's fee, the Pitch Review's price)", () => {
+  const five = typed("/appvault", { apps: APPS, appvaultFee: "5" });
+  const keep = five.say("How much do I keep?");
+  assert.match(keep, /^\*\*You keep 95% of each sale\*\*, minus Stripe's own card fees/);
+  assert.match(keep, /on a \$10\.00 sale MTRX Horizyn's fee is \$0\.50, and \$9\.50 is yours/);
+  const seven = typed("/appvault", { apps: APPS, appvaultFee: "7" }).say("How much do I keep?");
+  assert.match(seven, /You keep 93%.*fee is \$0\.70, and \$9\.30 is yours/s);
+  assert.match(typed("/", { apps: APPS, appvaultFee: "5" }).say("how much does AppVault take?"), /^\*\*MTRX Horizyn takes 5% of each AppVault sale\*\*, and nothing else/);
+  assert.match(typed("/", { apps: APPS, appvaultFee: "8" }).say("how much does AppVault take?"), /takes 8% of each AppVault sale.*keeps 92%/s);
+  const cut = typed("/genesis", { apps: APPS, appvaultFee: "5", review: "on", reviewPrice: "$19", reviewDays: "5" }).say("does Orbyt take a cut?");
+  assert.match(cut, /^\*\*No: Orbyt takes no cut\.\*\*/);
+  assert.match(cut, /optional \$19 Pitch Review/);
+  assert.match(cut, /on \[AppVault\]\(\/appvault\), MTRX Horizyn takes 5% of each sale/);
+  assert.doesNotMatch(typed("/genesis", { apps: APPS, appvaultFee: "5" }).say("does Orbyt take a cut?"), /Pitch Review|\$/);
+  assert.match(five.say("can I sell a subscription"), /^\*\*Yes: a price can be monthly\.\*\*.*takes 5% of each payment/s);
+  assert.match(typed("/", { apps: APPS, appvaultFee: "5" }).say("do you take equity"), /^\*\*No\. MTRX Horizyn never takes equity.*\*\*AppVault\*\* takes 5% of each sale/s);
+  // No made-up numbers: every percentage and price in these answers is the server's (or
+  // 100%, as in "your app is 100% yours").
+  for (const q of ["How much do I keep?", "when do I get paid?", "how do I sell my app", "who owns my app", "is it safe", "how much does AppVault take?"]) {
+    for (const m of five.say(q).match(/\$\d+(\.\d+)?|\d+%/g) || []) assert.ok(["5%", "95%", "100%", "$10.00", "$0.50", "$9.50"].includes(m), `${q}: ${m}`);
+  }
+});
+
+test("1.34.0: the off-target answers are fixed (an account on AppVault, a kids app on Home, stealing an idea on Genesis)", () => {
+  const account = typed("/appvault", { apps: APPS, appvaultFee: "5" }).say("do I need an account");
+  assert.match(account, /^\*\*No accounts on AppVault\.\*\*/);
+  assert.match(account, /private \*\*My AppVault\*\* link/);
+  assert.match(account, /private \*\*manage link\*\*.*your own Stripe account/s);
+  assert.doesNotMatch(account, /Sellers are paid by Stripe/);
+  const home = typed("/", { apps: APPS, early: "on", appvaultFee: "5" });
+  const story = home.say("why is there a kids app here?");
+  assert.match(story, /^\*\*MTRX Horizyn makes software that keeps people on top of what matters\*\*, at work and at home/);
+  assert.match(story, /\*\*For builders:\*\* \[Genesis\]\(\/genesis\), \[Orbyt\]\(\/orbyt\) and \[AppVault\]\(\/appvault\)/);
+  assert.match(story, /\*\*For families:\*\* \[RankUp\]\(\/#learn-rankup\), household chores and routines kids actually do/);
+  assert.doesNotMatch(story, /Which sounds like you|game/);
+  // "Which app is for my kids?" still picks the app.
+  assert.match(home.say("which app is for my kids"), /^Which sounds like you\?/);
+  const g = typed("/genesis", { apps: APPS }, { mine: () => [], nextOf: () => null, spark: () => null });
+  const steal = g.say("will you steal my idea?");
+  assert.match(steal, /^\*\*No\. Your idea is 100% yours, and MTRX Horizyn never sees it\.\*\* Genesis keeps your projects in this browser only/);
+  assert.doesNotMatch(steal, /turns an idea into a plan/);
+  assert.match(g.say("how do I sell it"), /\*\*Built it\? Sell it on AppVault\*\* fills in the sell form/);
+  assert.match(g.say("show it to investors"), /^\*\*Show it on Orbyt, free\.\*\*/);
+  // Things these pages can't answer still go nowhere.
+  for (const pathname of ["/", "/genesis", "/orbyt", "/appvault"]) {
+    const t = typed(pathname, { apps: APPS, appvaultFee: "5" }, { mine: () => [], nextOf: () => null, spark: () => null });
+    for (const q of ["Write me a poem about the sea", "Tell me a joke", "What's the weather?", "ok", "what is the capital of france"]) {
+      assert.equal(t.pick(q), null, `${pathname}: ${q}`);
     }
   }
 });

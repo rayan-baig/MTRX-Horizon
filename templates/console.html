@@ -27,6 +27,29 @@
     <a href="#devices">Devices</a>
     <a href="{{ app_url('genesis') }}" target="_blank" rel="noopener">Genesis</a>
   </nav>
+  {#- On a phone or tablet the sidebar is hidden, so every section is one tap
+      away here instead (the top bar stays on screen while scrolling). -#}
+  <details class="phone-nav" id="phone-nav">
+    <summary class="btn btn-ghost btn-small"><span class="pn-label">Sections</span></summary>
+    <nav aria-label="Sections">
+      <a href="#overview"><span class="ico ico-home"></span>Overview</a>
+      <a href="#platforms"><span class="ico ico-apps"></span>Applications</a>
+      <a href="#catalog"><span class="ico ico-plus"></span>Manage apps</a>
+      <a href="#performance"><span class="ico ico-chart"></span>Analytics</a>
+      <a href="#numbers"><span class="ico ico-numbers"></span>Numbers</a>
+      <a href="#projects"><span class="ico ico-projects"></span>Projects</a>
+      <a href="#vortex"><span class="ico ico-vortex"></span>Orbyt</a>
+      <a href="#showcase"><span class="ico ico-vortex"></span>Orbyt showcase</a>
+      <a href="#appvault"><span class="ico ico-apps"></span>AppVault</a>
+      {% if reviews %}<a href="#reviews"><span class="ico ico-vortex"></span>Pitch Reviews</a>{% endif %}
+      {% if early %}<a href="#early"><span class="ico ico-users"></span>Early access</a>{% endif %}
+      {% if creators %}<a href="#creators"><span class="ico ico-key"></span>Creators</a>{% endif %}
+      <a href="#activity"><span class="ico ico-activity"></span>Activity</a>
+      <a href="#costs"><span class="ico ico-chart"></span>Costs</a>
+      <a href="#devices"><span class="ico ico-devices"></span>Devices</a>
+      <button class="pn-signout" type="button" id="pn-signout">Sign out</button>
+    </nav>
+  </details>
   <div class="who">
     <span class="who-mark" aria-hidden="true"></span>
     <span class="who-name" id="who-name">MTRX Horizyn</span>
@@ -235,7 +258,7 @@
         Remove takes a listing off for good. Refund gives a buyer their money
         back, and MTRX Horizyn's fee with it. Everything is placed with
         textContent. -#}
-    <section class="panel showcase-mod" id="appvault" aria-labelledby="av-title">
+    <section class="panel showcase-mod appvault-mod" id="appvault" aria-labelledby="av-title">
       <div class="panel-head">
         <h2 id="av-title"><span class="ico ico-apps"></span>AppVault</h2>
         <a class="hint" href="{{ app_url('appvault', '#browse') }}" target="_blank" rel="noopener">See AppVault</a>

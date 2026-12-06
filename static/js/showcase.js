@@ -132,7 +132,28 @@
 
   // ---------------------------------------------------------------- Contact the builder
 
+  // On a computer an opened project takes the whole row (vortex.css), so
+  // its details and the contact form have room: one at a time, brought
+  // into view under the bar.
+  const wide = () => window.matchMedia("(min-width: 721px)").matches;
+  function toView(node) {
+    const bar = document.querySelector(".topbar");
+    const top = bar ? bar.getBoundingClientRect().bottom : 80;
+    const r = node.getBoundingClientRect();
+    if (r.top < top + 4 || r.bottom > window.innerHeight) {
+      window.scrollBy({ top: r.top - top - 12, behavior: "instant" });
+    }
+  }
+  document.querySelectorAll(".sc-more").forEach((more) => {
+    more.addEventListener("toggle", () => {
+      if (!more.open || !wide()) return;
+      document.querySelectorAll(".sc-more[open]").forEach((other) => { if (other !== more) other.open = false; });
+      toView(more.closest(".sc-card"));
+    });
+  });
+
   const contact = $("sc-contact");
+  const done = $("sc-contact-done");
   let contactFor = "";
   if (contact) {
     counters(contact);
@@ -143,12 +164,24 @@
         contactFor = button.dataset.contact;
         $("sc-contact-to").textContent = card.querySelector(".sc-name").textContent;
         $("sc-contact-sent").textContent = "";
+        if (done) done.hidden = true;
         clear(contact);
         button.after(contact);
         contact.hidden = false;
         contact.querySelector('[name="name"]').focus();
       });
     });
+    if (done) {
+      $("sc-contact-close").addEventListener("click", () => {
+        const more = done.closest(".sc-more");
+        done.hidden = true;
+        if (more) {
+          more.open = false;
+          const summary = more.querySelector("summary");
+          if (summary) summary.focus();
+        }
+      });
+    }
     contact.addEventListener("submit", async (event) => {
       event.preventDefault();
       clear(contact);
@@ -169,8 +202,18 @@
       const { res, data } = await post("/api/showcase/contact", F.contactBody(contactFor, values));
       button.disabled = false;
       if (res && res.ok && data.ok) {
+        // The form gives way to a plain "sent" panel in the same place, in
+        // view and focused, so nobody sends it twice by mistake.
         contact.reset();
+        contact.hidden = true;
         $("sc-contact-sent").textContent = data.message || "Sent.";
+        if (done) {
+          $("sc-contact-done-to").textContent = $("sc-contact-to").textContent;
+          contact.after(done);
+          done.hidden = false;
+          toView(done);
+          done.focus({ preventScroll: true });
+        }
         return;
       }
       failed(contact, res, data);
@@ -238,6 +281,8 @@
         publish.reset();
         publish.hidden = true;
         document.querySelector("#v-show .v-genesis").hidden = true;
+        // Only "Received." stays: the 18+ note, the reminder and the lede go.
+        $("v-show").classList.add("sc-sent-state");
         $("sc-received-line").textContent = data.message || "Received.";
         $("sc-received").hidden = false;
         $("sc-received").scrollIntoView({ block: "center", behavior: "instant" });

@@ -116,6 +116,16 @@ def test_appvault_fits_every_width_with_no_errors(vault_site, browser, size):  #
     _fits(page, width)
     rights = page.eval_on_selector_all(".av-card", "cs => cs.map(c => Math.round(c.getBoundingClientRect().right))")
     assert max(rights) <= width, (width, rights)
+    # 1.34.0: each card has its initials tile, and on a computer the whole
+    # first row of apps is on the first screen.
+    assert page.locator(".av-card .av-mono").count() == 3
+    assert page.inner_text("#a-avtest-free01 .av-mono") == "PP"
+    # (The test's third app has a very long name on purpose: its name and
+    # line are on screen, its button may not be.)
+    if width >= 1280:
+        bottom = page.eval_on_selector("#a-avtest-free01", "c => Math.round(c.getBoundingClientRect().bottom)")
+        lines = page.eval_on_selector_all(".av-card .sc-line", "ls => ls.map(l => Math.round(l.getBoundingClientRect().bottom))")
+        assert bottom <= height and max(lines[:3]) <= height, (bottom, lines)
     # The money and the Orbyt difference are said plainly, and no email shows.
     text = page.inner_text("body")
     assert "5%" in text and "Orbyt" in text

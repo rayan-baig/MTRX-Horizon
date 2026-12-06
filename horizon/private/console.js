@@ -250,7 +250,7 @@
       list.append(el("li", {},
         el("b", { text: p.name }),
         el("small", { text: p.next ? `${p.kind} · Next: ${p.next}` : p.kind }),
-        el("span", { class: `pill ${["Built", "Released"].includes(p.status) ? "ok" : "off"}`, text: p.status })));
+        el("span", { class: `pill ${["Ready", "Live", "Open"].includes(p.status) ? "ok" : "off"}`, text: p.status })));
     }
   }
 
@@ -1369,8 +1369,21 @@
     window.location.replace(result.data.go || "/");
   });
 
+  // The phone Sections menu closes once a section is picked (or on Escape).
+  const phoneNav = $("phone-nav");
+  $("pn-signout").addEventListener("click", () => $("signout").click());
+  phoneNav.addEventListener("click", (event) => {
+    if (event.target.closest("nav a")) phoneNav.open = false;
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && phoneNav.open) { phoneNav.open = false; phoneNav.querySelector("summary").focus(); }
+  });
+  document.addEventListener("click", (event) => {
+    if (phoneNav.open && !phoneNav.contains(event.target)) phoneNav.open = false;
+  });
+
   // Keep the nav highlight on the section in view.
-  const links = document.querySelectorAll(".sidebar nav a, .mainnav a");
+  const links = document.querySelectorAll(".sidebar nav a, .mainnav a, .phone-nav nav a");
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;

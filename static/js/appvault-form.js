@@ -188,9 +188,21 @@
     return true;
   }
 
+  // 1.34.0: the sell form's fields from a Genesis project ("Built it? Sell it
+  // on AppVault"): its name, its pitch as the one line, and who it's for to
+  // start the description. Only these words, cut to the form's limits; the
+  // notes and checklist are never used.
+  function fromGenesis(project) {
+    const take = (v, n) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) : "");
+    const p = project || {};
+    const audience = take(p.audience, 200);
+    return { name: take(p.name, LIMITS.name), line: take(p.pitch, LIMITS.line),
+      description: audience ? `Who it's for: ${audience}.`.slice(0, LIMITS.description) : "" };
+  }
+
   const api = { LIMITS, CATEGORIES, PLATFORMS, PRICE_TYPES, CURRENCIES, EXTENSIONS, MIN_CENTS, MAX_CENTS, TRAP,
     ADULT, OWN, CLEAN, BUYER_ADULT, BAD_EMAIL, httpsOk, supportOk, parseAmount, feeCents, money, feeLine,
-    listingBody, problems, emailOk, extension, versionOk, readHash, readApp, matches };
+    listingBody, problems, emailOk, extension, versionOk, readHash, readApp, matches, fromGenesis };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.AppVaultForm = api;
 })(typeof window !== "undefined" ? window : globalThis);

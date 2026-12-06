@@ -660,17 +660,22 @@ def received_email(row: dict, link: str) -> tuple[str, str]:
             + "edit, hide or delete the listing, and see your sales.\n\n" + _builder_foot())
 
 
-def approved_email(row, link: str) -> tuple[str, str]:
+def approved_email(row, link: str, has_file: bool = False) -> tuple[str, str]:
+    """1.34.0: it says what's still missing before buyers see the listing
+    (Stripe for a paid app, and something to get: an approved file or a
+    web-app link), and nothing about what it already has."""
     name = _clean_for_email(row["name"])
     waiting = []
     if row["price_type"] != "free" and not row["charges_enabled"]:
         waiting.append("connect your Stripe account")
+    if not has_file and not row["web"]:
+        waiting.append("upload your app (it's checked too) or add a web-app link")
     return (f"AppVault: \"{name}\" is approved",
             f"Hi {_clean_for_email(row['builder'])},\n\n"
             f"\"{name}\" is approved on AppVault: {public_link(row['id'])}\n\n"
-            + (f"Before buyers can see it, {', and '.join(waiting)} with your manage link.\n\n" if waiting else "")
-            + "It shows once it has an approved file to download or a web-app link.\n\n"
-            f"Your private manage link:\n{link}\n\n" + _builder_foot())
+            + (f"Before buyers can see it, {', and '.join(waiting)} with your manage link.\n\n" if waiting
+               else "It's on AppVault now, for buyers to find.\n\n")
+            + f"Your private manage link:\n{link}\n\n" + _builder_foot())
 
 
 def rejected_email(row, link: str) -> tuple[str, str]:
@@ -846,12 +851,31 @@ def _file_info(version) -> dict | None:
             "size_label": size_label(version["size"]), "sha256": version["sha256"]}
 
 
+# A listing's tile (1.34.0): the app's initials on one of a few calm tones,
+# made here from its name and id, so cards aren't text only. No image is
+# uploaded or stored, so there is nothing to check or to serve.
+MONOGRAM_TONES = 6
+
+
+def monogram(name: str) -> str:
+    """Up to two initials from the first two words with a letter or digit
+    ("Pocket Planner" -> "PP", "kettle" -> "K"); "A" if there are none."""
+    words = [w for w in re.split(r"\s+", name or "") if any(ch.isalnum() for ch in w)]
+    letters = [next(ch for ch in w if ch.isalnum()).upper() for w in words[:2]]
+    return "".join(letters) or "A"
+
+
+def tone(listing_id: str) -> int:
+    return int(hashlib.sha256((listing_id or "").encode()).hexdigest()[:8], 16) % MONOGRAM_TONES
+
+
 def _shown(r, version) -> dict:
     """A listing as a public page may show it: never the builder's email,
     never a support email, and a paid app's web link only to its buyers."""
     support = r["support"]
     return {
         "id": r["id"], "name": r["name"], "line": r["line"], "description": r["description"],
+        "monogram": monogram(r["name"]), "tone": tone(r["id"]),
         "category": r["category"], "category_name": CATEGORIES.get(r["category"], ""),
         "platforms": [k for k in r["platforms"].split(",") if k in PLATFORMS],
         "platform_names": [PLATFORMS[k] for k in r["platforms"].split(",") if k in PLATFORMS],
@@ -1971,10 +1995,12 @@ def act(listing_id: str, action: str) -> tuple[bool, str]:
         if not changed:
             return False, ""
         row = conn.execute("SELECT * FROM appvault_listings WHERE id = ?", (listing_id,)).fetchone()
+        has_file = _current_version(conn, listing_id) is not None
         token = _new_token(conn, "appvault_tokens", "listing_id", listing_id, now)
     note = ""
     if listing_ready():
-        subject, text = (approved_email if action == "approve" else rejected_email)(row, manage_link(listing_id, token))
+        link = manage_link(listing_id, token)
+        subject, text = approved_email(row, link, has_file) if action == "approve" else rejected_email(row, link)
         if not _mail(subject, text, row["email"]):
             note = "The email to the builder didn't send; the listing changed anyway."
     return True, note

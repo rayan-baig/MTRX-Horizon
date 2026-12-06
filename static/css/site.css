@@ -1179,9 +1179,10 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
 /* Phones: the cards stacked, both buttons across each one, big enough
    for a thumb. The space above each group (more than Pilot's 44 px handle
    and its 12 px step) leaves the handle room at the edge between the cards,
-   so it never covers one. */
+   so it never covers one. 1.34.0: the first group too, now that the
+   phone's hero is shorter and the cards fill the screen just under it. */
 @media (max-width: 720px) {
-  .page .apps { grid-template-columns: minmax(0, 1fr); row-gap: 44px; margin-top: 8px; }
+  .page .apps { grid-template-columns: minmax(0, 1fr); row-gap: 44px; margin-top: 32px; }
   .page .app-group { grid-column: auto; grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
   .page .app-card { padding: 14px; gap: 10px 12px; }
   .page .app-card h3 { font-size: 16px; }
@@ -1191,4 +1192,12 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
 @media (max-width: 340px) {
   .page .app-card { padding: 12px; }
   .page .btn-card { padding: 0 8px; font-size: 12.5px; gap: 6px; }
+}
+
+/* 1.34.0: the hero's line is shorter on a phone (templates/home.html): the
+   asides are left out there, and a word joins the two halves. */
+.page .hero-join { display: none; }
+@media (max-width: 720px) {
+  .page .hero-aside { display: none; }
+  .page .hero-join { display: inline; }
 }

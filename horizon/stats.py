@@ -27,7 +27,7 @@ FETCH_SECONDS = 4
 APPS = {
     "rankup": {
         "name": "RankUp",
-        "tags": ["Gamification", "Family", "Rewards"],
+        "tags": ["Family", "Chores", "Routines"],
         "color": "green",
     },
     "cyberlogix": {
@@ -47,14 +47,21 @@ APPS = {
 # (main._projects), "In development" until the app opens to the public and
 # "Open" from the day it does, so it can't say "Built" to someone who can't
 # use it yet.
+# 1.34.0: one row per app, the same six as the home page's cards, so the
+# count on the page is the number of cards it shows. The three on this site
+# ("site") work today; the rest say where they are.
 PROJECTS = [
-    {"name": "MTRX Horizyn", "kind": "This website: Genesis, Orbyt and AppVault",
-     "status": "Live", "next": "Open the three apps to the public"},
+    {"name": "Genesis", "kind": "Turn your idea into a step-by-step plan, on this site", "status": "Ready",
+     "site": True, "next": "More example ideas to start from"},
+    {"name": "Orbyt", "kind": "Show your project to investors and partners, on this site", "status": "Ready",
+     "site": True, "next": "The first projects shown by builders"},
+    {"name": "AppVault", "kind": "Sell a finished app, or buy one, on this site", "status": "Ready",
+     "site": True, "next": "The first apps listed by builders"},
     {"key": "cyberlogix", "name": "CyberLogix AI", "kind": "Equipment monitoring",
      "next": "First real sensor reading at a test site"},
     {"key": "omniarmor", "name": "OmniArmor.ai", "kind": "Compliance",
      "next": "Billing for the compliance service"},
-    {"key": "rankup", "name": "RankUp", "kind": "Family chores game",
+    {"key": "rankup", "name": "RankUp", "kind": "Household chores and routines",
      "next": "A week of use with a real family"},
 ]
 

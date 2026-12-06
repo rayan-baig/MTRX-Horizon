@@ -156,8 +156,11 @@ def test_genesis_has_the_way_to_show_a_project():
     assert "S.offerToVortex(session, p.id)" in script
     # On another address, the idea goes by message to Orbyt's own address
     # only, never in an address.
-    assert 'tab.postMessage({ type: "genesis-pitch", project: fields }, orbytAt.origin)' in script
-    assert "e.origin !== orbytAt.origin || e.source !== tab" in script
+    # 1.34.0: the same hand-over serves AppVault's sell form (its own types).
+    assert 'function handOver(event, p, to = orbytAt, ready = "orbyt-ready", type = "genesis-pitch")' in script
+    assert "tab.postMessage({ type, project: fields }, to.origin)" in script
+    assert "e.origin !== to.origin || e.source !== tab" in script
+    assert 'handOver(event, p, appvaultAt, "appvault-ready", "genesis-app")' in script
 
 
 def test_the_vortex_scripts_send_only_the_form():
@@ -214,7 +217,7 @@ def test_the_genesis_hand_off_pre_fills_in_node():
                              str(ROOT / "tests/js/vortex_handoff.test.js")],
                             capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "# fail 0" in result.stdout and "# pass 5" in result.stdout
+    assert "# fail 0" in result.stdout and "# pass 6" in result.stdout
 
 
 # ---------------------------------------------------------------- sending

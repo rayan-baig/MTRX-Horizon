@@ -88,6 +88,11 @@
   function toast(text, bad = false) {
     const t = $("g-toast");
     t.textContent = text;
+    // 1.34.0: just under the top bar while it's on screen ("On to Launch!"
+    // covered the logo), else at the top of the screen (genesis.css).
+    const bar = document.querySelector("body > .topbar");
+    const below = bar ? Math.round(bar.getBoundingClientRect().bottom) : 0;
+    t.style.top = below > 0 ? `${below + 10}px` : "";
     t.classList.toggle("bad", bad);
     t.classList.remove("cheer");
     t.classList.add("show");
@@ -536,7 +541,7 @@
       el("p", { class: "g-started", text: `Started ${when(p.created)}` }),
       nextBox(p, pr),
       el("div", { class: "g-head-actions" }, shareButton(p), vortexLink(p), planButton(p),
-        pr.launched || p.stage === "launch" ? appvaultLink() : null));
+        pr.launched || p.stage === "launch" ? appvaultLink(p) : null));
 
     const moves = el("div", { class: "g-moves" });
     if (here > 0) {
@@ -1004,13 +1009,27 @@
   const orbytElsewhere = Boolean(orbytAt) && orbytAt.origin !== window.location.origin;
 
   // 1.32.0: a project at Launch, or launched, can be sold on AppVault
-  // (horizon/appvault.py), beside Orbyt's free showcase. Just a link: no
-  // part of the project goes with it.
+  // (horizon/appvault.py), beside Orbyt's free showcase. 1.34.0: like "Show
+  // it on Orbyt", the sell form opens filled in from the project (its name,
+  // pitch and who it's for), handed over the same way: its id through this
+  // tab's sessionStorage, or by message to AppVault's own address once it
+  // has moved. Nothing is sent until the builder presses the button there.
   const appvault = $("genesis").dataset.appvault || "/appvault";
+  const appvaultHref = `${appvault.replace(/\/$/, "")}${appvault.startsWith("http") ? "/" : ""}#sell`;
+  const appvaultAt = (() => { try { return new URL(appvaultHref, window.location.href); } catch (_) { return null; } })();
+  const appvaultElsewhere = Boolean(appvaultAt) && appvaultAt.origin !== window.location.origin;
 
-  function appvaultLink() {
-    return el("a", { class: "g-appvault", href: `${appvault.replace(/\/$/, "")}${appvault.startsWith("http") ? "/" : ""}#sell` },
+  function appvaultLink(p) {
+    const link = el("a", { class: "g-appvault", href: appvaultHref },
       el("span", { text: "Built it? Sell it on AppVault" }), el("span", { "aria-hidden": "true", text: " →" }));
+    link.addEventListener("click", (event) => {
+      flushNotes();
+      let session = null;
+      try { session = window.sessionStorage; } catch (_) { session = null; }
+      S.offerToAppVault(session, p.id);
+      if (appvaultElsewhere) handOver(event, p, appvaultAt, "appvault-ready", "genesis-app");
+    });
+    return link;
   }
 
   function vortexLink(p) {
@@ -1033,15 +1052,17 @@
   // Orbyt's own address: never in an address, never the notes or ticks, and
   // nothing is sent until the button is pressed there. A blocked new tab
   // just opens Orbyt here, empty.
-  function handOver(event, p) {
+  // 1.34.0: AppVault's sell form on its own address the same way (to, and
+  // its own two message types).
+  function handOver(event, p, to = orbytAt, ready = "orbyt-ready", type = "genesis-pitch") {
     event.preventDefault();
     const q = (store.usable ? store.load() : projects).find((r) => r.id === p.id) || p;
     const fields = { name: q.name, pitch: q.pitch, audience: q.audience, stage: q.stage, launched: S.progress(q).launched };
-    const tab = window.open(orbytAt.href, "_blank");
-    if (!tab) { window.location.assign(orbytAt.href); return; }
+    const tab = window.open(to.href, "_blank");
+    if (!tab) { window.location.assign(to.href); return; }
     const listen = (e) => {
-      if (e.origin !== orbytAt.origin || e.source !== tab || !e.data || e.data.type !== "orbyt-ready") return;
-      tab.postMessage({ type: "genesis-pitch", project: fields }, orbytAt.origin);
+      if (e.origin !== to.origin || e.source !== tab || !e.data || e.data.type !== ready) return;
+      tab.postMessage({ type, project: fields }, to.origin);
       window.removeEventListener("message", listen);
     };
     window.addEventListener("message", listen);

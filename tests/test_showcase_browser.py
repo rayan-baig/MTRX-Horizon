@@ -142,7 +142,52 @@ def test_the_filters_and_contact_the_builder(showcase_site, browser):  # noqa: F
     page.wait_for_function("() => document.getElementById('sc-contact-sent').textContent.startsWith('Sent.')")
     assert sent == [{"listing": "sc-test-0001", "name": "Sam Investor", "organisation": "", "email": "sam@example.com",
                      "role": "investor", "message": "I'd like to hear more.", "website": ""}]
+    _sent_in_view(page, 667)
     _fits(page, 375)
+    assert errors == [], errors
+    context.close()
+
+
+def _sent_in_view(page, height):
+    """Once sent, the form is gone and a clear sent panel is on screen, focused."""
+    assert not page.is_visible("#sc-contact")
+    assert page.is_visible("#sc-contact-done")
+    box = page.locator("#sc-contact-done").bounding_box()
+    assert box["y"] >= 50 and box["y"] + box["height"] <= height, box
+    assert page.evaluate("document.activeElement.id") == "sc-contact-done"
+
+
+def test_on_a_computer_details_and_contact_open_full_width(showcase_site, browser):  # noqa: F811
+    """1.34.0: on a computer an opened project takes the whole row, with the
+    contact form beside its details, not squeezed into one card's column."""
+    context = browser.new_context(viewport={"width": 1280, "height": 800})
+    page = context.new_page()
+    errors = _watch(page)
+    page.route("**/api/showcase/contact", lambda route: route.fulfill(
+        status=200, content_type="application/json", body=json.dumps({"ok": True, "message": "Sent. The builder gets "
+                                                                       "your message by email."})))
+    page.goto(f"{showcase_site}/orbyt", wait_until="load")
+    closed = page.locator("#p-sc-test-0002").bounding_box()["width"]
+    page.click("#p-sc-test-0002 .sc-more summary")
+    page.click('#p-sc-test-0002 [data-contact="sc-test-0002"]')
+    card = page.locator("#p-sc-test-0002").bounding_box()
+    grid = page.locator("#sc-cards").bounding_box()
+    assert card["width"] > closed * 2 and abs(card["width"] - grid["width"]) < 2, (closed, card, grid)
+    form = page.locator("#sc-contact").bounding_box()
+    assert form["width"] >= 480, form
+    # Opening another project closes this one.
+    page.click("#p-sc-test-0001 .sc-more summary")
+    page.wait_for_function("() => !document.querySelector('#p-sc-test-0002 .sc-more').open")
+    page.click('#p-sc-test-0001 [data-contact="sc-test-0001"]')
+    page.fill('#sc-contact [name="name"]', "Sam Investor")
+    page.fill('#sc-contact [name="email"]', "sam@example.com")
+    page.click('#sc-contact label:has(input[name="role"][value="investor"])')
+    page.fill('#sc-contact [name="message"]', "I'd like to hear more.")
+    page.click('#sc-contact button[type="submit"]')
+    page.wait_for_selector("#sc-contact-done", state="visible")
+    _sent_in_view(page, 800)
+    assert "Kettle Club" in page.inner_text("#sc-contact-done")
+    _fits(page, 1280)
     assert errors == [], errors
     context.close()
 

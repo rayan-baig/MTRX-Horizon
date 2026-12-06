@@ -29,11 +29,16 @@ from . import config, db
 
 # The three apps the company started with, in the order the site shows them.
 FOUNDING = (
-    ("rankup", "RankUp", "A chores game for families: jobs done become points, levels and games.", "green"),
+    ("rankup", "RankUp", "Household chores and routines kids actually do.", "green"),
     ("cyberlogix", "CyberLogix AI", "Equipment monitoring for businesses: sensors, alerts and a sealed record.", "blue"),
     ("omniarmor", "OmniArmor.ai", "Compliance for businesses: the checks that apply, deadlines counted, records kept.", "violet"),
 )
 SEED_JOB = "seed apps"
+# 1.34.0: RankUp's line in calmer words, the same everywhere on the site. A
+# table seeded before then still has the old line: it is changed once, and
+# only while it is still the old one (an owner's own wording is kept).
+RETONE_JOB = "calm rankup line"
+OLD_LINES = {"rankup": "A chores game for families: jobs done become points, levels and games."}
 
 # The colours an app can take. Each one is a class in the stylesheets.
 ACCENTS = ("green", "blue", "violet", "cyan", "magenta", "amber")
@@ -71,6 +76,15 @@ def seed(conn):
         conn.execute(
             "INSERT OR IGNORE INTO apps (key, name, line, url, accent, status, released_at, created_at) "
             "VALUES (?, ?, ?, '', ?, 'released', ?, ?)", (key, name, line, accent, now, now + i / 1000))
+
+
+def retone(conn):
+    """Bring a founding app's old line up to date, once (RETONE_JOB)."""
+    if not conn.execute("INSERT OR IGNORE INTO done_once (job, at) VALUES (?, ?)", (RETONE_JOB, time.time())).rowcount:
+        return
+    lines = {key: line for key, _name, line, _accent in FOUNDING}
+    for key, old in OLD_LINES.items():
+        conn.execute("UPDATE apps SET line = ? WHERE key = ? AND line = ?", (lines[key], key, old))
 
 
 # ---------------------------------------------------------------- reading
