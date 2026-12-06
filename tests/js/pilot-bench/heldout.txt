@@ -72,7 +72,8 @@
 /orbyt | how do i contact the mtrx team | contactUs|form |
 /orbyt | can i sell my app on orbyt | versus | No
 /orbyt | whats this page for | summary|form |
-/orbyt | is there a limit on how many projects i can list | unknown |
+# 1.38.0: written when Pilot had no answer for this; there is one now, and it is true (no cap, only the hourly and daily limits).
+/orbyt | is there a limit on how many projects i can list | many|unknown | No
 /orbyt | write a pitch deck for me | - |
 /orbyt | how much money will my startup make | unknown |
 /orbyt | I'm 17 and my mum said she'd help, can she post my project and can investors message me? | age & contact |
@@ -97,7 +98,8 @@
 /appvault | my son wants to sell his game, he's 13 | avAge |
 /appvault | are the apps free | appvaultText|appvaultFee |
 /appvault | whats my appvault | key |
-/appvault | can i sell someone else's app | avOwn | No
+# 1.38.0: "No: only an app that's yours to sell" is the right answer, from the sell answer.
+/appvault | can i sell someone else's app | avOwn|sell | No
 /appvault | make me an app | - |
 /appvault | can you recommend an antivirus | - |
 /appvault | do I need an account and how do I find my downloads | avAccount & key|resend|avAccount |
