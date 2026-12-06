@@ -4,6 +4,41 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.39.0 (6 December 2026)
+
+**Pilot reads messier questions, and the pages fit on every phone.**
+
+- **Pilot, reading:** several typos in one question are mended word by word, still only when the
+  question's subject backs the reading (short real words stay as typed). A name Pilot doesn't know
+  (an app's, a project's, a person's, or anything in quotes) is read as a name, so it no longer
+  makes a site question look like another subject. Every part of a question in parts is answered,
+  and the same paragraph is never printed twice.
+- **Pilot, who owns what:** "Could I own a piece of MTRX Horizyn?", "a shareholder in RankUp" and
+  "invest in you" go to the Investors answer; "does MTRX want a share of my idea?" is still a No.
+- **Pilot, home page:** more ways to ask how to contact us, food hygiene goes to OmniArmor.ai, and
+  "isn't everything still in beta?" says what's ready and what's in development.
+- **Pilot, Genesis:** whether Genesis Pro renews by itself (yes, until you cancel) and how a Pro
+  refund works (email us; there's no refund button, and it's made by hand through Stripe), unticking
+  a step, "give me an idea" (an example and today's spark), "I'm not good with computers", using it
+  offline (it needs the internet to open, then keeps working), "isn't Pro a waste?" (you don't need
+  it), more than one idea at once, and the daily limits from the page's own numbers.
+- **Pilot, Orbyt:** "can investors wire me money through Orbyt?" (no: it's a showcase), "nobody has
+  messaged me" (tips), and "isn't it risky to put my idea in public?" (it's public, so share only
+  what you're happy for anyone to see).
+- **Pilot, AppVault:** the largest file on its own, listing a free app, the currencies ("can I
+  charge in pounds?"), and no listing or monthly fee (only 5% of each sale).
+- **Benchmark:** 120 new questions in another voice (older visitors, second-language writers,
+  sceptics), split into a tuning set (`tune5.txt`) and a third held-out set (`heldout3.txt`).
+- **AppVault:** opening "For builders: checking a licence key" no longer makes the page 634px wide on
+  a phone: the code sample wraps inside its box, and no opened answer anywhere on the site can widen
+  the page.
+- **Orbyt:** with no projects yet, "Show your project" is on screen twice, not four times.
+- **Pilot's robot:** keeps clear of the form field being filled in, on every page.
+- **Apps page:** in the home page's order: For builders first (Genesis, Orbyt and AppVault, with
+  AppVault's fee on its tile), then For businesses, then For families.
+- **AppVault:** with the site's email off, "Send me my link again" says so straight away, without
+  asking the server (which showed an error in the browser's console).
+
 ## 1.38.0 (6 December 2026)
 
 **Pilot answers more everyday questions, and the pages agree with each other.**

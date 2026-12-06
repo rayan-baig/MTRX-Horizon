@@ -1,0 +1,85 @@
+# Pilot paraphrase benchmark: a fifth TUNING set (1.39.0), written with heldout3.txt before any 1.39.0 tuning,
+# in a new voice: older and less technical grown-ups, people writing in a second language, and sceptics, with
+# several typos in one question, named apps and projects, two-part questions and negative wordings.
+# The 120 questions were split at random (by page) into this file (80) and heldout3.txt (40).
+# page | question | want | polarity
+/ | hello, what is the e-mail of your company please | reach |
+/ | wich is best way for contacting your team, i dont use social media | reach|contactUs |
+/ | I would like to speak to somebody responsible, how can that be arranged | reach|contactUs |
+/ | we run a care home kitchen, have you got anything for food safety records | omni |
+/ | none of this is actualy finished is it, all still beta? | ready |
+/ | is it possible to become a shareholder of mtrx horizyn | invest |
+/ | if i make something good, will mtrx ask for a slice of it | equity | No
+/ | how much does rankup cost for a family of four children | rankupPrice |
+/ | my grandson is lazy with chores, have you got an app for that and is it free | rankupAbout & rankupPrice |
+/ | who is behind this website, is it a real company | made|story |
+/ | can I telephone your office | reach | No
+/ | what does cyberlogix do when the freezer is warm at night | cyber |
+/ | Is there anything for keeping my restaurant staff on top of safety deadlines | omni|fit |
+/ | I do not want my kids on the internet alone, is this site ok for a 10 year old | homeAge |
+/ | do you know if the trains to manchester are running | - |
+/ | can you recommend a good dentist | - |
+/ | cant find how to reach a real person, is there any contact | reach|contactUs |
+/genesis | how meny tims a day can i aks the ai thing for free | askLimit |
+/genesis | wats the dayly limit for the ai helper | askLimit |
+/genesis | does the pro subscription renew by itself every month | proRenew | Yes
+/genesis | will genesis pro keep charging my card untill i stop it | proRenew | Yes
+/genesis | how do i get my money back for genesis pro | proRefund |
+/genesis | i have no ideas at all, suggest something please | example|spark|giveIdea |
+/genesis | can you think of an idea for me | example|spark|giveIdea |
+/genesis | is genesis complicated, i only know how to use email | easy |
+/genesis | can i use genesis on the plane without wifi | offline |
+/genesis | isnt genesis pro a rip off | pro|proVs |
+/genesis | i have 3 businesses ideas, can i plan all of them here | many | Yes
+/genesis | is it only one project at a time | many | No
+/genesis | Do I pay anything for Genesis, and must I register my name first | genesisFree & account|saved|startIdea |
+/genesis | is it safe for my son and is there any charge | genesisOwn|homeAge & genesisFree|costHome |
+/genesis | wat happens to my plan if i clear the browser histry | saved |
+/genesis | can i see my plan on my tablet too or only on this computer | export|saved |
+/genesis | my old laptop is dying, how do i bring my projekt over to the new one | export |
+/genesis | pressed delete on my plan by accident, is it gone forever | deleted |
+/genesis | does mtrx own my idea if i plan it here | genesisOwn|equity | No
+/genesis | will genesis do the programming of the app itself | notGenesis | No
+/genesis | can i skip the steps that dont apply to me | skip | Yes
+/genesis | when my app is ready where would i sell it | genesisSell |
+/genesis | how long is the whole list of steps | steps |
+/genesis | what does pro give me that free doesnt | pro|proVs |
+/genesis | what is the monthly price of the pro version | pro |
+/genesis | pro: where's the button to end it | proCancel |
+/genesis | can i use genesis without internet and is my work saved | offline & saved |
+/genesis | what year did the titanic sink | - |
+/genesis | sing me a song about my dog | - |
+/genesis | i dont trust free things, whats the catch with genesis | genesisFree|costHome |
+/orbyt | if someone wants to fund me do they pay through orbyt | noPay | No
+/orbyt | isnt it dangerous to show my idea to strangers | ownIdea|public |
+/orbyt | somebody could copy my idea if i put it here, no? | ownIdea|public |
+/orbyt | how do i take my project "Garden Buddy" off orbyt for good | remove |
+/orbyt | how do i hide my listing for Snack Swap for a while | hide |
+/orbyt | does orbyt take a percentage of investment i get | orbytCut | No
+/orbyt | is my email visible to people who look at my project | email | No
+/orbyt | after i send it, how many days before someone okays it | approved |
+/orbyt | do I have to be an adult to show something here | age | Yes
+/orbyt | the pitch review thing, what do i actually get for the money | review |
+/orbyt | does orbyt check investors are real | investorCheck |
+/orbyt | can i sell my app here or do i go to appvault | versus|noPay |
+/orbyt | how do people get in touch with me about my project | contact |
+/orbyt | can i pay to be shown on top | feature | No
+/orbyt | is showing a project free and how long does the check take | cost|orbytCut & approved |
+/orbyt | investors could wire money to my bank via orbyt, right? | noPay | No
+/orbyt | can you book me a taxi | - |
+/appvault | whats the biggest file i can upload | fileTypes|fileSize |
+/appvault | can i buy apps with euros | currencies |
+/appvault | is there a monthly charge for sellers | listingFee | No
+/appvault | how much do you take when my app sells | appvaultFee|keep |
+/appvault | i want to cancel my subscription to Shift Swap | cancelSub |
+/appvault | the app Budget Buddy wont open, who helps me | support |
+/appvault | I bought "Tidy Tasks" by mistake, can I get a refund | refund |
+/appvault | lost my licence key for Shift Swap, what now | key |
+/appvault | must i create a profile with password before i purchase | avAccount | No
+/appvault | my granddaughter is fifteen, may she sell her game here | avAge | No
+/appvault | is there any checking that apps are not malware | avSafe |
+/appvault | can I charge monthly for my app and how much do I keep | monthly|setPrice & keep |
+/appvault | does appvault own my app after i list it | avOwn | No
+/appvault | is paypal accepted for buying apps | payWith |
+/appvault | what are the steps to offer my programme for sale here | sell|sellSteps
+/appvault | how tall is mount everest | - |

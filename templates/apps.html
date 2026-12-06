@@ -14,9 +14,26 @@
 <main class="apps-wrap">
   <h1 class="apps-title">Try every app</h1>
   <p class="apps-sub">Tap one to see what it does. Each has a hands-on demo with pretend data.</p>
-  {#- 1.38.0: grouped as on the home page (For businesses, For families),
-      each app by its full name. Pilot is the site's helper, not one of the
-      products: a short note at the end. -#}
+  {#- 1.39.0: in the home page's order: For builders first (Genesis, Orbyt
+      and AppVault, the tools on this site), then For businesses, then For
+      families, each app by its full name. Genesis and Orbyt are free;
+      AppVault takes a fee on sales, so each tile says which. Pilot is the
+      site's helper, not one of the products: a short note at the end. -#}
+  <h2 class="apps-h2">For builders <span class="side-badge c-gold">On this site</span></h2>
+  <ul class="side-grid">
+    {% for a in apps if a.kind == 'tool' %}
+    <li><a class="side-tile c-{{ a.color }}" href="{{ site_url('/apps/' ~ a.key) }}">
+      {{ app_icon(a, 36) }}
+      <span><b>{{ a.name }}</b><span>{{ a.one }}</span><small class="side-price">Free</small></span>
+    </a></li>
+    {% endfor %}
+    {% for a in apps if a.kind == 'market' %}
+    <li><a class="side-tile c-{{ a.color }}" href="{{ site_url('/apps/' ~ a.key) }}">
+      {{ app_icon(a, 36) }}
+      <span><b>{{ a.name }}</b><span>{{ a.one }}</span><small class="side-price">{{ fee }}% fee on sales</small></span>
+    </a></li>
+    {% endfor %}
+  </ul>
   {% for group, heading in groups %}
   <h2 class="apps-h2">{{ heading }}</h2>
   <ul class="apps-grid">
@@ -30,27 +47,6 @@
     {% endfor %}
   </ul>
   {% endfor %}
-  {#- Genesis and Orbyt are free tools on this site, not apps: their own look.
-      1.37.0: "For builders", as the home page groups them (it said "Side shows"). -#}
-  <h2 class="apps-h2">For builders <span class="side-badge c-gold">Free tools on this site</span></h2>
-  <ul class="side-grid">
-    {% for a in apps if a.kind == 'tool' %}
-    <li><a class="side-tile c-{{ a.color }}" href="{{ site_url('/apps/' ~ a.key) }}">
-      {{ app_icon(a, 36) }}
-      <span><b>{{ a.name }}</b><span>{{ a.one }}</span></span>
-    </a></li>
-    {% endfor %}
-  </ul>
-  {#- AppVault is on this site too, but it isn't free to sell on: its own badge. -#}
-  <h2 class="apps-h2">Buy and sell apps <span class="side-badge c-vault">{{ fee }}% fee on sales</span></h2>
-  <ul class="side-grid">
-    {% for a in apps if a.kind == 'market' %}
-    <li><a class="side-tile c-{{ a.color }}" href="{{ site_url('/apps/' ~ a.key) }}">
-      {{ app_icon(a, 36) }}
-      <span><b>{{ a.name }}</b><span>{{ a.one }}</span></span>
-    </a></li>
-    {% endfor %}
-  </ul>
   {%- for a in apps if a.kind == 'helper' %}
   <p class="apps-also">Also on every page: <a href="{{ site_url('/apps/' ~ a.key) }}">{{ a.name }}</a>, the robot helper that answers questions about this site.</p>
   {%- endfor %}

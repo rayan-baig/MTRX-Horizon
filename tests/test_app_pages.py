@@ -38,10 +38,18 @@ def test_genesis_and_orbyt_look_different_and_open_for_real_first(client):
     for key in ("rankup", "cyberlogix", "omniarmor"):
         assert "is-side" not in client.get(f"/apps/{key}").text
     listing = client.get("/apps").text
-    apps_part, side_part = listing.split("For builders", 1)
     assert "Side shows" not in listing
-    assert 'href="/apps/genesis"' in side_part and 'href="/apps/genesis"' not in apps_part
-    assert 'href="/apps/rankup"' in apps_part
+    # 1.39.0: in the home page's order: For builders first (AppVault inside
+    # it, with its fee), then For businesses, then For families.
+    heads = [h for h in ("For builders", "For businesses", "For families") if h in listing]
+    assert heads == ["For builders", "For businesses", "For families"]
+    assert listing.index("For builders") < listing.index("For businesses") < listing.index("For families")
+    builders = listing.split("For builders", 1)[1].split("For businesses", 1)[0]
+    for key in ("genesis", "orbyt", "appvault"):
+        assert f'href="/apps/{key}"' in builders
+    assert "% fee on sales" in builders and "Buy and sell apps" not in listing
+    assert 'href="/apps/rankup"' in listing.split("For families", 1)[1]
+    assert 'href="/apps/cyberlogix"' in listing.split("For businesses", 1)[1].split("For families", 1)[0]
 
 
 def test_the_home_page_opens_the_simple_page_first(client):

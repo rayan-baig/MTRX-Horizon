@@ -421,6 +421,9 @@
     resend.querySelector("[data-sent]").textContent = "";
     const email = resend.elements.namedItem("email").value;
     if (!F.emailOk(email)) { say(resend, "email", F.BAD_EMAIL); return; }
+    // 1.39.0: with the site's email off (the page knows), the server's own
+    // words, said here: asking it only logged a 503 in the console.
+    if (!mail && main.dataset.noMail) { resend.querySelector("[data-error]").textContent = main.dataset.noMail; return; }
     const button = resend.querySelector('button[type="submit"]');
     button.disabled = true;
     const { res, data } = await post("/api/appvault/resend", { email: email.trim(),

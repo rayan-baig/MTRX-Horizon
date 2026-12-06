@@ -144,6 +144,20 @@ const TAGS = {
   fileTypes: /\.zip\b/,
   support: /^\*\*Ask the builder\b/,
   unknown: /I don't know|I can't (say|give|tell)|no figures|isn't (set|known) yet|can't promise|no way to know/,
+  // 1.39.0 (tune5.txt, heldout3.txt), written before the answers they look for.
+  omni: /^\*\*(Not yet: |Yes: )?OmniArmor\.ai\b/,
+  cyber: /^\*\*(Not yet: |Yes: )?CyberLogix AI\b/,
+  easy: /[Nn]o (special )?(tech|computer) skills|don't need to be good with computers|If you can (type|write)/,
+  proRenew: /renews by itself/,
+  proRefund: /[Rr]efund[^\n]*\bPro\b|\bPro\b[^\n]*[Rr]efund/,
+  untick: /[Uu]ntick/,
+  giveIdea: /[Tt]ry an example|[Tt]oday's spark/,
+  offline: /offline|without (an? |the )?internet|no internet/i,
+  public: /Listings are public/,
+  fileSize: /up to 200 MB/,
+  freeApp: /nothing from a free app|[Aa] free app costs you nothing|list it (as )?free/,
+  currencies: /US dollars, Pounds, Euros/,
+  listingFee: /[Ll]isting (an app )?is free|free to list|no (listing|monthly|yearly|sign-up) fee/,
 };
 
 // One line of a benchmark file: {page, q, want, pol}.
@@ -229,8 +243,8 @@ module.exports = { run, tally, parse, TAGS, leadOf, page };
 if (require.main === module) {
   const file = process.argv[2] || "tune";
   const results = run(file);
-  // The held-out set's misses aren't printed: only its count (it isn't tuned on).
-  if (file !== "heldout" || process.argv.includes("--show")) {
+  // The held-out sets' misses aren't printed: only their counts (they aren't tuned on).
+  if (!file.startsWith("heldout") || process.argv.includes("--show")) {
     for (const r of results.filter((x) => x.verdict !== "correct")) {
       console.log(`${r.verdict.toUpperCase()} [${r.page}] ${r.q}  (want ${r.want}${r.pol ? `, ${r.pol}` : ""})\n   ${r.text.split("\n")[0].slice(0, 160) || "(no answer)"}`);
     }

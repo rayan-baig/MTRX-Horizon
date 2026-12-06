@@ -1,7 +1,7 @@
 /* AppVault (horizon/appvault.py): the app library. Builds on site.css and
    Orbyt's vortex.css (the forms, the cards, the promises), with a gold
    vault colour of its own. Nothing here can widen the page: long words,
-   hashes and keys break, and the code sample scrolls inside its box. */
+   hashes and keys break, and the code sample wraps inside its box. */
 
 .appvault-page { --av: #f5c84b; --av-2: #ffb347; }
 .appvault .v-panel, .av-detail { --pc: var(--av); }
@@ -68,9 +68,15 @@
 .av-fee-line:empty { display: none; }
 .av-code {
   max-width: 100%; overflow-x: auto; margin: 8px 0 0; padding: 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.5;
-  border: 1px solid var(--line); background: rgba(5, 8, 22, 0.7); color: var(--text); white-space: pre;
+  border: 1px solid var(--line); background: rgba(5, 8, 22, 0.7); color: var(--text);
+  /* 1.39.0: wraps on a phone (it made the page 634px wide at 320px): long
+     lines break inside the box, and anything unbreakable scrolls in it. */
+  white-space: pre-wrap; overflow-wrap: anywhere;
 }
+/* A grid's children are as wide as their widest content unless told
+   otherwise: min-width: 0 keeps every answer inside the page. */
 .av-faq { display: grid; gap: 4px; }
+.av-faq > * { min-width: 0; max-width: 100%; }
 .av-faq .v-faq-item p { overflow-wrap: anywhere; }
 .av-m-stripe, .av-m-sales { display: grid; gap: 8px; min-width: 0; }
 .av-m-stripe p, .av-m-sales p { margin: 0; overflow-wrap: anywhere; }

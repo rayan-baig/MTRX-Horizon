@@ -1,0 +1,45 @@
+# Pilot paraphrase benchmark: a third HELD-OUT set (1.39.0), written with tune5.txt before any 1.39.0 tuning
+# (older and less technical grown-ups, second-language writers and sceptics; several typos, named apps and
+# projects, two-part and negative wordings), and split from it at random. Never tuned on: only counted (at
+# most three times), never read for its misses.
+# page | question | want | polarity
+/ | my butcher shop needs to log temperature and cleaning checks, which of your aps does that | omni|cyber |
+/ | so what can i use right now and what is only coming later | ready |
+/ | is OmniArmor something I can buy today | app | No
+/ | could i invest a little money in rankup | invest |
+/ | i am not good with technology, is this site easy to use | easy |
+/ | do I need to make an account and does it cost money | account & costHome |
+/ | where can i read your privacy promise, do you sell my data | privacy | No
+/ | do u have a newsletter or something so i know when rankup launches | early |
+/genesis | is there a maximum of questions per hour | askLimit |
+/genesis | I bought Pro and regret it, is a refund possible | proRefund |
+/genesis | i ticked the wrong step, how do i undo that | untick |
+/genesis | can a ticked step be unticked again | untick | Yes
+/genesis | I'm 70 and not very technical, will I manage this | easy |
+/genesis | does it need internet all the time | offline |
+/genesis | pro seems pointless to me, why would i pay | pro|proVs |
+/genesis | my wife asks: is our idea private, and does genesis cost anything | genesisOwn & genesisFree|costHome |
+/genesis | will someone at mtrx read what i write in my plan | genesisOwn | No
+/genesis | what is my next step | next |
+/genesis | what question has genesis got for me today | spark|sparkWhat
+/genesis | all my boxes are ticked now, what comes after | finished |
+/genesis | i'd like people with money to see my plan, where do i put it | genesisShow |
+/genesis | i'm not an expert with computers, can i still make a plan, and is it free | easy & genesisFree|costHome |
+/genesis | can i do two plans at the same time and switch between them | many |
+/orbyt | would a backer be able to transfer funds to me on this site | noPay | No
+/orbyt | i posted my project a month ago and got zero messages, why | tips |
+/orbyt | no one contacted me yet, how can i get more attention | tips |
+/orbyt | can I list my Paw Board project and also my bakery idea | many | Yes
+/orbyt | how do I change the text of my listing | edit |
+/orbyt | my project wasnt made in genesis, is that a problem | notGenesisOk | No
+/orbyt | what time does the shop open | - |
+/orbyt | isnt showing my project going to cost me something | cost|orbytCut | No
+/appvault | is 300 mb too big for the upload | fileTypes|fileSize |
+/appvault | is it allowed to put my app up at zero price | freeApp|setPrice | Yes
+/appvault | i dont want any money for my app, can it be free | freeApp|setPrice | Yes
+/appvault | which currencys can a price be in | currencies |
+/appvault | does it cost money to put my app on appvault | listingFee | No
+/appvault | how do i stop paying for Recipe Box monthly | cancelSub |
+/appvault | the mail with my My AppVault link never arrived | resend |
+/appvault | when do i get paid for sales | when |
+/appvault | is it free to list an app and what is the fee per sale | listingFee & appvaultFee|keep |

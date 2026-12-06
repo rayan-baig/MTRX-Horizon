@@ -664,6 +664,8 @@ test("placement: smaller on phones, a gutter pages can reserve, and Genesis's ba
   const mtrx = fs.readFileSync(site("pilot-mtrx.js"), "utf8");
   // Site 1.29.0: the list is AVOID, read through an `avoid` getter.
   assert.ok(mtrx.includes('const AVOID = [".g-track", "#g-address"') && mtrx.includes("get avoid()"));
+  // Site 1.39.0: and the form field being filled in, on every page.
+  assert.ok(mtrx.includes('"input:focus", "select:focus", "textarea:focus"]'));
 });
 
 // ---------------------------------------------------------------- core 1.1.1: clear of the page wherever it scrolls

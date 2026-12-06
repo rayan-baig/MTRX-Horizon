@@ -239,8 +239,9 @@
     {%- else %}
     <div class="sc-empty panel">
       {%- if showcase.open %}
-      <p><b>No projects here yet.</b> Built something in Genesis? Be the first to show it.</p>
-      <a class="btn btn-vortex btn-small" href="#show">Show your project <span aria-hidden="true">→</span></a>
+      {#- 1.39.0: a link in the line, not a third "Show your project" button
+          (the hero's is just above, and the paths below have one too). -#}
+      <p><b>No projects here yet.</b> Built something in Genesis? <a href="#show">Be the first to show it</a>.</p>
       {%- else %}
       <p><b>No projects here yet.</b> Publishing opens soon.</p>
       {%- endif %}

@@ -145,6 +145,11 @@ p { margin: 0; }
   transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
 }
 .btn:hover { transform: translateY(-1px); }
+/* 1.39.0: an opened "Good to know" answer or a code sample never widens the
+   page, wherever it sits (a grid or flex child is otherwise as wide as its
+   widest line). */
+details { min-width: 0; max-width: 100%; }
+pre { max-width: 100%; overflow-x: auto; }
 .btn:focus-visible, .mainnav a:focus-visible, summary:focus-visible {
   outline: 2px solid var(--cyan); outline-offset: 3px;
 }

@@ -333,6 +333,13 @@ def test_listing_words_are_placed_as_text_never_as_html(client, mail):
 def test_the_filters_and_an_empty_state_are_on_the_page(client, mail):
     page = flat(client.get("/orbyt").text)
     assert "No projects here yet." in page and 'id="sc-looking"' not in page
+    # 1.39.0: with nothing to browse, "Show your project" is said twice on
+    # screen (the hero's button and the path card), not four times.
+    empty = page.split('class="sc-empty panel"')[1].split("</div>")[0]
+    assert "Show your project" not in empty and 'href="#show">Be the first to show it</a>' in empty
+    shown = page.split('id="v-show"')[0]
+    shown = re.sub(r"<details.*?</details>", "", shown, flags=re.S)
+    assert shown.count("Show your project") == 2, shown.count("Show your project")
     listing_id, _ = published(client, mail)
     approve(listing_id)
     page = client.get("/orbyt").text

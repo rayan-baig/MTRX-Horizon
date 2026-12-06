@@ -949,6 +949,8 @@ def _appvault_context(request: Request) -> dict:
         "listings": listings,
         "listing_open": listing_open,
         "mail": mail,
+        # 1.39.0: said on the page without asking the server (it answered 503).
+        "no_mail": appvault.NO_MAIL,
         "selling": appvault.selling_ready(),
         "fee": appvault.FEE_PERCENT,
         "keep": appvault.KEEP_PERCENT,

@@ -263,6 +263,59 @@ def test_get_it_free_and_just_download(vault_site, browser):  # noqa: F811
     context.close()
 
 
+OPEN_ALL = """() => { const all = [...document.querySelectorAll('details')]; all.forEach((d) => { d.open = true; });
+  return all.length; }"""
+
+
+@pytest.mark.parametrize("size", ((320, 640), (375, 667)), ids=["320px", "375px"])
+def test_every_good_to_know_answer_opens_inside_the_page(vault_site, browser, size):  # noqa: F811
+    """1.39.0: opening "For builders: checking a licence key" made AppVault
+    634px wide on a phone (its code sample stretched the grid). Every
+    details block on every page here opens inside the page: AppVault, its
+    manage, My AppVault and thanks pages, Genesis and Orbyt."""
+    width, height = size
+    context = _context(browser, width, height)
+    page = context.new_page()
+    errors = _watch(page)
+    page.goto(f"{vault_site}/appvault#faq", wait_until="load")
+    page.wait_for_selector("#licence-api summary", state="visible")
+    page.click("#licence-api summary")
+    page.wait_for_selector("#licence-api .av-code", state="visible")
+    _fits(page, width)
+    box = page.eval_on_selector("#licence-api .av-code", "e => { const r = e.getBoundingClientRect(); return [r.left, r.right]; }")
+    assert box[0] >= 0 and box[1] <= width, (width, box)
+    for path, ready in ((f"/appvault#faq", "#licence-api"),
+                        (f"/appvault/manage#avtest-free01.{MANAGE_TOKEN}", "#av-m-body"),
+                        (f"/appvault/me#avtest-buyer1.{ME_TOKEN}", "#av-me-list"),
+                        ("/appvault/thanks", "#av-t-state"),
+                        ("/genesis", "main"), ("/orbyt", "main")):
+        page.goto("about:blank")
+        page.goto(vault_site + path, wait_until="load")
+        page.wait_for_selector(ready, state="visible")
+        page.evaluate("document.fonts.ready")
+        opened = page.evaluate(OPEN_ALL)
+        page.wait_for_function("() => [...document.querySelectorAll('details')].every((d) => d.open)")
+        _fits(page, width)
+        outside = page.evaluate(f"""() => [...document.querySelectorAll('details, details *')]
+          .filter((e) => e.getClientRects().length && getComputedStyle(e).position !== 'fixed'
+            && !e.closest('.av-code, .app-menu') && e.getBoundingClientRect().right > {width} + 1)
+          .map((e) => e.tagName + '.' + e.className)""")
+        assert outside == [], (path, width, opened, outside)
+    assert errors == [], errors
+    context.close()
+
+
+# Pilot's visible parts that cross the focused field, pushed to window.__overlaps.
+OVER_FIELD = """const f = document.activeElement.getBoundingClientRect();
+  for (const e of document.querySelectorAll('.pilot-root, .pilot-root *')) {
+    const st = getComputedStyle(e); const r = e.getBoundingClientRect();
+    if (!e.getClientRects().length || st.visibility === 'hidden' || st.display === 'none' || +st.opacity === 0) continue;
+    if (r.width < 4 || r.height < 4 || e.closest('.pilot-panel')) continue;
+    if (r.left < f.right && r.right > f.left && r.top < f.bottom && r.bottom > f.top)
+      window.__overlaps.push(e.className + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round).join(','));
+  }"""
+
+
 @pytest.mark.parametrize("size", ((375, 740), (1280, 800)), ids=["375px", "1280px"])
 def test_a_genesis_project_fills_the_form_and_the_focus_moves_on(vault_site, browser, size):  # noqa: F811
     """1.38.0: after "Sell it on AppVault" fills the form from a Genesis
@@ -281,6 +334,17 @@ def test_a_genesis_project_fills_the_form_and_the_focus_moves_on(vault_site, bro
     page.wait_for_function("() => document.activeElement && document.activeElement.name === 'category'")
     assert page.evaluate("() => { const r = document.activeElement.getBoundingClientRect();"
                          " return r.top >= 0 && r.bottom <= innerHeight; }")
+    # 1.39.0: Pilot's robot never stands over the field being filled in (at
+    # 375 px it covered the focused Category): a focused field is one of the
+    # things it keeps clear of. Watched for two seconds once Pilot is on.
+    page.wait_for_function("() => document.documentElement.classList.contains('pilot-on')"
+                           " && document.querySelector('.pilot-launcher')")
+    page.wait_for_function(f"() => {{ window.__overlaps = window.__overlaps || []; {OVER_FIELD}; return true; }}")
+    page.evaluate(f"() => {{ window.__watch = setInterval(() => {{ {OVER_FIELD}; }}, 100); }}")
+    page.wait_for_timeout(2000)
+    over = page.evaluate("() => { clearInterval(window.__watch); return window.__overlaps; }")
+    assert page.evaluate("() => document.activeElement.name") == "category"
+    assert over == [], over[:3]
     assert errors == []
     context.close()
 
@@ -361,4 +425,28 @@ def test_the_apps_list_intro_and_demo_fit_and_the_demo_runs(vault_site, browser,
     assert "95%" in page.inner_text("#demo") and "5%" in page.inner_text("#demo")
     _fits(page, width)
     assert errors == [], errors
+    context.close()
+
+
+@pytest.mark.parametrize("size", ((375, 667), (1280, 800)), ids=["375px", "1280px"])
+def test_send_my_link_again_with_email_off_says_so_without_an_error(site, browser, size):  # noqa: F811
+    """1.39.0: with the site's email off, "Send me my link again" asked the
+    server anyway and the console logged its 503. The page knows email is
+    off: it says the same words itself, and nothing is sent."""
+    width, height = size
+    context = _context(browser, width, height)
+    page = context.new_page()
+    errors = _watch(page)
+    asked = []
+    page.on("request", lambda r: asked.append(r.url) if "/api/appvault/resend" in r.url else None)
+    page.goto(f"{site}/appvault", wait_until="load")
+    assert page.get_attribute("#appvault", "data-mail") == ""
+    page.fill('#av-resend input[name="email"]', "buyer.private@example.com")
+    page.click('#av-resend button[type="submit"]')
+    page.wait_for_function("() => /can't send email from the site just now/.test("
+                           "document.querySelector('#av-resend [data-error]').textContent)")
+    assert "a new My AppVault link can't be sent" in page.inner_text("#av-resend [data-error]")
+    assert page.inner_text("#av-resend [data-sent]") == ""
+    assert asked == [] and errors == [], (asked, errors)
+    _fits(page, width)
     context.close()
