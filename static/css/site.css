@@ -394,56 +394,7 @@ body:has(> .page), html:has(> body > .page) { height: 100%; overflow: hidden; }
 .page .btn-ghost { border-color: rgba(120, 160, 255, 0.45); background: rgba(5, 10, 30, 0.45); }
 .play { width: 20px; height: 20px; color: var(--cyan); }
 
-/* ---------- app cards ---------- */
-.page .apps { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.5vw, 26px); }
-.page .app-card {
-  --accent: var(--cyan);
-  position: relative; overflow: hidden; border-radius: 12px;
-  padding: clamp(10px, 1.7vh, 18px) clamp(14px, 1.5vw, 24px) clamp(10px, 1.6vh, 16px);
-  background: linear-gradient(135deg, rgba(6, 14, 38, 0.96), rgba(6, 14, 38, 0.8));
-  border: 1.5px solid color-mix(in srgb, var(--accent) 80%, transparent);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 30%, transparent),
-              inset 0 0 36px color-mix(in srgb, var(--accent) 12%, transparent);
-  transition: box-shadow .2s ease;
-}
-.page .app-card:hover {
-  box-shadow: 0 0 36px color-mix(in srgb, var(--accent) 45%, transparent),
-              inset 0 0 36px color-mix(in srgb, var(--accent) 16%, transparent);
-}
-.page .app-card.green { --accent: #2ee59d; }
-.page .app-card.blue { --accent: #3b8bff; }
-.page .app-card.violet { --accent: #a66bff; }
-.page .app-art {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 58%;
-  background: var(--art) right center / cover no-repeat;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%);
-  mask-image: linear-gradient(90deg, transparent, #000 40%);
-  pointer-events: none;
-}
-.page .app-card.green .app-art { --art: url("/static/img/rankup-art.webp"); }
-.page .app-card.blue .app-art { --art: url("/static/img/cyberlogix-art.webp"); }
-.page .app-card.violet .app-art { --art: url("/static/img/omniarmor-art.webp"); }
-.page .app-card > *:not(.app-art) { position: relative; }
-.page .app-head { display: flex; align-items: center; gap: clamp(12px, 1.4vw, 24px); margin-bottom: clamp(6px, 1.5vh, 16px); }
-.page .app-head > div { min-width: 0; }
-.page .app-icon {
-  width: clamp(42px, 6.6vh, 64px); height: clamp(42px, 6.6vh, 64px); flex: none;
-  border-radius: 14px; overflow: hidden; -webkit-tap-highlight-color: transparent; user-select: none;
-  box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 60%, transparent);
-}
-.page .app-icon img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.page .app-card h2 { font: 600 clamp(18px, 2.5vh, 23px)/1.1 var(--body); margin: 0 0 6px; }
-.page .tags {
-  font: 600 clamp(9.5px, 1.25vh, 11px)/1.3 var(--head); letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--accent); white-space: nowrap; margin: 0;
-  text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg);
-}
-.page .tags i { font-style: normal; opacity: .75; margin: 0 5px; }
-.page .app-lede {
-  font-size: clamp(13px, 1.7vh, 15px); line-height: 1.45; color: #e6ecff;
-  max-width: 62%; margin: 0 0 clamp(6px, 1.5vh, 16px); text-shadow: 0 1px 8px var(--bg);
-}
-.page .card-actions { display: flex; gap: 10px; }
+/* ---------- buttons on the panels (the app cards' own are in 1.33.0, below) ---------- */
 .page .btn-outline {
   min-height: clamp(30px, 3.9vh, 36px); padding: 0 clamp(14px, 1.2vw, 20px); font-size: 13.5px; gap: 14px;
   color: var(--text); border-color: color-mix(in srgb, var(--accent, var(--cyan)) 75%, transparent);
@@ -457,7 +408,6 @@ body:has(> .page), html:has(> body > .page) { height: 100%; overflow: hidden; }
 .btn-solid:hover { box-shadow: 0 0 26px color-mix(in srgb, var(--accent, var(--cyan)) 65%, transparent); }
 .btn-solid small { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
 .page .btn-outline:hover { box-shadow: 0 0 16px color-mix(in srgb, var(--accent, var(--cyan)) 45%, transparent); }
-.page .is-soon { opacity: .6; cursor: default; }
 
 /* ---------- the two bottom panels ---------- */
 .page .bottom { flex: none; display: grid; grid-template-columns: minmax(0, 2.05fr) minmax(0, 1fr); gap: clamp(14px, 1.5vw, 26px); }
@@ -759,27 +709,11 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
   .page .about-side, .page .map { display: none; }
   .page .facts > li:first-child { border-left: 0; }
   .page .activity-body { grid-template-columns: minmax(0, 1fr); }
-  .page .tags { white-space: normal; letter-spacing: .08em; }
 }
-/* Narrower cards: the two buttons stay on one line each. */
-@media (min-width: 901px) and (max-width: 1280px) {
-  .page .card-actions { gap: 8px; }
-  .page .card-actions .btn { padding: 0 11px; font-size: 12.5px; gap: 6px; white-space: nowrap; }
-  .page .card-actions .arrow { display: none; }
-}
-
-/* Tablets and phones: each app is one slim row. */
+/* Tablets and phones: the hero's words beside a smaller picture. */
 @media (max-width: 900px) {
   .page .hero-art { left: 50%; }
   .page .hero-copy { max-width: 48%; }
-  .page .apps { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .page .app-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; padding: 10px 14px; }
-  .page .app-head { display: contents; }
-  .page .app-icon { grid-column: 1; grid-row: 1 / span 2; width: 46px; height: 46px; }
-  .page .app-head > div { grid-column: 2; grid-row: 1; }
-  .page .app-lede { grid-column: 2; grid-row: 2; max-width: none; margin: 2px 0 0; font-size: 13px; }
-  .page .card-actions { grid-column: 3; grid-row: 1 / span 2; }
-  .page .app-art { width: 34%; opacity: .5; }
   .page .bottom { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .page .live { grid-template-columns: 1fr 1fr; column-gap: 14px; }
 }
@@ -804,23 +738,8 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
   .page .hero h1 { margin-bottom: 12px; }
   .page .lede { margin-bottom: 16px; }
   .page .cta-row .btn { min-height: 44px; padding: 0 20px; font-size: 14px; }
-  .page .app-card.green .app-art { --art: url("/static/img/rankup-art-sm.webp"); }
-  .page .app-card.blue .app-art { --art: url("/static/img/cyberlogix-art-sm.webp"); }
-  .page .app-card.violet .app-art { --art: url("/static/img/omniarmor-art-sm.webp"); }
-  /* The three apps stacked, one card each: the icon, the name and its line
-     side by side, and both buttons across the card underneath. Three tiles
-     side by side were too narrow to read on a phone. */
+  /* The apps stacked, one card each (1.33.0, below). */
   .page .apps { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .page .app-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 12px; padding: 12px; }
-  .page .app-head { display: contents; }
-  .page .app-head > div { grid-column: 2; grid-row: 1; }
-  .page .app-card .tags { display: none; }
-  /* One short line under each name, so a card says what the app does. */
-  .page .app-card .app-lede { display: block; grid-column: 2; grid-row: 2; max-width: none; margin: 0; font-size: 13px; line-height: 1.35; color: #dfe6fb; }
-  .page .card-actions { grid-column: 1 / -1; grid-row: 3; flex-direction: row; gap: 8px; margin-top: 10px; }
-  .page .card-actions .btn { flex: 1 1 0; justify-content: center; min-height: 44px; padding: 0 8px; font-size: 13px; gap: 6px; white-space: nowrap; }
-  /* The tile already says which app it is. */
-  .page .card-actions .app-name, .page .card-actions .arrow { display: none; }
   .page .topbar { gap: 10px; padding-inline: 12px; }
   .page .brand-mark { width: 40px; height: 31px; }
   .tools { gap: 4px; }
@@ -835,10 +754,6 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
   .page .hero h1 { font-size: clamp(22px, 7.4vw, 36px); }
   .page .lede { font-size: 13.5px; text-shadow: 0 1px 8px var(--bg); }
   .page .cta-row { gap: 10px; }
-  .page .app-icon { grid-column: 1; grid-row: 1 / span 2; width: 44px; height: 44px; border-radius: 12px; }
-  .page .app-card h2 { font-size: 15.5px; margin-bottom: 2px; }
-  .page .tags { font-size: 8.5px; letter-spacing: .04em; }
-  .page .tags i { margin: 0 2px; }
   .page .btn-outline { min-height: 30px; padding: 0 12px; font-size: 12.5px; gap: 8px; }
   /* Where to go next, on a phone: Genesis and Orbyt side by side as big
      tiles (the top links are folded into the menu), the project list
@@ -896,10 +811,6 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
 @media (max-width: 340px) {
   .tagline { display: none; }
   .wordmark { letter-spacing: 0.14em; }
-  /* Each app's name and both buttons inside its tile. */
-  .page .app-card { padding-inline: 10px; }
-  .page .app-card h2 { font-size: 13px; }
-  .page .card-actions .btn { font-size: 11px; gap: 4px; padding: 0 4px; white-space: nowrap; }
   .page .btn-solid small { font-size: 8.5px; letter-spacing: 0.04em; }
 }
 @media (max-width: 720px) and (max-height: 760px) {
@@ -942,30 +853,9 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
    is on the page, so pages without Pilot are unchanged. */
 @media (max-width: 720px) {
   body { padding-bottom: var(--pilot-gutter, 0px); }
-  /* The apps stack on a phone, and the third card's line ran under the
-     robot on the first screen: each card's line keeps clear of its corner. */
-  :root.pilot-on .page .app-card .app-lede { padding-right: 48px; }
 }
 
 /* ---------- 1.17.0: real screens, the phone hero, dated news, grouped footer ---------- */
-/* Each app card shows a real screen from the app's own demo, peeking up
-   from the card's bottom right over the artwork. */
-.page .app-card .app-shot {
-  position: absolute; right: clamp(10px, 1.1vw, 18px); bottom: 0; z-index: 1;
-  width: clamp(54px, 6vw, 92px); transform: translateY(26%);
-  border-radius: 10px; overflow: hidden; line-height: 0;
-  border: 1.5px solid color-mix(in srgb, var(--accent) 65%, transparent);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent), 0 10px 26px rgba(0, 0, 0, .55);
-  transition: transform .2s ease;
-}
-.page .app-card .app-shot img { display: block; width: 100%; height: auto; }
-.page .app-card:hover .app-shot { transform: translateY(20%); }
-/* The tags keep a dark fade behind them, so "Alarms" and "Records" read
-   clearly where the artwork shows through. */
-.page .app-card .tags {
-  display: inline-block; max-width: 100%; margin-left: -8px; padding: 3px 26px 3px 8px; border-radius: 6px;
-  background: linear-gradient(90deg, rgba(6, 14, 38, .9) 72%, rgba(6, 14, 38, 0));
-}
 /* Learn more: the words, then two real screens beside them. */
 .learn .sheet-card { width: min(820px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 0 24px; align-items: start; }
 .learn .learn-head { grid-column: 1 / -1; }
@@ -999,26 +889,12 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
   .page .hero-copy .btn > span[aria-hidden] { display: none; }
   /* The tour is in the menu on a phone. */
   .page .hero-copy .btn-tour { display: none; }
-  /* The real screen: a small window at the card's top right. */
-  .page .app-card .app-shot { top: 10px; right: 10px; bottom: auto; width: 46px; height: 62px; transform: none; border-radius: 8px; }
-  .page .app-card:hover .app-shot { transform: none; }
-  .page .app-card .tags { display: none; }
-  :root .page .app-card .app-lede { padding-right: 56px; }
-  .page .app-card h2 { padding-right: 56px; }
   /* The footer: three labelled groups side by side. */
   .page .footer .foot-links, .footer .foot-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; width: 100%; text-align: left; }
   .foot-group { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
   .foot-h { display: block; margin: 6px 0 0; font: 600 10px/1.2 var(--head); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
   .foot-links .foot-group a { justify-content: flex-start; min-width: 0; text-align: left; }
   .foot-long { display: none; }
-}
-/* Tablets: the screen at the end of each slim row. */
-@media (min-width: 721px) and (max-width: 900px) {
-  .page .app-card { grid-template-columns: auto minmax(0, 1fr) auto auto; }
-  .page .app-card .app-shot { position: relative; right: auto; bottom: auto; grid-column: 4; grid-row: 1 / span 2; width: 44px; height: 60px; transform: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .page .app-card .app-shot { transition: none; }
 }
 /* Tablets too: the tour waits in the menu, so the two main buttons sit together. */
 @media (min-width: 721px) and (max-width: 900px) {
@@ -1035,22 +911,6 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
 @media (max-width: 720px) {
   .say-long { display: none; }
   .say-short { display: inline; }
-}
-/* The card's real screen, whole on a computer: below the tags, beside the
-   line and the buttons, never cut off by the card's edge. Pressing it opens
-   Learn more, with two big screens. */
-.page .app-card .app-shot {
-  top: auto; bottom: clamp(8px, 1.2vh, 12px); transform: none;
-  height: calc(100% - clamp(72px, 9.4vh, 88px)); width: auto; aspect-ratio: 192 / 320;
-}
-.page .app-card .app-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.page .app-card:hover .app-shot { transform: translateY(-3px); }
-/* A small magnifier says it opens bigger. */
-.page .app-card .app-shot::after {
-  content: ""; position: absolute; right: 4px; bottom: 4px; width: 18px; height: 18px; border-radius: 50%;
-  background: rgba(5, 10, 30, .85) center / 12px no-repeat
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eef3ff' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='m20 20-5-5M10.5 8v5M8 10.5h5'/%3E%3C/svg%3E");
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 /* What's new: what a visitor can do today, a label on each app's item, and
    an arrow on every link. */
@@ -1084,29 +944,8 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
 @media (max-width: 900px) {
   .page .news-strip { display: none; }
 }
-/* Phones: the screen is bigger, beside the name and its line, and opens
-   Learn more when tapped. */
 @media (max-width: 720px) {
-  .page .app-card { grid-template-columns: auto minmax(0, 1fr) auto; }
-  /* The name and its line stay together, centred beside the screen. */
-  .page .app-card .app-head > div { align-self: end; }
-  .page .app-card .app-lede { align-self: start; }
-  .page .app-card .app-shot {
-    position: relative; inset: auto; grid-column: 3; grid-row: 1 / span 2; align-self: start;
-    width: 54px; height: 90px; aspect-ratio: auto;
-  }
-  .page .app-card:hover .app-shot { transform: none; }
-  /* The screen has its own column now, so the words need no gap for it
-     (nor for the robot, which keeps to the card's lower corner). */
-  :root .page .app-card .app-lede, :root.pilot-on .page .app-card .app-lede, .page .app-card h2 { padding-right: 0; }
   .learn-demo { margin-left: 0; }
-}
-@media (max-width: 360px) {
-  .page .app-card .app-shot { width: 48px; height: 80px; }
-}
-@media (min-width: 721px) and (max-width: 900px) {
-  .page .app-card .app-shot { height: 60px; width: 36px; aspect-ratio: auto; }
-  .page .app-card .app-shot::after { display: none; }
 }
 /* The other pages' top links: Orbyt's "Work with MTRX Horizyn" wrapped onto
    two lines on narrower computers; there it waits for more room. */
@@ -1119,39 +958,10 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
    always whole: never cut off with "...". */
 .news-strip-item span { overflow: visible; text-overflow: clip; white-space: nowrap; }
 .page .news-strip { max-width: 100%; }
-/* Narrow computers (901-1100px): the tags would wrap onto a second line
-   beside the icon, so the card leaves them out; its line says the same. */
-@media (min-width: 901px) and (max-width: 1100px) {
-  .page .app-card .tags { display: none; }
-}
-/* "Tap to see" under each card's screen on a phone, so it's clear the
-   screen opens bigger (Learn more). */
-.app-shot-cue { display: none; }
-@media (max-width: 720px) {
-  .page .app-card .app-shot {
-    display: flex; flex-direction: column; align-items: center; gap: 4px; height: auto; overflow: visible;
-    border: 0; border-radius: 0; box-shadow: none; line-height: 1;
-  }
-  .page .app-card .app-shot img {
-    width: 54px; height: 90px; border-radius: 8px;
-    border: 1.5px solid color-mix(in srgb, var(--accent) 65%, transparent);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 35%, transparent), 0 10px 26px rgba(0, 0, 0, .55);
-  }
-  .page .app-card .app-shot::after { right: 5px; bottom: 23px; }
-  .page .app-card .app-shot .app-shot-cue { display: block; font: 600 10.5px/1.2 var(--body); color: var(--muted); white-space: nowrap; letter-spacing: .01em; text-decoration: none; }
-  .page .app-card .app-shot { text-decoration: none; }
-}
-@media (max-width: 360px) {
-  .page .app-card .app-shot img { width: 48px; height: 80px; }
-}
 /* The Projects tile's line breaks only at its dots. */
 .page .fact-part { white-space: nowrap; }
 
 /* ---------- 1.25.0: what's ready first, the picture edge to edge, a screen viewer ---------- */
-/* "Ready today": Genesis and Orbyt, on a phone's first screen, above the
-   three apps in development. A computer's one-screen page has them in its
-   bottom row already. */
-.ready-today, .apps-k { display: none; }
 .project-sum { color: var(--muted); margin: 0 0 14px; font-size: 14.5px; }
 /* The screen viewer: the two screens as big as the window allows, side by
    side on a computer, one at a time (swipe) on a phone. */
@@ -1179,28 +989,8 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
     -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
     mask-image: linear-gradient(to bottom, #000 72%, transparent);
   }
-  .ready-today { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 2px 0 12px; }
-  .ready-k, .apps-k {
-    display: block; grid-column: 1 / -1; margin: 0; font: 600 11px/1.2 var(--head); letter-spacing: 0.22em;
-    text-transform: uppercase; color: var(--cyan);
-  }
-  .apps-k { margin: 4px 0 -2px; color: var(--muted); }
-  .ready-tile {
-    position: relative; display: grid; gap: 2px; min-height: 58px; padding: 9px 26px 9px 12px; border-radius: 14px;
-    text-decoration: none; color: var(--text); background: rgba(8, 14, 36, .82);
-    border: 1px solid color-mix(in srgb, var(--rc) 60%, transparent);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--rc) 18%, transparent);
-  }
-  .ready-genesis { --rc: #fbbf24; }
-  .ready-orbyt { --rc: #a78bfa; }
-  .ready-appvault { --rc: #f5c84b; }
-  .ready-tile b { font: 700 16px/1.2 var(--head); color: var(--rc); }
-  .ready-tile span { font-size: 12.5px; line-height: 1.3; color: var(--muted); }
-  .ready-tile i { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--rc); }
-  /* AppVault (1.32.0): a slim third tile across both columns. */
-  .ready-appvault { grid-column: 1 / -1; min-height: 0; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 8px; }
-  /* Genesis and Orbyt are once each on a phone's tiles: in "Ready today"
-     (and Genesis's start form is the main button, 1.28.0). */
+  /* Genesis, Orbyt and AppVault are once each on a phone: their cards
+     (1.33.0), and Genesis's start form is the main button (1.28.0). */
   .page .facts > li:has(> .fact-genesis), .page .facts > li:has(> .fact-orbyt) { display: none; }
   .page .facts > li:has(> .fact-appvault) { display: none; }
   .shot-viewer .sheet-card { padding: 18px 0 16px; max-height: calc(100dvh - 24px); }
@@ -1217,13 +1007,6 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
   .viewer-swipe { display: inline; }
   .shot-viewer .eyebrow { letter-spacing: 0.16em; padding-right: 40px; }
 }
-@media (max-width: 360px) {
-  .ready-tile { padding: 8px 26px 8px 10px; }
-  .ready-tile i { right: 9px; }
-  .ready-tile b { font-size: 15px; }
-  .ready-tile span { font-size: 12px; }
-}
-
 /* ---------- 1.27.0 ---------- */
 /* A computer: room between the bar and "Welcome to MTRX Horizyn" (it sat
    6 px under the bar at 1440x900, and touched it at 1280x720). The words
@@ -1238,36 +1021,6 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
    row, the main one a little wider. */
 @media (max-width: 720px) {
   .page .cta-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-}
-/* A computer's hero has "Ready today" too: Genesis, Orbyt and AppVault, one
-   line under the headline (the label, then three slim tiles), sized like the words
-   to the hero's room (cqh), so the one-screen page still fits. */
-@media (min-width: 721px) {
-  .ready-today { display: flex; flex-wrap: wrap; align-items: center; gap: 6px clamp(8px, 2.4cqh, 12px); margin: 0 0 clamp(6px, 4.5cqh, 22px); }
-  .ready-k {
-    margin: 0 2px 0 0; font: 600 clamp(9.5px, 3cqh, 11.5px)/1.2 var(--head); letter-spacing: 0.22em;
-    text-transform: uppercase; color: var(--cyan);
-  }
-  .ready-tile {
-    position: relative; display: inline-flex; align-items: baseline; gap: 8px;
-    padding: clamp(4px, 1.6cqh, 8px) 32px clamp(4px, 1.6cqh, 8px) 13px; border-radius: 999px;
-    text-decoration: none; color: var(--text); background: rgba(8, 14, 36, .78); white-space: nowrap;
-    border: 1px solid color-mix(in srgb, var(--rc) 60%, transparent);
-    box-shadow: 0 0 16px color-mix(in srgb, var(--rc) 16%, transparent);
-    transition: background .15s ease, transform .15s ease;
-  }
-  .ready-tile:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--rc) 12%, rgba(8, 14, 36, .9)); }
-  .ready-tile:hover span { color: var(--text); }
-  .ready-tile:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
-  .ready-genesis { --rc: #fbbf24; }
-  .ready-orbyt { --rc: #a78bfa; }
-  .ready-appvault { --rc: #f5c84b; }
-  .ready-tile b { font: 700 clamp(13px, 4cqh, 15px)/1.2 var(--head); color: var(--rc); }
-  .ready-tile span { font-size: clamp(11.5px, 3.4cqh, 13px); line-height: 1.2; color: var(--muted); }
-  .ready-tile i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--rc); }
-  /* 1.32.0: with AppVault there are three, so on a computer each tile says
-     only its name (as on a tablet) and the three keep one line. */
-  .ready-tile span { display: none; }
 }
 /* Its room comes from the "New" strip where the screen is not tall (the
    bell has the news), and Genesis and Orbyt are once each, as on a phone:
@@ -1288,10 +1041,9 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
   .page .about:has(.fact-genesis) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); padding: 10px 16px; }
   .page .about:has(.fact-genesis) .about-side { display: block; }
 }
-/* Tablets: the hero's words have half the width, so the tiles say only
-   their names, and the two buttons sit closer, on one line. */
+/* Tablets: the hero's words have half the width, so the two buttons sit
+   closer, on one line. */
 @media (min-width: 721px) and (max-width: 900px) {
-  .ready-tile span { display: none; }
   .page .cta-row { gap: 10px; }
 }
 /* Learn more: the close button has its own room, so it no longer crowds
@@ -1311,6 +1063,132 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
   .learn .learn-head .eyebrow { letter-spacing: 0.14em; }
 }
 
-/* 1.30.0: an app card's name opens its simple page (/apps/<app>). */
-.app-head h2 .app-title { color: inherit; text-decoration: none; }
-.app-head h2 .app-title:hover, .app-head h2 .app-title:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- 1.33.0: the apps as one even family ---------- */
+/* Every app on the same card: the same size, the same quiet panel and thin
+   border, the same type and the same two buttons. Its icon, and a faint
+   tint from the icon's corner (the same strength for every app), are the
+   only colour; the status line ("Ready today" or "In development") is the
+   one difference, and it is calm. The cards come in groups by who they are
+   for: builders (the three that work today), businesses, families. */
+.page .apps {
+  --apps-gap: clamp(14px, 1.4vw, 22px);
+  flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px var(--apps-gap);
+}
+.page .app-group {
+  --cols: 3;
+  grid-column: span var(--cols); display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--apps-gap); row-gap: 10px; align-content: start;
+}
+.page .app-group-2 { --cols: 2; }
+.page .app-group-1 { --cols: 1; }
+.page .apps-k {
+  grid-column: 1 / -1; margin: 0; font: 600 11.5px/1.2 var(--head); letter-spacing: 0.22em;
+  text-transform: uppercase; color: var(--muted);
+}
+.page .app-card {
+  --accent: var(--cyan);
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "icon name" "lede lede" "acts acts"; align-items: center; gap: 12px 14px;
+  padding: 18px; border-radius: var(--radius); border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 90% at 0 0, color-mix(in srgb, var(--accent) 7%, transparent), transparent 55%),
+    rgba(8, 15, 40, 0.8);
+  transition: border-color .2s ease;
+}
+.page .app-card:hover, .page .app-card:focus-within { border-color: var(--line-strong); }
+.page .accent-genesis { --accent: #fbbf24; }
+.page .accent-orbyt { --accent: #2dd4bf; }
+.page .accent-appvault { --accent: #f5c84b; }
+.page .accent-cyberlogix { --accent: #3b8bff; }
+.page .accent-omniarmor { --accent: #a66bff; }
+.page .accent-rankup { --accent: #2ee59d; }
+.page .app-icon {
+  grid-area: icon; width: 44px; height: 44px; border-radius: 12px; overflow: hidden;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.page .app-icon img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.page .app-name { grid-area: name; min-width: 0; display: grid; justify-items: start; gap: 5px; }
+.page .app-card h3 { margin: 0; font: 600 17px/1.2 var(--head); letter-spacing: 0; }
+.page .app-title { color: var(--text); text-decoration: none; }
+.page .app-title:hover, .page .app-title:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.page .app-status {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 2px 9px 2px 7px; border-radius: 999px;
+  font: 500 11.5px/1.4 var(--body); color: var(--muted); border: 1px solid var(--line); white-space: nowrap;
+}
+.page .app-status::before {
+  content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; box-sizing: border-box;
+  border: 1.5px solid var(--faint);
+}
+.page .app-status.is-ready { color: var(--text); }
+.page .app-status.is-ready::before { border-color: var(--cyan); background: var(--cyan); }
+/* Two lines' room for every line, so every card is the same height. */
+.page .app-lede { grid-area: lede; margin: 0; font-size: 14px; line-height: 1.45; min-height: 2.9em; color: #cdd6f0; }
+.page .card-actions { grid-area: acts; display: flex; gap: 8px; }
+.page .btn-card {
+  flex: 1 1 0; min-width: 0; justify-content: center; min-height: 38px; padding: 0 12px; gap: 8px;
+  font-size: 13.5px; white-space: nowrap; color: var(--text);
+}
+.page .btn-card-main { background: rgba(96, 140, 255, 0.14); border-color: rgba(120, 160, 255, 0.42); }
+.page .btn-card-main:hover { background: rgba(96, 140, 255, 0.22); border-color: var(--cyan); }
+.page .btn-card-alt { background: transparent; border-color: var(--line); color: var(--muted); }
+.page .btn-card-alt:hover { color: var(--text); border-color: var(--line-strong); }
+.page .btn-card .arrow { color: var(--cyan); }
+
+/* A computer scrolls now: six cards and the hero on one screen would be
+   crammed. The first screen is the hero and the first row of cards, whole,
+   with the next headings just showing under it; the hero takes what that
+   leaves (its words size themselves to it, cqh). The bottom of the screen
+   keeps room for Pilot's corner, and the sides are at least as wide as the
+   tucked-away robot (--pad), so wherever the page is scrolled the robot
+   sits in a bottom corner beside the cards, never on one or over the logo.
+   --first-row: the top bar (as tall as the logo, plus its padding and
+   border), the gap, a group's heading and its cards (each card is the same
+   height: see .app-lede), and Pilot's room. */
+@media (min-width: 721px) {
+  body:has(> .page), html:has(> body > .page) { height: auto; overflow: visible; }
+  .page {
+    height: auto; min-height: 100vh; min-height: 100dvh; overflow: visible; overflow-x: clip;
+    --pad: max(58px, clamp(16px, 3.7vw, 64px));
+    --first-row: calc(clamp(42px, 3.6vw, 56px) + 2 * clamp(6px, 1vh, 10px) + 1px
+      + clamp(18px, 2.6vh, 30px) + 24px + 190px + 60px);
+  }
+  .page main { flex: none; gap: clamp(18px, 2.6vh, 30px); padding-bottom: clamp(18px, 3vh, 32px); }
+  .page .hero { flex: none; height: max(340px, calc(100vh - var(--first-row))); height: max(340px, calc(100dvh - var(--first-row))); }
+  .page .lede { max-width: 520px; }
+}
+/* A short window: the hero sizes itself by its words. */
+@media (min-width: 721px) and (max-height: 540px) {
+  .page .hero { height: auto; }
+}
+/* Tablets: the hero as tall as its words (a tall window left it mostly
+   empty sky), and one card a row, the buttons at its end. */
+@media (min-width: 721px) and (max-width: 900px) {
+  .page .hero { height: auto; container-type: normal; padding-bottom: 8px; }
+  .page .hero-copy { max-width: 52%; }
+  .page .apps { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
+  .page .app-group { grid-column: auto; grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .page .app-card {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 240px);
+    grid-template-areas: "icon name acts" "icon lede acts"; gap: 4px 14px; padding: 14px 16px;
+  }
+  .page .app-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .page .app-lede { min-height: 0; font-size: 13px; }
+  .page .btn-card { padding: 0 10px; font-size: 13px; gap: 6px; }
+}
+/* Phones: the cards stacked, both buttons across each one, big enough
+   for a thumb. The space above each group (more than Pilot's 44 px handle
+   and its 12 px step) leaves the handle room at the edge between the cards,
+   so it never covers one. */
+@media (max-width: 720px) {
+  .page .apps { grid-template-columns: minmax(0, 1fr); row-gap: 44px; margin-top: 8px; }
+  .page .app-group { grid-column: auto; grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .page .app-card { padding: 14px; gap: 10px 12px; }
+  .page .app-card h3 { font-size: 16px; }
+  .page .app-lede { font-size: 13.5px; }
+  .page .btn-card { min-height: 44px; font-size: 13.5px; }
+}
+@media (max-width: 340px) {
+  .page .app-card { padding: 12px; }
+  .page .btn-card { padding: 0 8px; font-size: 12.5px; gap: 6px; }
+}

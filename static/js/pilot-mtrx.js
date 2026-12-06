@@ -129,11 +129,12 @@
     : LEARN[a.key] ? `[${words(a.name)}](${LEARN[a.key]})` : words(a.name));
 
   // Home's "What's ready today?" (1.22.0): what works today first (this
-  // site's own tools, and any app that's open), then what's coming.
+  // site's own tools, AppVault too since 1.33.0, and any app that's open),
+  // then what's coming.
   function readyAnswer() {
     const open = APPS.filter((a) => a.open);
     const coming = APPS.filter((a) => !a.open);
-    const ready = ["[Genesis](/genesis) (free)", "[Orbyt](/orbyt)", ...open.map(appLink)];
+    const ready = ["[Genesis](/genesis) (free)", "[Orbyt](/orbyt)", "[AppVault](/appvault)", ...open.map(appLink)];
     const list = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}`);
     let text = `**Ready today:** ${list([...ready, "Pilot"])}.`;
     if (coming.length) {
@@ -146,7 +147,7 @@
     const paidReview = d.review === "on";
     const free = `**Free:** Genesis${pro ? " (Genesis Pro is an optional paid extra)" : ""}, showing your project on Orbyt`
       + `${paidReview ? " (a Pitch Review is an optional paid extra)" : ""}, and answers like this one from Pilot.`;
-    return `${text}\n\n${free}\n\nGenesis turns your idea into a plan, Orbyt is where you show it to investors and partners (or work with us), and Pilot (me) answers questions.`;
+    return `${text}\n\n${free}\n\nGenesis turns your idea into a plan, Orbyt is where you show it to investors and partners (or work with us), AppVault is where builders sell finished apps, and Pilot (me) answers questions.`;
   }
 
   // Home's "Which app fits me?" (1.22.0): a three-way chooser from the site's
@@ -302,7 +303,7 @@
     + "- **Pilot** (me): answers like this one stay on your device. With your own AI key, what you send goes straight from this browser to the AI company you chose, never to us.\n\n"
     + "[Read the privacy page](/privacy)";
   const MADE = "**MTRX Horizyn** made this site: a small independent software company, and the parent company of "
-    + "RankUp, CyberLogix AI and OmniArmor.ai. It made Genesis, Orbyt and me, Pilot, too.\n\n"
+    + "RankUp, CyberLogix AI and OmniArmor.ai. It made Genesis, Orbyt, AppVault and me, Pilot, too.\n\n"
     + "[About MTRX Horizyn](/#company), or [write to us in Orbyt](/orbyt).";
   const PILOT_TEXT = "I'm **Pilot**, the helper in the corner of every MTRX Horizyn page.\n\n"
     + "- **With no key**, I answer questions about this site, Genesis, Orbyt and the apps, right here: nothing you type leaves this browser.\n"
@@ -463,9 +464,11 @@
     const names = APPS.map((a) => words(a.name));
     const list = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
     const open = APPS.filter((a) => a.open).length;
+    // 1.33.0: the page's cards, in its order: for builders (ready today),
+    // then the apps for businesses and families.
     return "**This is MTRX Horizyn's home page.**\n\n"
-      + "- **Ready today:** [Genesis](/genesis) turns your idea into a plan, free, and [Orbyt](/orbyt) is where you show it to investors and partners, or work with us.\n"
-      + (names.length ? `- **The apps:** ${list(names)}${open === APPS.length ? ", open now" : open ? "" : ", all in development"}. Each card has **Learn more**, with pictures from its demo.\n` : "")
+      + "- **For builders, ready today:** [Genesis](/genesis) turns your idea into a plan, free, [Orbyt](/orbyt) is where you show it to investors and partners, or work with us, and [AppVault](/appvault) is where builders sell finished apps.\n"
+      + (names.length ? `- **For businesses and families:** ${list(names)}${open === APPS.length ? ", open now" : open ? "" : ", all in development"}. Each card has **What it does**.\n` : "")
       + (early ? "- **Get early access** to hear the day each app opens.\n" : "")
       + "- **At the bottom:** About us, and Projects (everything MTRX Horizyn is making).\n\n"
       + "The quickest start: [Start my idea](/genesis#new), free.";
@@ -799,7 +802,8 @@
     // away beside them). On Orbyt, each path card's arrow (1.19.0: on a
     // phone it tucked over Partner's arrow, a big card being cheap to cover).
     // 1.28.0: on the home page the app cards (RankUp's is on a phone's first
-    // screen) and the Projects tile; on Genesis each day of the spark week
+    // screen) and the Projects tile (1.33.0: all six apps share that card,
+    // .app-card, so the one selector keeps the robot off every one); on Genesis each day of the spark week
     // with its letter; on Orbyt the three steps and the section headings.
     // 1.29.0: Orbyt's "Our apps" heading and the line under it (named, as
     // well as their block), the Kitchen Safety Bundle card and each app's

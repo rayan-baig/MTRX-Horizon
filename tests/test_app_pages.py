@@ -45,11 +45,12 @@ def test_genesis_and_orbyt_look_different_and_open_for_real_first(client):
 
 def test_the_home_page_opens_the_simple_page_first(client):
     page = client.get("/").text
-    for key in ("rankup", "cyberlogix", "omniarmor"):
+    # 1.33.0: all six apps have the same card, each name to its simple page.
+    for key in ("genesis", "orbyt", "appvault", "rankup", "cyberlogix", "omniarmor"):
         card = page.split(f'data-app="{key}"', 1)[1].split("</article>", 1)[0]
         assert f'<a class="app-title" href="/apps/{key}">' in card
+        assert f'href="/apps/{key}" aria-label="What ' in card
     assert 'class="fact fact-genesis" href="/apps/genesis"' in page
-    assert 'class="ready-tile ready-genesis" href="/apps/genesis"' in page
     assert '<a href="/apps">Apps</a>' in page
 
 

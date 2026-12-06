@@ -34,7 +34,8 @@ const answer = (config, label) => {
 
 test("home: \"What's ready today?\" says what works today, then what's coming, with links", () => {
   const text = answer(mount("/", { apps: APPS, early: "on" }), "What's ready today?");
-  assert.match(text, /^\*\*Ready today:\*\* \[Genesis\]\(\/genesis\) \(free\), \[Orbyt\]\(\/orbyt\), and Pilot\./);
+  // 1.33.0: AppVault works today too, as its card on the page says.
+  assert.match(text, /^\*\*Ready today:\*\* \[Genesis\]\(\/genesis\) \(free\), \[Orbyt\]\(\/orbyt\), \[AppVault\]\(\/appvault\), and Pilot\./);
   assert.match(text, /\*\*Coming:\*\* \[RankUp\]\(\/#learn-rankup\), \[CyberLogix AI\]\(\/#learn-cyberlogix\), \[OmniArmor\.ai\]\(\/#learn-omniarmor\)\./);
   assert.match(text, /\[Get early access\]\(\/#early-access\)/);
   // The old answer led with "None is open yet", as if nothing worked today.
@@ -44,7 +45,7 @@ test("home: \"What's ready today?\" says what works today, then what's coming, w
   const one = JSON.parse(APPS);
   one[1] = { ...one[1], open: true, url: "https://cyberlogix.example" };
   const opened = answer(mount("/", { apps: JSON.stringify(one), early: "on" }), "What's ready today?");
-  assert.match(opened, /\[Orbyt\]\(\/orbyt\), \[CyberLogix AI\]\(https:\/\/cyberlogix\.example\), and Pilot\./);
+  assert.match(opened, /\[AppVault\]\(\/appvault\), \[CyberLogix AI\]\(https:\/\/cyberlogix\.example\), and Pilot\./);
   assert.match(opened, /\*\*Coming:\*\* \[RankUp\]\(\/#learn-rankup\), \[OmniArmor\.ai\]\(\/#learn-omniarmor\)\./);
 });
 
@@ -324,6 +325,11 @@ test("\"Explain this page\" answers at once with no key on Home, Genesis and Orb
   assert.match(mount("/genesis", data, { screen: () => ({ view: "one project", project: "Paw Board" }) }).welcomePills[2].answer({ label: "Explain this page" }),
     /^You're looking at \*\*Paw Board\*\*/);
   assert.match(mount("/orbyt", data).welcomePills[2].answer({ label: "Explain this page" }), /\*\*Pitch Review:\*\* optional \$19 feedback before you publish/);
+  // 1.33.0: Home's summary follows its cards: builders (with AppVault), then businesses and families.
+  const home = mount("/", data).welcomePills[2].answer({ label: "Explain this page" });
+  assert.match(home, /\*\*For builders, ready today:\*\* \[Genesis\]\(\/genesis\).*\[Orbyt\]\(\/orbyt\).*\[AppVault\]\(\/appvault\)/);
+  assert.match(home, /\*\*For businesses and families:\*\* RankUp, CyberLogix AI and OmniArmor\.ai, all in development\./);
+  assert.doesNotMatch(home, /pictures from its demo/);
   // With a key, the AI explains the screen (read when the window is built).
   let given = null;
   const window = { Pilot: { mount: (c) => { given = c; }, ready: () => true }, location: { pathname: "/" } };

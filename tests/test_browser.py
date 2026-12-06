@@ -747,7 +747,9 @@ def test_pilot_is_findable_on_the_first_phone_screen_without_scrolling(site, bro
     context.close()
 
 
-@pytest.mark.parametrize("width,path", [(1024, "/orbyt"), (1024, "/genesis"), (1180, "/genesis")])
+# 1.33.0: and the home page, which scrolls on a computer now: the robot sits
+# beside the cards, never on one.
+@pytest.mark.parametrize("width,path", [(1024, "/orbyt"), (1024, "/genesis"), (1180, "/genesis"), (1024, "/"), (1280, "/")])
 def test_pilot_on_a_computer_never_touches_a_link_or_parks_over_the_header(site, browser, width, path):
     """Core 1.4.2 (round-8 review): at 1024 px it tucked top right over
     Orbyt's header links and stayed; on Genesis at 1024-1180 px it touched
@@ -772,6 +774,36 @@ def test_pilot_on_a_computer_never_touches_a_link_or_parks_over_the_header(site,
     else:
         h = page.evaluate(_HANDLE)
         assert h and not h["under"], h
+    context.close()
+
+
+@pytest.mark.parametrize("width,height", [(1280, 800), (1024, 768), (1440, 900)])
+def test_pilot_on_a_computer_never_covers_a_home_app_card(site, browser, width, height):
+    """1.33.0: the home page scrolls on a computer now, with six even app
+    cards. At the top it rests in a bottom corner (not over the logo), and
+    wherever the page is scrolled the robot, shown, never covers a card or a
+    link; hidden, its handle covers nothing."""
+    context = browser.new_context(viewport={"width": width, "height": height})
+    page = _pilot_page(context, f"{site}/")
+    over = """() => { const l = document.querySelector('.pilot-launcher').getBoundingClientRect();
+      return [...document.querySelectorAll('.app-card')].filter(c => { const b = c.getBoundingClientRect();
+        return Math.min(b.right, l.right) - Math.max(b.left, l.left) > 0 && Math.min(b.bottom, l.bottom) - Math.max(b.top, l.top) > 0; })
+        .map(c => c.dataset.app); }"""
+    r = page.evaluate(_ROBOT)
+    assert not r["hidden"] and r["corner"][0] == "b", r
+    height_left = page.evaluate("document.documentElement.scrollHeight - innerHeight")
+    assert height_left > 0, "the page scrolls"
+    for y in [0] + list(range(150, height_left + 150, 150)):
+        page.evaluate(f"window.scrollTo(0, {min(y, height_left)})")
+        page.wait_for_timeout(900)
+        r = page.evaluate(_ROBOT)
+        if r["hidden"]:
+            page.wait_for_timeout(2300)
+            h = page.evaluate(_HANDLE)
+            assert h is None or not h["under"], (y, h)
+            continue
+        assert not r["under"], (y, r)
+        assert page.evaluate(over) == [], (y, r)
     context.close()
 
 

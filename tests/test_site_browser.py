@@ -106,10 +106,10 @@ def test_orbyt_cards_line_up_and_the_bundle_bar_has_room(site, browser):
     context.close()
 
 
-def test_home_new_strip_and_tags_are_never_cut_or_wrapped(site, browser):
-    """Computers: the "New" strip's headline shows whole; each card's tags
-    are one line, or left out at 901-1100px. A phone: "Tap to see" under
-    each card's small screen."""
+def test_home_new_strip_is_never_cut_or_wrapped(site, browser):
+    """Computers: the "New" strip's headline shows whole. (1.33.0: the cards'
+    tags and small screens are gone; test_home_app_cards_are_one_even_family
+    checks the cards.)"""
     # 1.28.0: the strip shows where the screen is tall enough (over 940 px);
     # shorter, "Ready today" takes its room.
     for width in (1024, 1100, 1180, 1280, 1440):
@@ -119,20 +119,8 @@ def test_home_new_strip_and_tags_are_never_cut_or_wrapped(site, browser):
         strip = page.eval_on_selector(".news-strip-item span", "s => [s.scrollWidth, s.clientWidth, s.getBoundingClientRect().right]")
         assert strip[0] <= strip[1] + 1, (width, strip)
         assert strip[2] <= width, (width, strip)
-        tags = page.eval_on_selector_all(".app-card .tags", """t => t.map(x => getComputedStyle(x).display === 'none' ? 0
-            : Math.round(x.getBoundingClientRect().height / parseFloat(getComputedStyle(x).lineHeight)))""")
-        assert all(n <= 1 for n in tags), (width, tags)
-        if width <= 1100:
-            assert tags == [0, 0, 0], (width, tags)
+        assert page.evaluate("() => document.documentElement.scrollWidth") <= width
         context.close()
-    context = _phone(browser)
-    page = context.new_page()
-    page.goto(f"{site}/", wait_until="load")
-    cues = page.eval_on_selector_all(".app-shot", """s => s.map(a => {
-        const img = a.querySelector('img').getBoundingClientRect(), cue = a.querySelector('.app-shot-cue');
-        return [cue.textContent, getComputedStyle(cue).display, Math.round(cue.getBoundingClientRect().top - img.bottom)]; })""")
-    assert all(c[0] == "Tap to see" and c[1] != "none" and 0 <= c[2] <= 8 for c in cues), cues
-    context.close()
 
 
 # ---------------------------------------------------------------- 1.25.0 (round 9)
@@ -142,31 +130,32 @@ def _box(page, selector):
 
 
 def test_home_phone_leads_with_what_is_ready_and_the_picture_runs_edge_to_edge(site, browser):
-    """375x667, 375x812 and 320x568: "Ready today" (Genesis and Orbyt) is
-    whole on the first screen, above the apps in development; the hero
-    picture is the full width of the screen (no hard-edged band); nothing
-    scrolls sideways."""
+    """375x667, 375x812 and 320x568: what works today leads (1.33.0: the
+    builders' cards, Genesis first, its name on the first screen, above the
+    apps in development); the hero picture is the full width of the screen
+    (no hard-edged band); nothing scrolls sideways."""
     for width, height in ((375, 667), (375, 812), (320, 568)):
         context = browser.new_context(viewport={"width": width, "height": height}, is_mobile=True, has_touch=True)
         page = context.new_page()
         page.goto(f"{site}/", wait_until="load")
-        ready = _box(page, ".ready-today")
-        assert ready["bottom"] <= height, (width, height, ready)
-        assert ready["bottom"] < _box(page, ".app-card")["top"], (width, height)
+        page.evaluate("document.fonts.ready")
+        first = _box(page, '.app-card[data-app="genesis"] .app-title')
+        assert first["bottom"] <= height, (width, height, first)
+        assert _box(page, '[data-group="builders"]')["bottom"] < _box(page, '.app-card[data-status="dev"]')["top"], (width, height)
         art = _box(page, ".hero-art")
         assert abs(art["left"]) < 1 and abs(art["width"] - width) < 1, (width, art)
         assert page.evaluate("() => document.documentElement.scrollWidth") <= width
         context.close()
 
 
-def test_tap_to_see_opens_the_screens_big(site, browser):
-    """A phone: tapping a card's small screen opens the viewer with the
-    screen nearly the window's width, not the Learn more card; Learn more
-    still opens the card, and × closes the viewer."""
+def test_see_screens_opens_the_screens_big(site, browser):
+    """A phone: a card's "See screens" opens the viewer with the screen
+    nearly the window's width, not the Learn more card; Learn more still
+    opens the card, and × closes the viewer."""
     context = _phone(browser)
     page = context.new_page()
     page.goto(f"{site}/", wait_until="load")
-    page.click('.app-card[data-app="rankup"] .app-shot')
+    page.click('.app-card[data-app="rankup"] .app-screens')
     page.wait_for_selector("#shot-rankup:target")
     page.wait_for_function("() => document.querySelector('#shot-rankup img').complete")
     img = _box(page, "#shot-rankup .viewer-row img")
@@ -484,18 +473,23 @@ def test_orbyt_first_buttons_show_whole_on_a_small_phone(site, browser):
 
 def test_home_on_a_computer_has_room_under_the_bar(site, browser):
     """"Welcome to MTRX Horizyn" sat 6 px under the bar at 1440x900 and
-    touched it at 1280x720. Now there's room, and the one-screen page still
-    fits (no scrolling on a computer)."""
-    for width, height in ((1440, 900), (1280, 720), (1024, 768)):
+    touched it at 1280x720. Now there's room. 1.33.0: the page scrolls on a
+    computer too (six even cards would be crammed on one screen); the first
+    screen is the hero and the first row of cards, whole, with room under
+    it for Pilot's corner, and nothing scrolls sideways."""
+    for width, height in ((1440, 900), (1280, 800), (1280, 720), (1024, 768)):
         context = _computer(browser, width, height)
         page = context.new_page()
         page.goto(f"{site}/", wait_until="load")
         page.evaluate("document.fonts.ready")
         at = page.evaluate("""() => ({ bar: document.querySelector('.topbar').getBoundingClientRect().bottom,
           eyebrow: document.querySelector('.hero .eyebrow').getBoundingClientRect().top,
-          tall: document.documentElement.scrollHeight, view: innerHeight })""")
+          cards: [...document.querySelectorAll('[data-group="builders"] .app-card')].map(c => Math.round(c.getBoundingClientRect().bottom)),
+          wide: document.documentElement.scrollWidth, view: innerHeight })""")
         assert at["eyebrow"] - at["bar"] >= 12, (width, at)
-        assert at["tall"] <= at["view"], (width, at)
+        assert len(at["cards"]) == 3 and len(set(at["cards"])) == 1, (width, at)
+        assert at["cards"][0] <= at["view"] - 56, (width, at)
+        assert at["wide"] <= width, (width, at)
         context.close()
 
 
@@ -505,9 +499,9 @@ def test_home_main_button_is_start_my_idea_and_a_computer_shows_ready_today(site
     """Phones (320, 375x667, 375x812) and computers: the main (filled)
     button is "Start my idea (free)", to Genesis's start form, with early
     access (or the apps) the outline button beside it; both whole, on one
-    row on a phone. A computer's hero has "Ready today" (Genesis and
-    Orbyt) under the headline, its words fit the hero, and Genesis and
-    Orbyt are not repeated in the bottom row."""
+    row on a phone. A computer's hero words fit the hero, and Genesis and
+    Orbyt are not repeated in the bottom row (1.33.0: their cards, "Ready
+    today", come first, right under the hero, all on one line)."""
     for width, height in ((320, 568), (375, 667), (375, 812)):
         context = browser.new_context(viewport={"width": width, "height": height}, is_mobile=True, has_touch=True)
         page = context.new_page()
@@ -529,17 +523,60 @@ def test_home_main_button_is_start_my_idea_and_a_computer_shows_ready_today(site
         at = page.evaluate("""() => {
           const hero = document.querySelector('.hero'), copy = document.querySelector('.hero-copy');
           const first = document.querySelector('.hero .cta-row .btn');
-          const tiles = [...document.querySelectorAll('.ready-tile')].map(t => t.getBoundingClientRect());
+          const tiles = [...document.querySelectorAll('.app-card[data-status="ready"]')].map(t => t.getBoundingClientRect());
           return { hero: hero.getBoundingClientRect().height, copy: copy.scrollHeight,
-            ready: getComputedStyle(document.querySelector('.ready-today')).display,
+            ready: [...document.querySelectorAll('[data-group="builders"] .app-status')].map(x => x.textContent),
             tilesTop: tiles.map(t => Math.round(t.top)), first: first.firstChild.textContent.trim(), primary: first.classList.contains('btn-primary'),
             facts: [...document.querySelectorAll('.facts > li')].filter(l => getComputedStyle(l).display !== 'none').map(l => (l.querySelector('.fact-k') || l).textContent.trim()),
-            tall: document.documentElement.scrollHeight, view: innerHeight }; }""")
-        assert at["ready"] != "none" and len(at["tilesTop"]) == 3 and len(set(at["tilesTop"])) == 1, (width, at)
+            wide: document.documentElement.scrollWidth, view: innerHeight }; }""")
+        assert at["ready"] == ["Ready today"] * 3 and len(at["tilesTop"]) == 3 and len(set(at["tilesTop"])) == 1, (width, at)
         assert at["first"] == "Start my idea (free)" and at["primary"], (width, at)
         assert at["copy"] <= at["hero"] + 1, (width, at)
-        assert at["tall"] <= at["view"], (width, at)
+        assert at["tilesTop"][0] < at["view"], (width, at)
+        assert at["wide"] <= width, (width, at)
         assert "Genesis" not in at["facts"] and "Orbyt" not in at["facts"] and any("Projects" in f for f in at["facts"]), (width, at)
+        context.close()
+
+
+# ---------------------------------------------------------------- 1.33.0
+
+_CARDS = """() => [...document.querySelectorAll('.app-card')].map(c => {
+  const r = c.getBoundingClientRect(), cs = getComputedStyle(c);
+  const btn = (sel) => { const b = c.querySelector(sel); if (!b) return null; const s = getComputedStyle(b), q = b.getBoundingClientRect();
+    return [s.backgroundColor, s.borderTopWidth, s.borderTopColor, s.color, s.fontSize, s.fontWeight, s.borderRadius, Math.round(q.height)]; };
+  const status = getComputedStyle(c.querySelector('.app-status')), name = getComputedStyle(c.querySelector('h3'));
+  const icon = c.querySelector('.app-icon').getBoundingClientRect();
+  return { app: c.dataset.app, w: Math.round(r.width), h: Math.round(r.height), border: cs.borderTopWidth, borderColor: cs.borderTopColor,
+    radius: cs.borderRadius, shadow: cs.boxShadow, pad: cs.padding, main: btn('.btn-card-main'), alt: btn('.btn-card-alt'),
+    status: [status.fontSize, status.borderTopWidth], name: [name.fontSize, name.fontWeight, name.fontFamily],
+    icon: [Math.round(icon.width), Math.round(icon.height)], right: r.right }; })"""
+
+
+def test_home_app_cards_are_one_even_family(site, browser):
+    """1.33.0: the six apps on one card: the same size, border, padding,
+    type, icon size and button styles at 1280 and 375 (and 1024 and 320),
+    with no glow on any of them, nothing wider than the screen, and the
+    ready ones first."""
+    for width, height, mobile in ((1280, 800, False), (1024, 768, False), (375, 812, True), (320, 568, True)):
+        context = browser.new_context(viewport={"width": width, "height": height}, is_mobile=mobile, has_touch=mobile)
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(f"{site}/", wait_until="load")
+        page.evaluate("document.fonts.ready")
+        cards = page.evaluate(_CARDS)
+        assert [c["app"] for c in cards] == ["genesis", "orbyt", "appvault", "cyberlogix", "omniarmor", "rankup"], (width, cards)
+        for key in ("w", "h", "border", "borderColor", "radius", "shadow", "pad", "main", "alt", "status", "name", "icon"):
+            assert len({repr(c[key]) for c in cards}) == 1, (width, key, [(c["app"], c[key]) for c in cards])
+        first = cards[0]
+        assert first["border"] == "1px" and first["shadow"] == "none", (width, first)
+        # The two buttons differ from each other, and each is the same on every card.
+        assert first["main"] != first["alt"] and first["main"][1] == first["alt"][1] == "1px", (width, first)
+        if mobile:
+            assert first["main"][-1] >= 44, ("big enough for a thumb", width, first)
+        assert all(c["right"] <= width for c in cards), width
+        assert page.evaluate("() => document.documentElement.scrollWidth") <= width
+        assert not errors, errors
         context.close()
 
 

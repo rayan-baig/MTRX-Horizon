@@ -3,9 +3,9 @@
 <head>
 {% include "_head.html" %}
 <title>MTRX Horizyn</title>
-<meta name="description" content="MTRX Horizyn is the parent company of RankUp, CyberLogix AI and OmniArmor.ai: software that watches, warns and motivates, so people can get on with the work that matters.">
+<meta name="description" content="MTRX Horizyn makes software that keeps people on top of what matters: Genesis, Orbyt and AppVault for builders, and, as the parent company of CyberLogix AI, OmniArmor.ai and RankUp, apps for businesses and families.">
 <meta property="og:title" content="MTRX Horizyn">
-<meta property="og:description" content="Three apps that watch, warn and motivate: RankUp, CyberLogix AI and OmniArmor.ai, from MTRX Horizyn.">
+<meta property="og:description" content="Software that keeps people on top of what matters: Genesis, Orbyt and AppVault for builders; CyberLogix AI, OmniArmor.ai and RankUp for businesses and families.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MTRX Horizyn">
 <meta property="og:url" content="{{ base }}/">
@@ -52,7 +52,7 @@
     own tools work now; the apps' items are labelled "Preview" (or "In the
     demo" where an app has a public demo). -#}
 {%- macro news_today() -%}
-<p class="news-today">{% if demo %}Each Open button opens that app's own demo, with pretend data.{% else %}Today you can plan your own idea in Genesis (free), show it to investors and partners on Orbyt, or ask Pilot.
+<p class="news-today">{% if demo %}Each Open button opens that app's own demo, with pretend data.{% else %}Today you can plan your own idea in Genesis (free), show it to investors and partners on Orbyt, sell or buy a finished app on AppVault, or ask Pilot.
   {%- if opened == 0 %} The apps are in development{% if early %}: <a href="#early-access">get early access</a>{% endif %}.{% endif %}{% endif %}</p>
 {%- endmacro -%}
 {%- macro news_list() -%}
@@ -62,15 +62,16 @@
 </ul>
 {%- endmacro -%}
 {#- The Projects tile's line, in the Projects card's own words. 1.25.0: the
-    number and the words add up ("4" is this site, with Genesis and Orbyt,
-    plus 3 apps); "Genesis & Orbyt live · 3 apps" read like 5. -#}
+    number and the words add up ("4" is this site, with Genesis, Orbyt and
+    AppVault, plus 3 apps); "Genesis & Orbyt live · 3 apps" read like 5.
+    1.33.0: AppVault is part of this site too, so the line names it. -#}
 {%- macro projects_line(plist) -%}
 {%- set site_live = plist | selectattr("status", "equalto", "Live") | list | length -%}
 {%- set apps_open = plist | selectattr("status", "equalto", "Open") | list | length -%}
 {%- set apps_dev = plist | selectattr("status", "equalto", "In development") | list | length -%}
 {%- set apps_all = apps_open + apps_dev -%}
 {%- set parts = [] -%}
-{%- if site_live %}{% set _ = parts.append("This site (Genesis & Orbyt)") %}{% endif -%}
+{%- if site_live %}{% set _ = parts.append("This site (Genesis, Orbyt & AppVault)") %}{% endif -%}
 {%- if apps_all -%}
 {%- set noun = apps_all ~ " app" ~ ("s" if apps_all != 1 else "") -%}
 {%- if not apps_open %}{% set _ = parts.append(noun ~ " in development") %}
@@ -84,7 +85,7 @@
 {%- macro projects_sum(plist) -%}
 {%- set site_live = plist | selectattr("status", "equalto", "Live") | list | length -%}
 {%- set apps_all = plist | length - site_live -%}
-{{ plist | length }} project{{ "s" if plist | length != 1 }}:{% if site_live %} this website (with Genesis and Orbyt){% endif %}{% if site_live and apps_all %} and{% endif %}{% if apps_all %} {{ apps_all }} app{{ "s" if apps_all != 1 }}{% endif %}.
+{{ plist | length }} project{{ "s" if plist | length != 1 }}:{% if site_live %} this website (with Genesis, Orbyt and AppVault){% endif %}{% if site_live and apps_all %} and{% endif %}{% if apps_all %} {{ apps_all }} app{{ "s" if apps_all != 1 }}{% endif %}.
 {%- endmacro -%}
 {%- macro count(value) -%}{{ "{:,}".format(value) if value is number else "—" }}{%- endmacro -%}
 <input type="checkbox" id="calm" class="calm-switch" aria-hidden="true" tabindex="-1">
@@ -135,10 +136,10 @@
     <div class="hero-art" role="img" aria-label="The MTRX Horizyn city under a ringed planet"></div>
     <div class="hero-copy">
       <p class="eyebrow">Welcome to MTRX Horizyn</p>
-      {#- 1.27.0: the headline says what works today (Genesis, the "Ready
-          today" tile right under it on a phone) and, honestly, where the
-          apps are: on the way until one opens. The demo has no Genesis, so
-          it keeps the line about the apps. -#}
+      {#- 1.27.0: the headline says what works today (Genesis, the first
+          card below) and, honestly, where the apps are: on the way until
+          one opens. The demo has no Genesis, so it keeps the line about the
+          apps. -#}
       {%- if demo %}
       <h1><span class="line">Three apps that watch,</span> <span class="line gradient-text">warn and motivate.</span></h1>
       {%- else %}
@@ -147,19 +148,14 @@
         {%- elif opened == total %}{{ how_many | string | capitalize }} apps, open now.
         {%- else %}More apps on the way.{% endif %}</span></h1>
       {%- endif %}
-      {#- A phone's first screen leads with what works today (1.25.0):
-          Genesis and Orbyt, then the three apps in development below.
-          1.28.0: a computer's hero has the row too. -#}
-      {% if not demo %}<div class="ready-today" aria-label="Ready today">
-        <p class="ready-k">Ready today</p>
-        <a class="ready-tile ready-genesis" href="/apps/genesis"><b>Genesis</b><span>Plan your idea, free</span><i aria-hidden="true">→</i></a>
-        <a class="ready-tile ready-orbyt" href="/apps/orbyt"><b>Orbyt</b><span>Show your project, or work with us</span><i aria-hidden="true">→</i></a>
-        <a class="ready-tile ready-appvault" href="/apps/appvault"><b>AppVault</b><span>Buy or sell apps</span><i aria-hidden="true">→</i></a>
-      </div>{% endif %}
-      <p class="lede">MTRX Horizyn is the parent company of {{ how_many }} apps, {{ apps_words }}{% if more %}, including{% else %}:{% endif %}
-        <a href="#learn-rankup">RankUp</a>, a chores game for families;
-        <a href="#learn-cyberlogix">CyberLogix AI</a>, equipment alarms for businesses; and
-        <a href="#learn-omniarmor">OmniArmor.ai</a>, compliance checklists for businesses.</p>
+      {#- 1.33.0: "Ready today" is on the app cards now (the first three
+          below), so the hero no longer has a row of its own for it. One
+          line says what the company is, then what works here today, then
+          the apps it is making, in the same order as the cards. -#}
+      <p class="lede">MTRX Horizyn makes software that keeps people on top of what matters: an idea, a fridge, a deadline, the chores.
+        {%- if not demo %} Builders can use <a href="/apps/genesis">Genesis</a>, <a href="/apps/orbyt">Orbyt</a> and <a href="/apps/appvault">AppVault</a> here today.{% endif %}
+        For businesses and families, MTRX Horizyn is the parent company of {{ how_many }} apps, {{ apps_words }}{% if more %}, including{% else %}:{% endif %}
+        <a href="#learn-cyberlogix">CyberLogix AI</a>, <a href="#learn-omniarmor">OmniArmor.ai</a> and <a href="#learn-rankup">RankUp</a>.</p>
       <div class="cta-row">
         {#- 1.28.0: the main button is what works today, Genesis, on a phone
             and a computer alike; early access (or the apps) comes second,
@@ -181,36 +177,52 @@
     </div>
   </section>
 
-  <section id="apps" class="apps" aria-label="The apps MTRX Horizyn makes">
-    {% if not demo and opened == 0 %}<p class="apps-k">In development</p>{% endif %}
-    {#- One plain line each, saying what the app does. -#}
-    {% for key, name, full, tags, lede in [
-      ("rankup", "RankUp", "RankUp", ["Families", "Chores", "Games"],
-       "Chores that turn into points and games"),
-      ("cyberlogix", "CyberLogix", "CyberLogix AI", ["Fridges", "Freezers", "Alarms"],
-       "Fridge and freezer alarms that call you"),
-      ("omniarmor", "OmniArmor", "OmniArmor.ai", ["Checklists", "Deadlines", "Records"],
-       "Safety checklists that count the deadlines"),
-    ] %}
-    <article class="app-card {{ {'rankup': 'green', 'cyberlogix': 'blue', 'omniarmor': 'violet'}[key] }}" data-app="{{ key }}">
-      <div class="app-art" aria-hidden="true"></div>
-      <div class="app-head">
-        <span class="app-icon" data-knock="{{ key }}"><img src="/static/img/{{ key }}-icon.svg" alt="{{ full }}" width="64" height="64"></span>
-        <div>
-          <h2><a class="app-title" href="/apps/{{ key }}">{{ name }}</a></h2>
-          <p class="tags">{% for t in tags %}{{ t }}{% if not loop.last %} <i>•</i> {% endif %}{% endfor %}</p>
+  {#- 1.33.0: every app on one even card: the same size, the same quiet
+      panel, the same two buttons, its own icon the only colour. Grouped by
+      who each is for, so the mix reads as one company: builders first (the
+      apps that work today), then businesses, then families. The status line
+      on each card ("Ready today" or "In development") is the one difference.
+      Each card: [key, name, line, ready?, where Open goes]. -#}
+  {%- set groups = [] -%}
+  {%- if not demo -%}
+  {%- set _ = groups.append(("builders", "For builders", [
+      ("genesis", "Genesis", "Turn your idea into a step-by-step plan, free", true, app_url('genesis')),
+      ("orbyt", "Orbyt", "Show your project to investors and partners", true, app_url('orbyt')),
+      ("appvault", "AppVault", "Buy finished apps, or sell the one you built", true, app_url('appvault'))])) -%}
+  {%- endif -%}
+  {%- set _ = groups.append(("businesses", "For businesses", [
+      ("cyberlogix", "CyberLogix AI", "Fridge and freezer alarms that call you", urls.cyberlogix | default("", true) != "", urls.cyberlogix),
+      ("omniarmor", "OmniArmor.ai", "Safety checklists that count the deadlines", urls.omniarmor | default("", true) != "", urls.omniarmor)])) -%}
+  {%- set _ = groups.append(("families", "For families", [
+      ("rankup", "RankUp", "Household chores and routines kids actually do", urls.rankup | default("", true) != "", urls.rankup)])) -%}
+  <section id="apps" class="apps" aria-label="What MTRX Horizyn makes">
+    {% for group, heading, cards in groups %}
+    <div class="app-group app-group-{{ cards | length }}" data-group="{{ group }}">
+      <h2 class="apps-k" id="apps-{{ group }}">{{ heading }}</h2>
+      {% for key, name, line, ready, href in cards %}
+      <article class="app-card accent-{{ key }}" data-app="{{ key }}" data-status="{{ 'ready' if ready else 'dev' }}" aria-labelledby="app-{{ key }}">
+        <span class="app-icon"{% if key in ("rankup", "cyberlogix", "omniarmor") %} data-knock="{{ key }}"{% endif %}><img src="/static/img/{{ key }}-icon.svg" alt="" width="44" height="44"></span>
+        <div class="app-name">
+          <h3 id="app-{{ key }}"><a class="app-title" href="/apps/{{ key }}">{{ name }}</a></h3>
+          <p class="app-status{% if ready %} is-ready{% endif %}">{{ "Ready today" if ready else "In development" }}</p>
         </div>
-      </div>
-      <p class="app-lede">{{ lede }}</p>
-      {#- A real screen from the app's own demo (pretend data). -#}
-      <a class="app-shot" href="#shot-{{ key }}" tabindex="-1" aria-hidden="true" title="See {{ full }}'s screens"><img src="/static/img/{{ key }}-screen-sm.webp" alt="" width="192" height="320" loading="lazy" decoding="async"><span class="app-shot-cue">Tap to see</span></a>
-      <div class="card-actions">
-        {% if urls[key] %}<a class="btn btn-solid" href="{{ urls[key] }}" rel="noopener" aria-label="Open {{ full }}"><span>Open<span class="app-name"> {{ name }}</span></span> <span class="arrow" aria-hidden="true">→</span></a>
-        {% elif early %}<a class="btn btn-solid ea-card-btn" href="#early-access-{{ key }}" aria-label="Get early access to {{ full }}"><span>Early access</span> <span class="arrow" aria-hidden="true">→</span></a>
-        {% else %}<span class="btn btn-solid is-soon" aria-disabled="true" title="In development"><span>In development</span></span>{% endif %}
-        <a class="btn btn-outline" href="/apps/{{ key }}" aria-label="What {{ full }} does">What it does <span class="arrow" aria-hidden="true">→</span></a>
-      </div>
-    </article>
+        <p class="app-lede">{{ line }}</p>
+        <div class="card-actions">
+          {%- if ready %}
+          <a class="btn btn-card btn-card-main" href="{{ href }}"{% if key not in ("genesis", "orbyt", "appvault") %} rel="noopener"{% endif %} aria-label="Open {{ name }}">Open <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-card btn-card-alt" href="/apps/{{ key }}" aria-label="What {{ name }} does">What it does</a>
+          {%- else %}
+          <a class="btn btn-card btn-card-main" href="/apps/{{ key }}" aria-label="What {{ name }} does">What it does <span class="arrow" aria-hidden="true">→</span></a>
+          {%- if early %}
+          <a class="btn btn-card btn-card-alt ea-card-btn" href="#early-access-{{ key }}" aria-label="Get early access to {{ name }}">Early access</a>
+          {%- else %}
+          <a class="btn btn-card btn-card-alt app-screens" href="#shot-{{ key }}" aria-label="See {{ name }}'s screens">See screens</a>
+          {%- endif %}
+          {%- endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
     {% endfor %}
   </section>
 
@@ -224,8 +236,10 @@
             <p class="tagline">One vision. Infinite possibilities.</p>
           </div>
         </div>
-        <p class="about-text">A small independent software company, and the parent company of
-          RankUp, CyberLogix AI and OmniArmor.ai: software that watches, warns and motivates.</p>
+        {#- 1.33.0: the whole company in one line, in the cards' order. -#}
+        <p class="about-text">A small independent software company that keeps people on top of what matters:
+          {% if not demo %}Genesis, Orbyt and AppVault for builders, and {% endif %}the parent company of CyberLogix AI and
+          OmniArmor.ai for businesses and RankUp for families.</p>
         <a class="btn btn-outline" href="#company">About us <span aria-hidden="true">→</span></a>
       </div>
       {#- Every tile is a link, the whole tile, to something a visitor can do
@@ -314,7 +328,7 @@
   "omniarmor": ("A restaurant's overview", "its checklist, each check with its rule", "the sample kitchen"),
 } -%}
 {%- for key, name, full, lede, points in [
-  ("rankup", "RankUp", "RankUp", "Chores that turn into points and games.", [
+  ("rankup", "RankUp", "RankUp", "Household chores and routines kids actually do.", [
     "A parent sets a chore, the child does it and snaps a photo as proof.",
     "A smart photo check gives its opinion. The parent always makes the call.",
     "Approved chores earn points, levels and arcade tokens across 15 game worlds and 24 games.",
@@ -406,14 +420,16 @@
     <a class="sheet-x" href="#" aria-label="Close">×</a>
     <p class="eyebrow">About</p>
     <h2>About MTRX Horizyn</h2>
-    <p>MTRX Horizyn is a small independent software company. It is the parent company of {{ how_many }} apps, {{ apps_words }}, and
-      each one takes a worry off someone's plate, from a family's chore list to a
-      business's freezer at 3am.</p>
+    <p>MTRX Horizyn is a small independent software company that keeps people on top of what matters.
+      {%- if not demo %} On this site, Genesis, Orbyt and AppVault help builders plan, show and sell what they make.{% endif %}
+      It is also the parent company of {{ how_many }} apps, {{ apps_words }}, and
+      each one takes a worry off someone's plate, from a business's freezer at 3am
+      to a family's chore list.</p>
     <ul class="company-apps">
       {% for key, full, what in [
-        ("rankup", "RankUp", "A chores game for families: jobs done become points, levels and games."),
         ("cyberlogix", "CyberLogix AI", "Equipment monitoring for businesses: sensors, alerts and a sealed record."),
         ("omniarmor", "OmniArmor.ai", "Compliance for businesses: the checks that apply, deadlines counted, records kept."),
+        ("rankup", "RankUp", "Chores and routines for families: kids see what's theirs to do, and the grown-ups see it done."),
       ] %}
       <li class="{{ {'rankup': 'green', 'cyberlogix': 'blue', 'omniarmor': 'violet'}[key] }}">
         <img src="/static/img/{{ key }}-icon.svg" alt="" width="36" height="36" loading="lazy">

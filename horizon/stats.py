@@ -48,7 +48,7 @@ APPS = {
 # "Open" from the day it does, so it can't say "Built" to someone who can't
 # use it yet.
 PROJECTS = [
-    {"name": "MTRX Horizyn", "kind": "This website, Genesis and Orbyt",
+    {"name": "MTRX Horizyn", "kind": "This website: Genesis, Orbyt and AppVault",
      "status": "Live", "next": "Open the three apps to the public"},
     {"key": "cyberlogix", "name": "CyberLogix AI", "kind": "Equipment monitoring",
      "next": "First real sensor reading at a test site"},

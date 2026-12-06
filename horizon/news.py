@@ -15,13 +15,13 @@ from . import hosts
 # Newest first. dot: the colour of the app it is about (see .dot in site.css).
 # href: a page of this site, or the app's Learn more card on the home page.
 NEWS = [
+    {"date": "2026-12-03", "who": "AppVault", "dot": "cyan", "source": "MTRX Horizyn 1.32.0",
+     "text": "Builders can sell the apps they finish, and buyers get each one with its own licence key.",
+     "headline": "Sell your finished app, or buy one",
+     "href": "/appvault"},
     {"date": "2026-11-22", "who": "Pilot", "dot": "violet", "source": "MTRX Horizyn 1.22.0",
      "text": "On Genesis, Pilot shows your projects and your next step straight away, read from this browser only.",
      "headline": "Your projects and next step, no key needed",
-     "href": "/genesis"},
-    {"date": "2026-11-22", "who": "Genesis", "dot": "violet", "source": "MTRX Horizyn 1.17.0",
-     "text": "Coming back? Genesis opens on your project's next step, and cheers when you tick one.",
-     "headline": "Opens on your project's next step",
      "href": "/genesis"},
     {"date": "2026-11-22", "who": "Orbyt", "dot": "blue", "source": "MTRX Horizyn 1.17.0",
      "text": "Short answers before you send: who owns your idea, and what happens next.",
@@ -62,8 +62,8 @@ def label(item: dict, open_urls: dict | None = None, demo_urls: dict | None = No
     """What a visitor can do with an app's item today (1.19.0): nothing to
     say once the app is open; "In the demo" while it has a public demo
     with pretend data; otherwise "Preview" (the app is still in
-    development). This site's own items (Genesis, Orbyt, Pilot) work today
-    and have no label."""
+    development). This site's own items (Genesis, Orbyt, AppVault, Pilot)
+    work today and have no label."""
     app = item.get("app")
     if not app or (open_urls or {}).get(app):
         return ""

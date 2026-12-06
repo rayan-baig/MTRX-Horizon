@@ -4,6 +4,29 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.33.0 (6 December 2026)
+
+**The home page shows all six apps as one even family.** Genesis, Orbyt, AppVault, CyberLogix AI,
+OmniArmor.ai and RankUp now sit on the same card: the same size, border, background, type and two
+buttons. Each keeps only its own icon and a faint tint of its colour, at the same low strength. No
+card glows and no app gets a louder button.
+
+- **Grouped by who it's for:** For builders (Genesis, Orbyt, AppVault), For businesses (CyberLogix AI,
+  OmniArmor.ai) and For families (RankUp). RankUp is described by what it does for a household: chores
+  and routines kids actually do.
+- **Ready first.** Ready apps are marked "Ready today" with **Open** and **What it does**. Apps still
+  being made follow on the same card, marked "In development", with **What it does** and **See
+  screens** (or **Early access** when it's on). The status label is the only difference.
+- **No phone previews on the cards.** The screens are still one tap away in the big viewer.
+- **The hero no longer repeats the ready apps** as chips; its line, the About tile and the company
+  sheet now tell one story: software that keeps people on top of what matters, with Genesis, Orbyt and
+  AppVault for builders and CyberLogix AI, OmniArmor.ai and RankUp for businesses and families.
+- **AppVault is no longer left out:** the Projects tile ("This site (Genesis, Orbyt & AppVault)"), the
+  phone's What's new line, the news strip (a new AppVault item) and Pilot's answers about what's ready
+  and what MTRX Horizyn made all name it. Genesis, Orbyt and AppVault have their own icons.
+- **On a computer the home page scrolls:** the first screen is the hero and the first row of cards, and
+  the rest follows below. Pilot rests beside the cards, never over one, at any scroll.
+
 ## 1.32.1 (3 December 2026)
 
 **Pilot no longer sits on a button at the very bottom of the screen.** When it checked a corner for

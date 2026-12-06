@@ -140,9 +140,12 @@ def test_every_link_to_genesis_and_orbyt_uses_their_own_address(moved):
     partners = moved["main"].get("/partners").text
     assert f'href="{ORBYT}/#partner' in partners
     home = moved["main"].get("/").text
-    # 1.30.0: the tile opens Genesis's simple page on the main site first,
-    # and that page's "Open Genesis" uses Genesis's own address.
-    assert '<a class="ready-tile ready-genesis" href="/apps/genesis">' in home
+    # 1.30.0: the card's name opens Genesis's simple page on the main site
+    # first, and that page's "Open Genesis" uses Genesis's own address.
+    # 1.33.0: the card's own Open button goes straight there too.
+    card = home.split('data-app="genesis"', 1)[1].split("</article>", 1)[0]
+    assert '<a class="app-title" href="/apps/genesis">' in card
+    assert f'class="btn btn-card btn-card-main" href="{GENESIS}/" aria-label="Open Genesis"' in card
     intro = moved["main"].get("/apps/genesis").text
     assert f'class="btn btn-solid intro-open" href="{GENESIS}/"' in intro
 

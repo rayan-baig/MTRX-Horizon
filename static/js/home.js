@@ -14,14 +14,21 @@
   const genesisLink = document.querySelector("a.nav-genesis");
   const orbytLink = document.querySelector("a.nav-vortex");
   const appvaultLink = document.querySelector("a.menu-appvault");
+  // 1.33.0: every app has the same card: its name, who it is for (the
+  // group's heading), its line, and its first button (Open, or What it does).
+  // Genesis, Orbyt and AppVault are listed below with more words to match.
   document.querySelectorAll(".app-card").forEach((card) => {
-    const name = card.querySelector("h2").textContent.trim();
-    const full = card.querySelector(".app-icon img").alt;
-    const link = card.querySelector("a.btn");
+    const title = card.querySelector(".app-title");
+    const group = card.closest(".app-group");
+    const heading = group ? group.querySelector(".apps-k") : null;
+    const lede = card.querySelector(".app-lede");
+    const link = card.querySelector(".card-actions a.btn");
+    if (!title || !card.dataset.app) return;
+    if (["genesis", "orbyt", "appvault"].includes(card.dataset.app)) return;
     items.push({
-      title: full,
-      hint: card.querySelector(".app-lede").textContent.trim(),
-      words: [name, full, card.querySelector(".tags").textContent].join(" ").toLowerCase(),
+      title: title.textContent.trim(),
+      hint: lede ? lede.textContent.trim() : "",
+      words: [title.textContent, heading ? heading.textContent : "", lede ? lede.textContent : ""].join(" ").toLowerCase(),
       href: link ? link.getAttribute("href") : "#apps",
     });
   });

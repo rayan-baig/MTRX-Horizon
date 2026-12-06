@@ -234,9 +234,10 @@ def test_projects_on_the_home_page_are_the_real_list(client):
             and f'<span class="fact-k">Projects</span><b class="fact-v">{len(stats.PROJECTS)}</b>' in page)
     # 1.25.0: the number and the words add up: this site (with Genesis and
     # Orbyt) plus 3 apps is 4. "Genesis & Orbyt live · 3 apps" read like 5.
-    assert _projects_line(page) == "This site (Genesis &amp; Orbyt) + 3 apps in development"
-    assert "Genesis &amp; Orbyt live" not in page
-    assert '<p class="project-sum">4 projects: this website (with Genesis and Orbyt) and 3 apps.</p>' in sheet
+    # 1.33.0: AppVault is part of this site too, and the line says so.
+    assert _projects_line(page) == "This site (Genesis, Orbyt &amp; AppVault) + 3 apps in development"
+    assert "Genesis &amp; Orbyt live" not in page and "This site (Genesis &amp; Orbyt)" not in page
+    assert '<p class="project-sum">4 projects: this website (with Genesis, Orbyt and AppVault) and 3 apps.</p>' in sheet
     assert "1 live, 3 in development" not in page
     assert "<span>Underway</span>" not in page
 
@@ -267,7 +268,7 @@ def test_the_projects_list_never_says_built_and_flips_at_launch(client, monkeypa
     status = dict(re.findall(r"<b>(.*?)</b>.*?<em class=\"status\">(.*?)</em>", sheet, re.S))
     assert status["CyberLogix AI"] == "Open" and status["RankUp"] == "In development"
     # The Projects tile's line changes with it.
-    assert _projects_line(client.get("/").text) == "This site (Genesis &amp; Orbyt) + 3 apps: 1 open, 2 in development"
+    assert _projects_line(client.get("/").text) == "This site (Genesis, Orbyt &amp; AppVault) + 3 apps: 1 open, 2 in development"
 
 
 def test_each_app_has_open_and_learn_more(client, monkeypatch):
@@ -580,7 +581,6 @@ def _sheet(page: str, sheet_id: str) -> str:
 
 def test_home_page_presents_mtrx_horizon_as_the_parent_company(client):
     page = client.get("/").text
-    assert "MTRX Horizyn is the parent company of RankUp, CyberLogix AI and OmniArmor.ai" in page
     hero = page.split('class="hero-copy"', 1)[1].split("</section>", 1)[0]
     assert "MTRX Horizyn is the parent company of three apps, all in development:" in hero
     # Each app is named in that first paragraph, and each name opens its card.
@@ -588,6 +588,23 @@ def test_home_page_presents_mtrx_horizon_as_the_parent_company(client):
                       ("omniarmor", "OmniArmor.ai")):
         assert f'<a href="#learn-{key}">{name}</a>' in hero
         assert "An MTRX Horizyn app" in _sheet(page, f"learn-{key}")
+    # 1.33.0: one company, one story: what it does for everyone, then what
+    # works on this site today (Genesis, Orbyt and AppVault), then the apps
+    # it is making, in the cards' order. The same in the hero, the About
+    # tile, the About card and the page's description.
+    lede = hero.split('<p class="lede">', 1)[1].split("</p>", 1)[0]
+    assert lede.startswith("MTRX Horizyn makes software that keeps people on top of what matters")
+    for key, name in (("genesis", "Genesis"), ("orbyt", "Orbyt"), ("appvault", "AppVault")):
+        assert f'<a href="/apps/{key}">{name}</a>' in lede
+    assert lede.index("AppVault") < lede.index("CyberLogix AI") < lede.index("OmniArmor.ai") < lede.index("RankUp")
+    tile = page.split('<p class="about-text">', 1)[1].split("</p>", 1)[0]
+    assert "keeps people on top of what matters" in tile
+    assert all(name in tile for name in ("Genesis", "Orbyt", "AppVault", "CyberLogix AI", "OmniArmor.ai", "RankUp"))
+    about = _sheet(page, "company")
+    assert "Genesis, Orbyt and AppVault help builders plan, show and sell what they make" in about
+    head = page.split("</head>", 1)[0]
+    for name in ("Genesis", "Orbyt", "AppVault", "CyberLogix AI", "OmniArmor.ai", "RankUp"):
+        assert name in head.split('<meta name="description"', 1)[1].split(">", 1)[0], name
     nav = page.split('class="mainnav"', 1)[1].split("</nav>", 1)[0]
     assert '<a href="#company">About</a>' in nav
 
@@ -1046,14 +1063,19 @@ def test_the_home_page_says_plainly_what_the_company_makes(client):
     assert '<h1><span class="line">Plan your idea today.</span> <span class="line gradient-text">Three apps on the way.</span></h1>' in hero
     assert "One Vision." not in hero and "Infinite Possibilities." not in hero
     # Plain lines on the cards, never vague ones; and they show on phones too.
-    for line in ("Chores that turn into points and games", "Fridge and freezer alarms that call you",
-                 "Safety checklists that count the deadlines"):
+    # 1.33.0: each says the problem it solves, in the same calm voice (RankUp
+    # too: chores and routines, for parents, not "points and games").
+    for line in ("Turn your idea into a step-by-step plan, free", "Show your project to investors and partners",
+                 "Buy finished apps, or sell the one you built", "Fridge and freezer alarms that call you",
+                 "Safety checklists that count the deadlines", "Household chores and routines kids actually do"):
         assert f'<p class="app-lede">{line}</p>' in page
     for vague in ("Secure, intelligent solutions", "Protect what matters", "advanced security"):
         assert vague not in page
+    assert "points and games" not in page.split('<section id="apps"', 1)[1].split("</section>", 1)[0]
     css = Path("static/css/site.css").read_text(encoding="utf-8")
-    phone = css.split("@media (max-width: 720px) {\n  /* A phone may scroll", 1)[1].split("\n}\n", 1)[0]
-    assert ".page .app-card .app-lede { display: block;" in phone
+    cards = css.split("/* ---------- 1.33.0:", 1)[1]
+    lede = cards.split(".page .app-lede {", 1)[1].split("}", 1)[0]
+    assert "display: none" not in lede and "min-height: 2.9em" in lede
     # No vague figures: "Global Reach" is long gone, and 1.16.0 dropped the
     # strip's "CyberLogix: built for 12" too (the CyberLogix card says it).
     assert "Global Reach" not in page and "<dt>Built for</dt>" not in page
@@ -1104,9 +1126,12 @@ def test_on_a_phone_genesis_and_orbyt_are_on_the_page_and_the_menu_fits(client):
     # 1.30.0: the tile opens Genesis's simple page first (/apps/genesis).
     assert hero.count('href="/genesis"') - strip.count('href="/genesis"') == 0
     assert hero.count('<a class="btn btn-primary btn-start" href="/genesis#new">Start my idea (free)') == 1
-    assert hero.count('<a class="ready-tile ready-genesis" href="/apps/genesis">') == 1
-    news = main.split('id="news"', 1)[1]
-    assert main.count('href="/apps/genesis"') == 2
+    # 1.33.0: Genesis's card ("Ready today") is right under the hero; the
+    # hero's line names it once, linked to its simple page.
+    assert hero.count('<a href="/apps/genesis">Genesis</a>') == 1 and "ready-tile" not in page
+    card = main.split('data-app="genesis"', 1)[1].split("</article>", 1)[0]
+    assert card.count('href="/apps/genesis"') == 2 and 'href="/genesis"' in card
+    assert main.count('href="/apps/genesis"') == 4
     css = Path("static/css/site.css").read_text(encoding="utf-8")
     phone = css.split("@media (max-width: 720px) {\n  /* A phone may scroll", 1)[1].split("\n}\n", 1)[0]
     assert ".page .facts { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr));" in phone
@@ -1193,8 +1218,10 @@ def test_the_app_cards_and_learn_more_show_real_screens(client):
     from tests.test_speed import webp_size
     page = client.get("/").text
     for key in ("rankup", "cyberlogix", "omniarmor"):
+        # 1.33.0: no screen on the card (Genesis, Orbyt and AppVault have none
+        # to match); its "See screens" opens the viewer with the big ones.
         card = page.split(f'data-app="{key}"', 1)[1].split("</article>", 1)[0]
-        assert f'<img src="/static/img/{key}-screen-sm.webp" alt="" width="192" height="320" loading="lazy"' in card
+        assert "-screen-" not in card and card.count("<img ") == 1
         learn = page.split(f'id="learn-{key}"', 1)[1].split("</section>", 1)[0]
         for n in (1, 2):
             assert f'src="/static/img/{key}-screen-{n}.webp"' in learn and 'width="320" height="591"' in learn
@@ -1205,8 +1232,8 @@ def test_the_app_cards_and_learn_more_show_real_screens(client):
             assert webp_size(path) == size, name
             assert path.stat().st_size < 30_000, name
     css = Path("static/css/site.css").read_text(encoding="utf-8")
-    # The desktop tags keep a dark fade behind them, over the artwork.
-    assert ".page .app-card .tags {" in css and "linear-gradient(90deg, rgba(6, 14, 38, .9) 72%, rgba(6, 14, 38, 0))" in css
+    # The cards' artwork, tags and screens are gone with them.
+    assert ".app-shot" not in css and ".tags" not in css and ".app-art" not in css
 
 
 def test_the_rankup_screens_have_no_start_for_free_button():
@@ -1274,8 +1301,9 @@ def test_whats_new_labels_app_items_and_says_what_you_can_do_today(client):
     page = client.get("/").text
     for where in ('id="news"', 'id="updates"'):
         box = page.split(where, 1)[1].split("</section>", 1)[0]
+        # 1.33.0: AppVault works today too.
         assert ('<p class="news-today">Today you can plan your own idea in Genesis (free), show it to investors and '
-                "partners on Orbyt, or ask Pilot. The apps are in development.</p>") in box, where
+                "partners on Orbyt, sell or buy a finished app on AppVault, or ask Pilot. The apps are in development.</p>") in box, where
         items = re.findall(r"<li>.*?</li>", box, re.S)
         assert len(items) == len(news.NEWS)
         for li, item in zip(items, news.NEWS):
@@ -1343,18 +1371,70 @@ def test_the_new_strip_shows_a_short_headline_whole(client):
     assert "text-overflow: clip" in span and "overflow: visible" in span
 
 
-def test_card_tags_stay_on_one_line_and_phone_screens_say_tap_to_see(client):
-    """1.22.0: at 1024-1100px the tags wrapped onto two lines beside the
-    icon (now left out there; one line everywhere else), and on a phone
-    nothing said the small screen opens bigger."""
+def test_every_app_has_the_same_card(client):
+    """1.33.0: the three apps that work today were small chips and the three
+    in development big, loud cards, each its own colour. Now all six share
+    one card: an icon, the name (to its simple page), a calm status line, one
+    plain line and two buttons in the same two styles. Grouped by who they
+    are for, the ready ones first."""
     page = client.get("/").text
     apps = page.split('<section id="apps"', 1)[1].split("</section>", 1)[0]
-    assert apps.count('<span class="app-shot-cue">Tap to see</span></a>') == 3
-    rules = Path("static/css/site.css").read_text(encoding="utf-8").split("/* ---------- 1.22.0:", 1)[1]
-    assert "@media (min-width: 901px) and (max-width: 1100px) {\n  .page .app-card .tags { display: none; }" in rules
-    assert ".app-shot-cue { display: none; }" in rules
-    phone = rules.split("@media (max-width: 720px) {", 1)[1].split("\n}", 1)[0]
-    assert ".app-shot-cue { display: block;" in phone
+    groups = re.findall(r'<div class="app-group app-group-(\d)" data-group="(\w+)">\s*<h2 class="apps-k" id="apps-\w+">([^<]+)</h2>', apps)
+    assert groups == [("3", "builders", "For builders"), ("2", "businesses", "For businesses"), ("1", "families", "For families")]
+    cards = re.findall(r'<article class="app-card accent-(\w+)" data-app="(\w+)" data-status="(\w+)".*?</article>', apps, re.S)
+    assert [(c[1], c[2]) for c in cards] == [("genesis", "ready"), ("orbyt", "ready"), ("appvault", "ready"),
+                                             ("cyberlogix", "dev"), ("omniarmor", "dev"), ("rankup", "dev")]
+    for whole in re.findall(r'<article class="app-card.*?</article>', apps, re.S):
+        key = re.search(r'data-app="(\w+)"', whole).group(1)
+        ready = 'data-status="ready"' in whole
+        assert f'<img src="/static/img/{key}-icon.svg" alt="" width="44" height="44">' in whole
+        assert f'<a class="app-title" href="/apps/{key}">' in whole
+        assert whole.count('class="app-status') == 1 and whole.count('<p class="app-lede">') == 1
+        assert ('<p class="app-status is-ready">Ready today</p>' in whole) == ready
+        assert ('<p class="app-status">In development</p>' in whole) == (not ready)
+        buttons = re.findall(r'<a class="btn btn-card (btn-card-main|btn-card-alt)[^"]*" href="([^"]+)"[^>]*>([^<]+)', whole)
+        assert [b[0] for b in buttons] == ["btn-card-main", "btn-card-alt"], key
+        if ready:
+            assert buttons[0][2].strip() == "Open" and buttons[1] == ("btn-card-alt", f"/apps/{key}", "What it does")
+        else:
+            assert buttons[0][1:] == (f"/apps/{key}", "What it does ") and buttons[1][1] == f"#shot-{key}"
+        # Nothing loud or one-off on any card: no artwork, tags, screens or filled colour buttons.
+        for gone in ("app-art", "tags", "app-shot", "btn-solid", "is-soon", "green", "violet", "blue"):
+            assert gone not in whole, (key, gone)
+    # Open goes where each app is (its own address once moved: app_url).
+    assert re.search(r'data-app="genesis".*?class="btn btn-card btn-card-main" href="/genesis"', apps, re.S)
+    assert re.search(r'data-app="orbyt".*?class="btn btn-card btn-card-main" href="/orbyt"', apps, re.S)
+    assert re.search(r'data-app="appvault".*?class="btn btn-card btn-card-main" href="/appvault"', apps, re.S)
+    # The hero no longer has its own "Ready today" row: the cards say it.
+    hero = page.split('<section class="hero">', 1)[1].split("</section>", 1)[0]
+    assert "ready-today" not in hero and "Ready today" not in hero
+    # One look for all: the same border, background and buttons, and only
+    # a faint tint (the same strength for each) and the icon in its colour.
+    css = Path("static/css/site.css").read_text(encoding="utf-8").split("/* ---------- 1.33.0:", 1)[1]
+    card = css.split(".page .app-card {", 1)[1].split("}", 1)[0]
+    assert "border: 1px solid var(--line)" in card and "color-mix(in srgb, var(--accent) 7%, transparent)" in card
+    assert "box-shadow" not in card
+    for key in ("genesis", "orbyt", "appvault", "cyberlogix", "omniarmor", "rankup"):
+        assert re.search(rf"\.page \.accent-{key} {{ --accent: #[0-9a-f]{{6}}; }}", css), key
+    assert "var(--accent)" not in css.split(".page .btn-card {", 1)[1].split("/* A computer scrolls", 1)[0]
+
+
+def test_early_access_takes_the_second_button_of_a_card_in_development(client, monkeypatch):
+    """With early access on, an app in development offers it where "See
+    screens" was; the card keeps its shape. An open app has Open first."""
+    for name, value in (("EARLY_ACCESS_ENABLED", "1"), ("MTRX_SMTP_HOST", "smtp.example.com"),
+                        ("EARLY_ACCESS_EMAIL_FROM", "news@example.com"), ("MTRX_PUBLIC_URL", "https://testserver")):
+        monkeypatch.setenv(name, value)
+    page = client.get("/").text
+    card = page.split('data-app="rankup"', 1)[1].split("</article>", 1)[0]
+    assert ('<a class="btn btn-card btn-card-alt ea-card-btn" href="#early-access-rankup" '
+            'aria-label="Get early access to RankUp">Early access</a>') in card
+    monkeypatch.setenv("RANKUP_URL", "https://rankup.example.com")
+    monkeypatch.setenv("MTRX_OPEN_APPS", "rankup")
+    card = client.get("/").text.split('data-app="rankup"', 1)[1].split("</article>", 1)[0]
+    assert 'data-status="ready"' in card and '<p class="app-status is-ready">Ready today</p>' in card
+    assert ('<a class="btn btn-card btn-card-main" href="https://rankup.example.com" rel="noopener" '
+            'aria-label="Open RankUp">Open') in card
 
 
 def test_orbyt_stays_in_the_top_links_at_1280(client):
@@ -1367,32 +1447,17 @@ def test_orbyt_stays_in_the_top_links_at_1280(client):
     assert 'href="/orbyt" class="nav-vortex"' in nav
 
 
-def test_the_card_screens_are_whole_on_a_computer_and_bigger_on_a_phone(client):
-    """1.17/1.18 pushed each card's screen 26% below the card's edge, so its
-    bottom was cut off; on a phone it was a 46 x 62 px thumbnail. Now it sits
-    whole inside the card (below the tags), and on a phone it is 54 x 90 px
-    in its own column; pressing it opens its screens big (1.25.0: the
-    viewer, not Learn more)."""
-    late = _late_css()
-    desk = late.split(".page .app-card .app-shot {", 1)[1].split("}", 1)[0]
-    assert "transform: none" in desk and "height: calc(100% - clamp(72px, 9.4vh, 88px))" in desk
-    phone = late.split("@media (max-width: 720px) {\n  .page .app-card {", 1)[1].split("\n}\n", 1)[0]
-    assert "width: 54px; height: 90px" in phone and "grid-column: 3; grid-row: 1 / span 2" in phone
-    page = client.get("/").text
-    for key in ("rankup", "cyberlogix", "omniarmor"):
-        card = page.split(f'data-app="{key}"', 1)[1].split("</article>", 1)[0]
-        assert f'<a class="app-shot" href="#shot-{key}"' in card
-
-
-def test_tap_to_see_opens_the_screens_and_learn_more_stays_the_card(client):
+def test_see_screens_opens_the_screens_and_learn_more_stays_the_card(client):
     """1.25.0: "Tap to see" went to the Learn more card, where the screens
     were small at the bottom. Now it opens a viewer with just the two
-    screens, big, and a way on to Learn more; Learn more is unchanged."""
+    screens, big, and a way on to Learn more; Learn more is unchanged.
+    1.33.0: the card's "See screens" button opens it."""
     page = client.get("/").text
     for key, full in (("rankup", "RankUp"), ("cyberlogix", "CyberLogix AI"), ("omniarmor", "OmniArmor.ai")):
         card = page.split(f'data-app="{key}"', 1)[1].split("</article>", 1)[0]
         # 1.30.0: the card's own button opens the app's simple page first.
         assert f'href="/apps/{key}" aria-label="What {full} does"' in card
+        assert f'class="btn btn-card btn-card-alt app-screens" href="#shot-{key}"' in card
         viewer = page.split(f'id="shot-{key}"', 1)[1].split("</section>", 1)[0]
         assert viewer.count(f'src="/static/img/{key}-screen-') == 2
         assert f'href="#learn-{key}" aria-label="Learn more about {full}"' in viewer
@@ -1401,20 +1466,19 @@ def test_tap_to_see_opens_the_screens_and_learn_more_stays_the_card(client):
 
 
 def test_a_phones_first_screen_leads_with_what_is_ready_today(client):
-    """1.25.0: Genesis and Orbyt, which work today, come first on a phone
-    (right under the headline), then "In development" over the three apps.
-    Genesis and Orbyt are once each there: the hero's Genesis button and
-    the lower tiles step aside on a phone. A computer keeps its layout."""
+    """1.25.0: what works today comes first on a phone, then the apps in
+    development. 1.33.0: that is the cards' order on every screen: the
+    builders' three ("Ready today") right under the hero, then the rest."""
     page = client.get("/").text
     hero = page.split('<section class="hero">', 1)[1].split("</section>", 1)[0]
-    ready = hero.split('<div class="ready-today"', 1)[1].split("</div>", 1)[0]
-    assert hero.index('class="ready-today"') < hero.index('class="lede"')
-    assert '<a class="ready-tile ready-genesis" href="/apps/genesis">' in ready
-    assert '<a class="ready-tile ready-orbyt" href="/apps/orbyt">' in ready
-    apps = page.split('<section id="apps"', 1)[1].split("</article>", 1)[0]
-    assert '<p class="apps-k">In development</p>' in apps
+    assert 'class="ready-today"' not in hero
+    main = page.split('<main id="top">', 1)[1]
+    assert main.index('<section class="hero">') < main.index('<section id="apps"')
+    apps = main.split('<section id="apps"', 1)[1].split("</section>", 1)[0]
+    first = apps.split('data-group="businesses"', 1)[0]
+    assert first.count('data-status="ready"') == 3 and 'data-status="dev"' not in first
     rules = Path("static/css/site.css").read_text(encoding="utf-8").split("/* ---------- 1.25.0:", 1)[1]
-    assert ".ready-today, .apps-k { display: none; }" in rules
+    assert ".ready-today" not in rules and ".ready-tile" not in rules
     phone = rules.split("@media (max-width: 720px) {", 1)[1].split("\n}", 1)[0]
     # 1.28.0: "Start my idea (free)" shows on a phone too (beside early access).
     assert ".btn-genesis" not in phone and ".btn-start" not in phone

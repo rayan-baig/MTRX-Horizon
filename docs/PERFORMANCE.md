@@ -84,7 +84,8 @@ site's security policy allows no styles inside the page.
   - Phones get their own copy sized for a phone screen (`hero-phone.webp`, 828 px wide, 44 KB
     instead of 104 KB). It looks the same.
   - The pictures behind the three app tiles have phone-sized copies too (`*-art-sm.webp`,
-    about 10 KB each instead of 25 KB).
+    about 10 KB each instead of 25 KB). Since 1.33.0 the home cards show no pictures at all, only
+    each app's small icon, so the home page no longer asks for these.
 - **The logo in the top bar** was a 216 px picture shown at most 80 px wide. It is now 160 px:
   26 KB down to 17 KB, on every page.
 - **The text font (Inter)** held every weight from thin to black, but the site only uses regular
