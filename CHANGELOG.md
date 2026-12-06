@@ -4,6 +4,40 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.40.0 (6 December 2026)
+
+**Pilot would rather ask than guess.**
+
+- **Pilot, "I'm not sure which you mean":** when a question pulls two ways (a buyer's words on a
+  seller's answer, money words on the account answer, sharing words on cancelling, emailing a plan
+  on "show it on Orbyt"), Pilot says "I'm not sure which you mean:" with two or three buttons, and
+  each button gets that topic's answer. It's opt-in in the chat window (still core 1.4.3): an app's
+  answer may be words plus a short list of choices.
+- **Pilot, a Yes or No only when it's sure:** an answer drops its Yes or No when the question is
+  asked as a choice ("one-off or monthly?"), and when typed words only matched a button on a word
+  or two. A question with words the site doesn't use, or another service by name ("do I need an
+  account to use Spotify?"), gets no button's answer on a shared word.
+- **Pilot, the round-18 answers:** emailing a plan to a partner is Download and send the file; a
+  buyer's "do I need an account for a free app?" is No accounts; "when does the money land?" is
+  Stripe's own payout schedule; sharing or pirating an app is the licence key (each purchase has
+  its own, and builders can check keys); "am I too old?" is a No on every page; early access
+  typos get "check spam, then press Confirm"; and stopping the emails is the unsubscribe link.
+- **Pilot, names:** two or three unknown words after "bought", "cancel", "made" or "the builder of"
+  are read as an app's or project's name, and on AppVault and Orbyt the live listings' names count.
+- **Pilot, new answers:** what's usable today, passing details to other companies (no), the
+  Kitchen Safety Bundle (monthly, per location), kids using the site, which phones an app in
+  development will come to (not out yet), "is this a scam?", "can you build my app?" (no, but
+  Genesis is free); on Orbyt a stranger asking for bank details or a fee (never send them), "a
+  slice" (no cut), a nickname (your display name), a lost manage link (search your inbox for
+  "Orbyt"), writing a pitch and turning messages off; on AppVault free updates (My AppVault always
+  has the newest approved version) and a lost purchase.
+- **Orbyt:** each promise's heading is its own first sentence ("You keep 100% of your idea.", once).
+- **AppVault:** "Browse apps" shows only once there are apps, as on Orbyt.
+- **Genesis:** "On to Launch!" sits clear of the Stage card's edge and heading.
+- **Pilot's robot:** steps clear of Genesis's Ask Genesis answer and AppVault's card titles.
+- **Tests:** a fourth held-out benchmark set and two new tuning sets; a chooser that offers the
+  right topic counts as partial, never as a wrong answer, and no set has a confident wrong answer.
+
 ## 1.39.0 (6 December 2026)
 
 **Pilot reads messier questions, and the pages fit on every phone.**

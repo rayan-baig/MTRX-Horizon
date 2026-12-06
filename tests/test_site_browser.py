@@ -780,3 +780,68 @@ def test_genesis_week_leaves_room_for_pilots_corner_on_a_phone(site, browser):
         assert days[-1]["right"] <= width - 70, (width, days[-1])
         assert page.evaluate("() => document.documentElement.scrollWidth") <= width
         context.close()
+
+
+def test_pilot_asks_which_you_mean_on_a_phone_and_each_button_answers(site, browser):
+    """1.40.0: a question with conflicting signals ("share my monthly app
+    with my mates": sharing, or the monthly app?) gets "I'm not sure which
+    you mean:" and two or three buttons, with no key; a button pressed gets
+    that topic's own answer, and nothing leaves the site."""
+    context = _phone(browser)
+    page = context.new_page()
+    away = []
+    page.on("request", lambda r: away.append(r.url) if not r.url.startswith(site) else None)
+    page.goto(f"{site}/appvault", wait_until="load")
+    page.wait_for_function("() => document.documentElement.classList.contains('pilot-on')")
+    page.evaluate("() => window.Pilot.open()")
+    page.wait_for_selector(".pilot-panel textarea")
+    page.fill(".pilot-panel textarea", "can i share my monthly app with my mates")
+    page.press(".pilot-panel textarea", "Enter")
+    page.wait_for_selector(".pilot-choices .pilot-choice")
+    assert "I'm not sure which you mean:" in page.inner_text(".pilot-log")
+    labels = page.eval_on_selector_all(".pilot-choices .pilot-choice", "bs => bs.map(b => b.textContent.trim())")
+    assert 2 <= len(labels) <= 3 and "Can an app be shared?" in labels, labels
+    # Each button whole on the phone, inside the panel.
+    panel = page.eval_on_selector(".pilot-panel", "e => e.getBoundingClientRect().toJSON()")
+    for box in page.eval_on_selector_all(".pilot-choices .pilot-choice", "bs => bs.map(b => b.getBoundingClientRect().toJSON())"):
+        assert box["left"] >= panel["left"] and box["right"] <= panel["right"] + 0.5, (box, panel)
+    page.click('.pilot-choices .pilot-choice:has-text("Can an app be shared?")')
+    page.wait_for_function("() => document.querySelector('.pilot-log').innerText.includes('Each purchase gets its own licence key')")
+    # The choice row was for the chooser only: gone once it's answered.
+    assert page.query_selector(".pilot-choices") is None
+    assert away == [], away
+    context.close()
+
+
+def test_genesis_on_to_the_next_stage_toast_sits_clear_of_the_stage_card(site, browser):
+    """1.40.0 (round-18 review): at 375x812 "On to Launch!" sat on the Stage
+    card's top edge, just over its heading. It now sits clear of every
+    card's top edge and every heading, as of buttons and links."""
+    context = _phone(browser)
+    page = context.new_page()
+    page.goto(f"{site}/genesis", wait_until="load")
+    page.evaluate(SEED)
+    page.reload(wait_until="load")
+    page.wait_for_selector('.g-continue a[href^="#p/"]')
+    page.click('.g-continue a[href^="#p/"]')
+    for _ in range(3):
+        page.wait_for_selector('.g-moves button:has-text("Move to")')
+        page.click('.g-moves button:has-text("Move to")')
+        page.wait_for_selector("#g-toast.show")
+        # Placed again once the page has settled (genesis.js, 450 ms).
+        page.wait_for_timeout(600)
+        bad = page.evaluate("""() => {
+          const t = document.getElementById('g-toast').getBoundingClientRect();
+          const out = [];
+          for (const card of document.querySelectorAll('main .panel')) {
+            const r = card.getBoundingClientRect();
+            if (r.height && r.right > t.left && r.left < t.right && r.top >= t.top - 6 && r.top <= t.bottom + 6) out.push('edge ' + card.className);
+          }
+          for (const h of document.querySelectorAll('main h1, main h2, main h3')) {
+            const r = h.getBoundingClientRect();
+            if (r.height && r.right > t.left && r.left < t.right && r.bottom > t.top && r.top < t.bottom) out.push('heading ' + h.textContent);
+          }
+          return out;
+        }""")
+        assert bad == [], (page.inner_text("#g-toast"), bad)
+    context.close()

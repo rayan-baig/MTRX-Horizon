@@ -123,6 +123,11 @@
       if (m.local === true) out.local = true;
       // of (core 1.4.3): the label of the item a typed question matched.
       if (m.local === true && typeof m.of === "string" && m.of) out.of = m.of.slice(0, 200);
+      // choices (opt-in, website 1.40.0): a chooser's buttons, two or three labels.
+      if (m.local === true && Array.isArray(m.choices)) {
+        const choices = m.choices.filter((c) => typeof c === "string" && c.trim()).slice(0, 3).map((c) => c.slice(0, 200));
+        if (choices.length >= 2) out.choices = choices;
+      }
       if (Array.isArray(m.toolCalls)) {
         out.toolCalls = m.toolCalls.filter((c) => c && typeof c.id === "string" && typeof c.name === "string")
           .map((c) => ({ id: c.id.slice(0, 200), name: c.name.slice(0, 64), args: c.args && typeof c.args === "object" ? c.args : {} }));

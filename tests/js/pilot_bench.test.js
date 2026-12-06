@@ -7,26 +7,25 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { run, tally, page, TAGS } = require("./pilot-bench/grade.js");
+const { run, tally, page, reply, TAGS } = require("./pilot-bench/grade.js");
 
-test("1.37.0: Pilot answers 88% or more of the held-out wordings correctly, with at most one confident wrong answer", () => {
+test("1.37.0: Pilot answers 94% or more of the held-out wordings correctly (1.40.0: up from 88%), never with a wrong Yes or No", () => {
   const t = tally(run("heldout"));
   assert.ok(t.total >= 100, `held-out set has ${t.total} questions`);
-  assert.ok(t.rate >= 88, `held-out: ${JSON.stringify(t)}`);
-  // One held-out answer still opens with a Yes or No it shouldn't (counted,
-  // never looked at: the set isn't tuned on). It must not grow.
-  assert.ok(t["confident-wrong"] <= 1, `held-out: ${JSON.stringify(t)}`);
+  assert.ok(t.rate >= 94, `held-out: ${JSON.stringify(t)}`);
+  // 1.40.0: its one wrong Yes or No (counted, never looked at) is gone.
+  assert.equal(t["confident-wrong"], 0, `held-out: ${JSON.stringify(t)}`);
 });
 
-test("1.38.0: the second held-out set (casual, parent, teen and investor wordings, with typos) stays at 82% or more, never with a wrong Yes or No", () => {
-  // Written before 1.38.0's tuning and never tuned on: 66% before, 82% after.
+test("1.38.0: the second held-out set (casual, parent, teen and investor wordings, with typos) stays at 88% or more, never with a wrong Yes or No", () => {
+  // Written before 1.38.0's tuning and never tuned on: 66% before, 82% after (1.40.0: 88%).
   const t = tally(run("heldout2"));
   assert.ok(t.total >= 50, `second held-out set has ${t.total} questions`);
-  assert.ok(t.rate >= 82, `held-out 2: ${JSON.stringify(t)}`);
+  assert.ok(t.rate >= 88, `held-out 2: ${JSON.stringify(t)}`);
   assert.equal(t["confident-wrong"], 0, `held-out 2: ${JSON.stringify(t)}`);
 });
 
-test("1.39.0: the third held-out set (older and less technical visitors, second-language writers, sceptics; several slips, names, questions in parts) stays at 85% or more, never with a wrong Yes or No", () => {
+test("1.39.0: the third held-out set (older and less technical visitors, second-language writers, sceptics; several slips, names, questions in parts) stays at 87.5% or more, never with a wrong Yes or No", () => {
   // Written before 1.39.0's tuning. SEEN: after three blind counts (27.5%
   // before tuning, 72.5% part way, 77.5% at the end, with 3 wrong leads), a
   // reviewer looked at its 3 wrong leads, and the three kinds of question
@@ -36,12 +35,12 @@ test("1.39.0: the third held-out set (older and less technical visitors, second-
   // no longer a blind measure; the aim was 88%.
   const t = tally(run("heldout3"));
   assert.ok(t.total >= 40, `third held-out set has ${t.total} questions`);
-  assert.ok(t.rate >= 85, `held-out 3: ${JSON.stringify(t)}`);
+  assert.ok(t.rate >= 87.5, `held-out 3: ${JSON.stringify(t)}`);
   assert.equal(t["confident-wrong"], 0, `held-out 3: ${JSON.stringify(t)}`);
 });
 
 test("1.37.0: the tuning sets stay answered, and never with a wrong Yes or No", () => {
-  for (const file of ["tune", "tune2", "tune3", "tune4", "tune5"]) {
+  for (const file of ["tune", "tune2", "tune3", "tune4", "tune5", "tune6"]) {
     const results = run(file);
     const t = tally(results);
     const bad = results.filter((r) => r.verdict !== "correct").map((r) => `${r.verdict} [${r.page}] ${r.q}`);
@@ -117,7 +116,7 @@ test("1.39.0: every part of a question in parts is answered, and no paragraph is
   // Asked twice in one go, said once; and across every tuning wording, no paragraph repeats.
   const twice = PAGES["/genesis"]("is genesis free and is it free");
   assert.equal(twice.match(/Genesis is free/g).length, 1, twice);
-  for (const file of ["tune", "tune2", "tune3", "tune4", "tune5"]) {
+  for (const file of ["tune", "tune2", "tune3", "tune4", "tune5", "tune6", "tune7"]) {
     for (const r of run(file)) {
       const paras = r.text.split("\n\n").map((x) => x.trim()).filter(Boolean);
       assert.equal(new Set(paras).size, paras.length, `${file} [${r.page}] ${r.q}`);
@@ -200,4 +199,156 @@ test("1.39.0: \"will I manage?\" is the easy answer, even with an age; the age a
     // "Am I too old?" No; never a Yes that reads as "you are".
     assert.match(PAGES[p]("im 70 am i too old for this"), /^\*\*No\b/);
   }
+});
+
+// ---------------------------------------------------------------- 1.40.0: precision over recall
+test("1.40.0: the fourth held-out set stays at 80% or more (right answer, or a chooser holding it), and its one wrong Yes or No doesn't grow", () => {
+  // Written with tune6.txt before 1.40.0's tuning, split from it at random
+  // (seed 19), and never tuned on: counted three times in all, its misses
+  // never printed. Before 1.40.0: 19 correct of 40 (47.5%), no wrong Yes or
+  // No. Mid-way: 31 (77.5%), one. At the end: 32 correct (80%), 3
+  // off-target, 4 misses and one confident wrong answer, unlooked-at (the
+  // target was 90% and none). These floors keep it from sliding back.
+  const t = tally(run("heldout4"));
+  assert.ok(t.total >= 40, `fourth held-out set has ${t.total} questions`);
+  assert.ok(t["confident-wrong"] <= 1, `held-out 4: ${JSON.stringify(t)}`);
+  assert.ok(t.reach >= 80, `held-out 4: ${JSON.stringify(t)}`);
+});
+
+test("1.40.0: the seventh tuning set (fresh wordings and traps) stays at 92% or more, never with a wrong Yes or No", () => {
+  const results = run("tune7");
+  const t = tally(results);
+  const bad = results.filter((r) => r.verdict === "confident-wrong").map((r) => `[${r.page}] ${r.q}`);
+  assert.equal(t["confident-wrong"], 0, bad.join("; "));
+  assert.ok(t.reach >= 92, JSON.stringify(t));
+});
+
+test("1.40.0: no other set has a confident wrong answer", () => {
+  for (const file of ["tune", "tune2", "tune3", "tune4", "tune5", "tune6", "tune7", "heldout", "heldout2", "heldout3"]) {
+    assert.equal(tally(run(file))["confident-wrong"], 0, file);
+  }
+});
+
+const ASK = Object.fromEntries(["/", "/genesis", "/orbyt", "/appvault"].map((p) => [p, reply(p)]));
+
+test("1.40.0: conflicting signals get \"I'm not sure which you mean:\" and two or three buttons, each with its own answer", () => {
+  const ask = ASK["/appvault"];
+  const r = ask("can i share my monthly app with my mates");
+  assert.equal(r.text, "I'm not sure which you mean:");
+  assert.ok(r.choices.length >= 2 && r.choices.length <= 3, r.choices.join(" | "));
+  assert.ok(r.choices.includes("Can an app be shared?"), r.choices.join(" | "));
+  assert.ok(r.choices.includes("How do I cancel a monthly app?"), r.choices.join(" | "));
+  // Each button pressed: that topic's answer, never another chooser.
+  assert.ok(has(ask("Can an app be shared?").text, "keyShare"));
+  assert.ok(has(ask("How do I cancel a monthly app?").text, "cancelSub"));
+  for (const c of r.choices) assert.equal(ask(c).choices.length, 0, c);
+  // The bench counts a chooser holding the right answer as partial, never confident-wrong.
+  const { grade } = require("./pilot-bench/grade.js");
+  if (typeof grade === "function") assert.equal(grade({ want: "keyShare", pol: "" }, r, ask), "partial");
+});
+
+test("1.40.0: a conflict never leads with the marked answer's Yes or No", () => {
+  const cases = [
+    // Private sharing isn't wanting to be seen.
+    ["/genesis", "i want to email my plan to my partner", "export", "genesisShow"],
+    ["/genesis", "how do i get my plan out as a file so i can email it to my business partner", "export", "genesisShow"],
+    // A buyer isn't a seller.
+    ["/appvault", "do i have to make an account with a password just to get a free app", "avAccount", "sell"],
+    // Money words on the account answer are the payout.
+    ["/appvault", "how long after someone buys my app does the money land in my account", "when", null],
+    ["/appvault", "how long until the money lands", "when", null],
+    // Sharing or piracy is the licence key, not cancelling.
+    ["/appvault", "what stops someone from just sharing my app with their mates for free", "keyShare", "cancelSub"],
+  ];
+  for (const [p, q, want, never] of cases) {
+    const text = PAGES[p](q);
+    assert.ok(has(text, want), `${p} "${q}": ${text.slice(0, 140)}`);
+    if (never) assert.ok(!has(text, never), `${p} "${q}" got ${never}`);
+  }
+  assert.match(PAGES["/appvault"]("do i need an account to get a free app"), /^\*\*No accounts/);
+});
+
+test("1.40.0: an unknown two or three words after bought, cancel, made or builder of is a name, and live listing names count", () => {
+  for (const q of ["bought shift swap last week and want to cancel before it renews, how do i do that", "cancel shift swap",
+    "cancel my word ladder subscription"]) {
+    assert.ok(has(PAGES["/appvault"](q), "cancelSub"), q);
+  }
+  for (const q of ["i'm an angel investor, how do i get in touch with whoever made kettle club", "contact the builder of paw board"]) {
+    assert.ok(has(PAGES["/orbyt"](q), "contact"), q);
+  }
+});
+
+test("1.40.0: \"am I too old?\" with no age is a No on every page", () => {
+  for (const p of ["/", "/genesis", "/orbyt", "/appvault"]) {
+    for (const q of ["am i too old", "am i too old for this", "is it too late for me at my age"]) {
+      assert.match(PAGES[p](q), /^\*\*No\b/, `${p} "${q}"`);
+    }
+  }
+  assert.match(PAGES["/genesis"]("am i too old at 75 to start building an app"), /^\*\*No: you can use everything here, at 75/);
+  assert.match(PAGES["/orbyt"]("is 75 too old to start"), /^\*\*No: at 75\b/);
+});
+
+test("1.40.0: early access, the bundle, kids, platforms and privacy answers on the home page", () => {
+  const h = PAGES["/"];
+  assert.ok(has(h("i signed up for early acess last nite but never got an emial, did it actualy work"), "eaConfirm"));
+  assert.ok(has(h("the confirm email never turned up what now"), "eaConfirm"));
+  assert.match(h("can i stop the early access emails later if i get fed up with them"), /^\*\*Yes: every early access email has a one-click unsubscribe link/);
+  assert.ok(has(h("how do i stop getting your newsletter"), "unsub"));
+  assert.match(h("so is any of this stuff actually usable today or is it all coming soon"), /Genesis, Orbyt and AppVault work today/);
+  assert.match(h("would you ever pass my details on to other companies for marketing"), /^\*\*No\. MTRX Horizyn never sells or shares your data/);
+  const bundle = h("is the kitchen safety bundle a one-off purchase or a subscription");
+  assert.match(bundle, /^\*\*It's monthly, not a one-off: \$29 a month per location\*\*/);
+  assert.match(h("is it ok to let my kids poke around this site without me sitting next to them"), /^\*\*Yes: anyone can use this site, at any age\.\*\*/);
+  assert.doesNotMatch(h("is it ok to let my kids poke around this site without me sitting next to them"), /\*\*RankUp:\*\*/);
+  assert.match(h("is rankup going to be on iphone or only android"), /^\*\*Not yet: RankUp is still in development\*\*/);
+  const two = h("my husband wonders: is cyberlogix out yet, and roughly what would it cost us a month");
+  assert.match(two, /still in development/);
+  assert.match(two, /price isn't set yet/);
+  assert.match(h("lol is this a scam"), /^\*\*MTRX Horizyn\*\* made this site/);
+  assert.match(h("can you build me a website"), /doesn't build other people's ideas/);
+});
+
+test("1.40.0: Orbyt's safety warning, no cut, display names, a lost manage link and a two-part question", () => {
+  const o = PAGES["/orbyt"];
+  for (const q of ["someone messaged me through orbyt asking for my bank details, is that normal",
+    "a bloke messaged saying he's from orbyt and wants my card number",
+    "someone on orbyt wants me to pay a fee to get featured, is that you"]) {
+    assert.ok(has(o(q), "scamWarn"), q);
+  }
+  // A builder's own money question isn't a scam warning.
+  assert.ok(!has(o("investors could wire money to my bank via orbyt"), "scamWarn"));
+  assert.match(o("does mtrx take a slice if i end up getting investment through here"), /^\*\*No: Orbyt takes no cut\.\*\*/);
+  assert.match(o("i'd rather not use my real name on the listing, can i use a nickname"), /^\*\*Yes: the listing shows your display name\*\*/);
+  const lost = o("lost the email with my edit link, how do i change my listing now");
+  assert.ok(has(lost, "lostLink"));
+  assert.match(lost, /There's no button to send/);
+  const two = o("my wife asks: is orbyt free, and could she put her bakery idea on it too?");
+  assert.ok(has(two, "cost") && has(two, "howPitch"), two.slice(0, 200));
+  assert.match(o("can i turn off messages"), /turn messages off/);
+});
+
+test("1.40.0: AppVault updates and sharing, from what the code does", () => {
+  const a = PAGES["/appvault"];
+  assert.match(a("if i buy an app here do i get the new versions free when the builder updates it"), /^\*\*Yes: new versions are free\.\*\* My AppVault always has the newest approved version/);
+  assert.match(a("do updates cost extra"), /^\*\*No: new versions don't cost extra\.\*\*/);
+  const share = a("can i give my licence key to my brother");
+  assert.ok(has(share, "keyShare"));
+  assert.match(share, /\/appvault#licence-api/);
+  assert.ok(has(a("i bought an app but cant find it"), "resend"));
+});
+
+test("1.40.0: a question with words the site doesn't know gets no button's answer on a shared word, and other services are another subject", () => {
+  assert.equal(PAGES["/"]("whats the best app for learning spanish"), "");
+  assert.equal(PAGES["/genesis"]("do i need an account to use chatgpt"), "");
+  assert.equal(PAGES["/genesis"]("is it free to start a business in the uk"), "");
+  assert.equal(PAGES["/appvault"]("can i sell my car here"), "");
+  // A chooser label typed without a chooser shown is read as any words are.
+  assert.match(PAGES["/genesis"]("who owns my idea"), /^\*\*Your idea is 100% yours/);
+});
+
+test("1.40.0: a Yes or No only when the winner is strong and the question isn't either-or", () => {
+  // "One-off or monthly?" has no Yes or No to give.
+  assert.doesNotMatch(PAGES["/"]("is the kitchen safety bundle a one-off purchase or a subscription"), /^\*\*(Yes|No)\b/);
+  // Still a Yes or No for a plain question.
+  assert.match(PAGES["/orbyt"]("is my email visible to investors"), /^\*\*No\b/);
 });

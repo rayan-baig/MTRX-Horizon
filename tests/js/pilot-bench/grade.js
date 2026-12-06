@@ -11,6 +11,12 @@
 //                  or opens with a Yes or No about something else;
 //   off-target     some other answer (or any answer to an off-topic question);
 //   miss           no built-in answer, for a question one exists for.
+// 1.40.0: when Pilot isn't sure, it asks back ("I'm not sure which you
+// mean:") with two or three of its topics as buttons (a chooser). Such a
+// reply is never confident-wrong:
+//   partial        a chooser whose buttons include the answer wanted (for a
+//                  two-part question, every part's answer among them);
+//   off-target     a chooser without it (or any chooser for an off-topic question).
 // `node tests/js/pilot-bench/grade.js tune` prints the tuning set's misses.
 "use strict";
 const fs = require("node:fs");
@@ -38,7 +44,7 @@ const FACTS = { apps: APPS, early: "on", appvaultFee: "5", ai: "on", freeDay: "5
   // 1.38.0: the address the home page shows, RankUp's plans line (app_pages.WORDS), and what AppVault takes.
   reach: "help@mtrxhorizyn.com", appvaultFiles: "zip dmg pkg exe msi apk appimage deb rpm tar.gz", appvaultMaxMb: "200",
   appvaultMin: "1.00", appvaultMax: "1,000.00", appvaultCurrencies: "US dollars, Pounds, Euros, Canadian dollars, Australian dollars",
-  showHour: "3", showDay: "6" };
+  showHour: "3", showDay: "6", bundlePrice: "29" };
 
 // What each answer tag looks like: a phrase only that answer has.
 const TAGS = {
@@ -158,6 +164,16 @@ const TAGS = {
   freeApp: /nothing from a free app|[Aa] free app costs you nothing|list it (as )?free/,
   currencies: /US dollars, Pounds, Euros/,
   listingFee: /[Ll]isting (an app )?is free|free to list|no (listing|monthly|yearly|sign-up) fee/,
+  // 1.40.0 (tune6.txt, heldout4.txt), written before the answers they look for.
+  bundle: /a month per location|bundle pricing/,
+  eaConfirm: /press \*{0,2}Confirm|[Cc]heck (your )?spam|junk/,
+  unsub: /[Uu]nsubscribe/,
+  notOut: /still in development|isn't out|not out yet/,
+  scamWarn: /asks? (you )?for money, passwords or ID|[Nn]ever (send|give|share)[^\n]*(bank|password)/,
+  nickname: /display name/,
+  lostLink: /[Ss]earch your (inbox|email)|every email about (it|your listing)/,
+  updates: /newest approved version|latest approved version/,
+  keyShare: /[Ee]ach purchase (gets|has) its own (licence )?key/,
 };
 
 // One line of a benchmark file: {page, q, want, pol}.
@@ -180,8 +196,9 @@ const storeSandbox = { window: {} };
 vm.runInNewContext(STORE, storeSandbox);
 const GenesisStore = storeSandbox.window.GenesisStore;
 
-// One page's Pilot with no key: what a typed question gets, or "".
-function page(pathname) {
+// One page's Pilot with no key: what a typed question gets, {text, choices}
+// (choices: the labels of a chooser's buttons, 1.40.0; [] for an answer).
+function reply(pathname) {
   let config = null;
   const projects = [{ id: "p-1", name: "Paw Board", pitch: "Lost pets", for: "Neighbours", stage: "Plan", done: "6 of 19 steps (32%)", next: "Talk to 5 people it's for" }];
   const bridge = { mine: () => projects, nextOf: () => projects[0], screen: () => ({ view: "the list of projects" }),
@@ -191,14 +208,24 @@ function page(pathname) {
   vm.runInNewContext(SOURCE, { window, document: { getElementById: () => ({ dataset: FACTS }), title: "" }, URL });
   const base = `https://mtrx.example${pathname}`;
   const items = P.ownPills(config.welcomePills, base).concat(P.cleanChips(config.chips(), base));
+  const shape = (got) => {
+    // As the panel's answerWith: words, or (1.40.0, opt-in) {text, choices}.
+    const c = P.choiceOf(got);
+    return c ? { text: c.text, choices: c.choices } : { text: String(got || ""), choices: [] };
+  };
   return (words) => {
     // As the panel's typedHere: the app's gate first (core 1.4.3, opt-in, website 1.37.0).
-    if (typeof config.typedGate === "function" && config.typedGate(words) === false) return "";
+    if (typeof config.typedGate === "function" && config.typedGate(words) === false) return { text: "", choices: [] };
     const m = P.matchTyped(words, items);
-    if (m) return String(m.link ? `[${m.label}](${m.link})` : typeof m.answer === "function" ? m.answer({ label: words }) : m.answer || "");
+    if (m) return shape(m.link ? `[${m.label}](${m.link})` : typeof m.answer === "function" ? m.answer({ label: words }) : m.answer || "");
     const got = typeof config.typedAnswer === "function" ? config.typedAnswer(words) : null;
-    return String((typeof got === "function" ? got({ label: words }) : got) || "");
+    return shape((typeof got === "function" ? got({ label: words }) : got) || "");
   };
+}
+// The words alone (a chooser's line and its buttons, one per line, as "- [label]").
+function page(pathname) {
+  const ask = reply(pathname);
+  return (words) => { const r = ask(words); return r.choices.length ? `${r.text}\n\n${r.choices.map((c) => `- [${c}]`).join("\n")}` : r.text; };
 }
 
 // The Yes or No an answer opens with, or "".
@@ -211,8 +238,15 @@ function fits(text, alts) {
     return TAGS[t].test(text);
   });
 }
-function grade(item, text) {
+function grade(item, r, ask) {
+  const text = r.text;
   const lead = leadOf(text);
+  if (r.choices.length) {
+    // A chooser (1.40.0): partial if its buttons hold what's wanted, else off-target.
+    if (item.want === "-") return "off-target";
+    const said = r.choices.map((c) => ask(c).text);
+    return item.want.split(" & ").every((g) => said.some((t) => fits(t, g))) ? "partial" : "off-target";
+  }
   if (item.want === "-") return text ? (lead ? "confident-wrong" : "off-target") : "correct";
   const groups = item.want.split(" & ");
   const unknownOk = groups.length === 1 && groups[0].split("|").includes("unknown");
@@ -226,19 +260,23 @@ function grade(item, text) {
 const pages = new Map();
 function run(file) {
   return parse(file).map((item) => {
-    if (!pages.has(item.page)) pages.set(item.page, page(item.page));
-    const text = pages.get(item.page)(item.q);
-    return { ...item, text, verdict: grade(item, text) };
+    if (!pages.has(item.page)) pages.set(item.page, reply(item.page));
+    const ask = pages.get(item.page);
+    const r = ask(item.q);
+    const text = r.choices.length ? `${r.text}\n\n${r.choices.map((c) => `- [${c}]`).join("\n")}` : r.text;
+    return { ...item, text, choices: r.choices, verdict: grade(item, r, ask) };
   });
 }
 function tally(results) {
-  const out = { total: results.length, correct: 0, "off-target": 0, miss: 0, "confident-wrong": 0 };
+  const out = { total: results.length, correct: 0, partial: 0, "off-target": 0, miss: 0, "confident-wrong": 0 };
   for (const r of results) out[r.verdict] += 1;
   out.rate = Math.round((1000 * out.correct) / out.total) / 10;
+  // Correct, or a chooser with the right topic among its buttons.
+  out.reach = Math.round((1000 * (out.correct + out.partial)) / out.total) / 10;
   return out;
 }
 
-module.exports = { run, tally, parse, TAGS, leadOf, page };
+module.exports = { run, tally, parse, TAGS, leadOf, page, reply, grade };
 
 if (require.main === module) {
   const file = process.argv[2] || "tune";

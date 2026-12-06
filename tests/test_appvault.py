@@ -899,7 +899,8 @@ def test_the_appvault_page_explains_the_money_and_the_orbyt_difference(client, s
 
 def test_orbyt_stays_free_and_points_sellers_to_appvault(client, mail):
     page = flat(client.get("/orbyt").text)
-    assert "You keep 100%." in page and "No money moves here." in page
+    # 1.40.0: the promises' headings are their own first sentences.
+    assert "You keep 100% of your idea." in page and "No money moves through Orbyt." in page
     assert "AppVault" in page and "5%" in page
 
 
@@ -983,3 +984,12 @@ def test_each_listing_has_a_monogram_tile_made_from_its_name():
     assert appvault.tone("av-0001") == appvault.tone("av-0001")
     template = (Path(__file__).resolve().parent.parent / "templates" / "appvault.html").read_text()
     assert '<span class="av-mono av-tone-{{ a.tone }}" aria-hidden="true">{{ a.monogram }}</span>' in template
+
+
+def test_browse_apps_shows_only_once_there_are_apps(client, mail):
+    # 1.40.0: as Orbyt's "Browse projects": with no apps, the button led to an empty list.
+    hero = flat(client.get("/appvault").text).split('class="cta-row v-hero-go"', 1)[1].split("</div>", 1)[0]
+    assert 'href="#browse"' not in hero and 'href="#sell"' in hero
+    live_free_app(client, mail)
+    hero = flat(client.get("/appvault").text).split('class="cta-row v-hero-go"', 1)[1].split("</div>", 1)[0]
+    assert 'href="#browse">Browse apps</a>' in hero and 'href="#sell"' in hero

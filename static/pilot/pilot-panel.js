@@ -36,6 +36,11 @@
 // Opt-in, still core 1.4.3 (website 1.37.0): config.typedGate(text). With
 // no key, false keeps a typed question from being matched to any of the
 // app's own answers (it's about something else); otherwise as before.
+// Opt-in, still core 1.4.3 (website 1.40.0): an app's own answer may be
+// {text, choices: [label, ...]} instead of words: a short line ("I'm not
+// sure which you mean:") with two or three buttons under it (choiceOf).
+// Pressing one asks its label as if typed. An app that only ever answers
+// in words sees no change.
 //
 // Every word on screen is placed with textContent or built by
 // pilot-render.js from text nodes: nothing is ever set as HTML. No style
@@ -300,6 +305,27 @@
     return list.length ? { match: [...new Set(list)] } : {};
   }
   const MATCH_LEAD = "Here's what I can tell you without an AI key:";
+  // An app's own answer as a chooser (opt-in, website 1.40.0): {text,
+  // choices} with words and two or three labels, cleaned (each a pill's
+  // length at most, each once), or null for anything else (words, nothing).
+  // Pressing a choice asks its label as typed words, so the app answers it.
+  const CHOICES_MOST = 3;
+  function choiceOf(got) {
+    if (!got || typeof got !== "object" || typeof got.text !== "string" || !Array.isArray(got.choices)) return null;
+    const text = got.text.trim().slice(0, ANSWER_MOST);
+    const seen = new Set();
+    const choices = [];
+    for (const c of got.choices) {
+      if (typeof c !== "string") continue;
+      const label = c.replace(/\s+/g, " ").trim().slice(0, PROMPT_MOST);
+      if (!label || label.length > PILL_LABEL_MOST * 2 || seen.has(labelKey(label))) continue;
+      seen.add(labelKey(label));
+      choices.push(label);
+      if (choices.length >= CHOICES_MOST) break;
+    }
+    if (!text) return null;
+    return { text, choices: choices.length >= 2 ? choices : [] };
+  }
   // The one item (of `items`: cleaned pills and suggestions) that clearly
   // fits the typed `text`, or null.
   function matchTyped(text, items) {
@@ -684,15 +710,21 @@
       } finally {
         answering = false;
       }
+      // Opt-in (website 1.40.0): {text, choices} is a chooser, with no lead line.
+      const chosen = choiceOf(text);
+      const choices = chosen ? chosen.choices : [];
+      if (chosen) { text = chosen.text; if (choices.length) lead = ""; }
       text = typeof text === "string" ? text.trim().slice(0, ANSWER_MOST) : "";
       const more = config.answerMore === false ? "" : (typeof config.answerMore === "string" && config.answerMore.trim()) || DEFAULT_MORE;
       const own = { role: "assistant", text: lead ? `${lead}\n\n${text}` : text, local: true };
+      if (choices.length) own.choices = choices;
       if (typeof of === "string" && of && of !== label) own.of = of.slice(0, 200);
       const add = text ? [{ role: "user", text: label }, own]
         : [{ role: "user", text: label }, { role: "note", kind: "error", text: "Pilot couldn't find that answer just now. Try again in a moment." }];
       // Once per chat (core 1.4.1): under the first answer of the app's own only.
       const offered = state.messages.some((m) => m.role === "note" && m.kind === "more");
-      if (text && more && !store.ready() && !offered) add.push({ role: "note", kind: "more", text: more });
+      // Not under a chooser: its buttons belong right under its line (the next answer offers it).
+      if (text && more && !store.ready() && !offered && !choices.length) add.push({ role: "note", kind: "more", text: more });
       engine.replace(state.messages.concat(add));
       state = { ...state, messages: engine.messages };
       pilot.post({ type: "chat", messages: state.messages });
@@ -995,6 +1027,15 @@
     function againRow() {
       if (state.busy || otherBusy || cards.size) return null;
       const last = state.messages[state.messages.length - 1];
+      // Opt-in (website 1.40.0): under a chooser, its two or three choices
+      // only; each asks its label as typed words.
+      const at = localAnswerAt(state.messages);
+      const choices = at >= 0 && Array.isArray(state.messages[at].choices) ? state.messages[at].choices : [];
+      if (choices.length && !store.ready()) {
+        return el("li", { class: "pilot-msg pilot-again pilot-choices" },
+          el("div", { class: "pilot-pills pilot-pills-row", role: "group", "aria-label": "Which do you mean?" },
+            ...choices.map((label) => { const b = pill("chat", label, () => choose(label)); b.classList.add("pilot-pill-small", "pilot-choice"); return b; })));
+      }
       // Core 1.4.3: under "I need an AI key to answer that one", what works
       // now, the key pill last, and a line saying the words are waiting.
       if (last && last.role === "note" && last.kind === "nokey") {
@@ -1200,6 +1241,14 @@
       const safe = String(hit.label).replace(/[[\]()\\*_`]/g, "");
       answerWith(words, hit.link ? `[${safe}](${hit.link})` : hit.answer, MATCH_LEAD, hit.label);
       return true;
+    }
+
+    // A chooser's choice pressed (opt-in, website 1.40.0): its label, asked
+    // as typed words (the app's own answer, or the no-key reply).
+    function choose(label) {
+      if (answering || state.busy) return;
+      if (store.ready()) { ask(label); return; }
+      if (!typedHere(label)) ask(label);
     }
 
     // Opt-in (core 1.4.3, website 1.35.0): when matchTyped finds no item (none
@@ -1576,5 +1625,5 @@
   window.PilotPanel = { VERSION, create, screenText, redact, welcomePills, ownPills, keyPillGiven, keyWords, KEY_WORDS, hiddenSections,
     DEFAULT_PILLS, DEFAULT_TAGLINE, BUILTINS, siteLink, noAi, cleanChips, DEFAULT_MORE, againPills, localAnswerAt, answerScroll,
     SCREEN_CHIP, screenChip, matchTyped, wordsOf, MATCH_LEAD, againItems, AGAIN_MOST, sameItem, labelKey,
-    NO_KEY_REPLY, NO_KEY_ALONE, NO_KEY_PILL, noKeyItems, noKeyText, SHORT_MOST, isShort };
+    NO_KEY_REPLY, NO_KEY_ALONE, NO_KEY_PILL, noKeyItems, noKeyText, SHORT_MOST, isShort, choiceOf, CHOICES_MOST };
 })();

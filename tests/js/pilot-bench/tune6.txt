@@ -1,0 +1,88 @@
+# Pilot paraphrase benchmark: a sixth TUNING set (1.40.0), written with heldout4.txt before any 1.40.0 tuning,
+# in new voices: tradespeople and shop owners writing tersely, young people in chat slang, dictated run-ons,
+# grown-ups asking for someone else ("my boss wants to know:"), and at least 25 TRAPS across the two files:
+# questions that share words with a topic but mean something else ("send my plan to my teacher" is a private
+# copy, not showing it on Orbyt; "the money hits my account" is a payout, not a site login; "my fridge is
+# making a noise" is not CyberLogix AI). The 120 questions were split at random (by page) into this file (80)
+# and heldout4.txt (40).
+# page | question | want | polarity
+/ | salon owner, do any of ur apps actually exist yet or is it all just plans | ready |
+/ | lowkey want my little brother to do his chores, what do u have | rankupAbout|fit |
+/ | my dad asks: is rankup out yet, and how much is it | app|rankupAbout & rankupPrice |
+/ | when is cyberlogix launching | app |
+/ | is omniarmor on android | notOut|app |
+/ | hey so do i need to sign up or make a login to use any of this | account | No
+/ | is my email address gonna end up with spammers if i give it to you | privacy | No
+/ | my daughter is nine, is she alright on this site without me hovering | homeAge |
+/ | whats the kitchen safety bundle and how much is it | bundle |
+/ | i signed up for the waitlist but no confirmation came through | eaConfirm |
+/ | how do i join the early access list for omniarmor | early |
+/ | my boss wants to know: have you got fridge alarms, and are they ready yet | cyber|app |
+/ | can i invest in cyberlogix before it launches | invest |
+/ | whats the best app for learning spanish | - |
+/ | how do i make my kids eat vegetables | - |
+/ | can you recommend a good accountant for my cafe | - |
+/ | i lost my phone, can you track it | - |
+/ | does the free trial of netflix need a card | - |
+/ | is it safe to leave chicken out of the fridge overnight | - |
+/ | so what can i actually click on and use today | ready |
+/genesis | yo can genesis make me a logo for my brand | notGenesis | No
+/genesis | how do i share my plan with my business partner privately | export |
+/genesis | i want to print my plan out for my mum to read | export |
+/genesis | i want my teacher to see my plan, can i send it to her | export |
+/genesis | i want loads of investors to find my idea, what do i do | genesisShow |
+/genesis | ngl how many questions can i ask the ai before it stops | askLimit |
+/genesis | is pro a monthly thing or one payment | pro|proRenew |
+/genesis | pro: done with it, how do i end the payments | proCancel |
+/genesis | i closed the tab will my project still be there | saved |
+/genesis | does genesis save automatically or do i press something | saved |
+/genesis | am i too old for this at 81 | homeAge | No
+/genesis | i ticked step 4 by accident how do i unclick it | untick |
+/genesis | what do i do after the last step | finished |
+/genesis | anyone here wanna buy a secondhand laptop | - |
+/genesis | what's the best way to save for a house | - |
+/genesis | do i need to know how to code to use genesis | easy|notGenesis |
+/genesis | some steps are irrelevant to my shop, can they go away | skip |
+/genesis | is there a refund if i dont like pro | proRefund |
+/genesis | does genesis share my plan with investors automatically | genesisOwn | No
+/genesis | write me a cover letter for a job | - |
+/orbyt | how do i get my bakery idea on here | howPitch|pitchIt|stage |
+/orbyt | do you lot take a share if an investor gives me money | orbytCut|equity | No
+/orbyt | does mtrx take a percentage of what i raise | orbytCut|equity | No
+/orbyt | i deleted the email with my manage link, can you send it again | lostLink |
+/orbyt | how do i delete my project forever | remove |
+/orbyt | can people see my email address on my listing | email | No
+/orbyt | my wife wonders: is it free, and can she list her candle business too | cost|orbytCut & stage|howPitch|many|pitchIt |
+/orbyt | im 16 can i put my game on orbyt | age |
+/orbyt | is this kickstarter basically | noPay|shares | No
+/orbyt | how do i invest in someone's project on here | contact |
+/orbyt | will orbyt let me charge people for my game | versus|noPay |
+/orbyt | do i need to have built something already or is an idea enough | stage |
+/orbyt | pitch review, what's that then | review |
+/orbyt | is the pitch review done by a real human or a bot | reviewWho |
+/orbyt | is my idea safe from being copied on here | ownIdea|public |
+/orbyt | nobody has looked at my project, how do i get it seen | tips|howMany |
+/orbyt | got a few ideas, can each one have its own listing | many | Yes
+/orbyt | my project was made in notion not genesis, still ok | notGenesisOk |
+/orbyt | whats the share price of mtrx | sharePrice |
+/orbyt | can you message my mum for me | - |
+/appvault | do updates cost extra | updates | No
+/appvault | what stops people pirating my app | keyShare|key |
+/appvault | does a free app need a login | avAccount | No
+/appvault | when does the money hit my account after a sale | when|paid |
+/appvault | how do i connect my bank account to get paid | paid|when |
+/appvault | how long before stripe pays me | when |
+/appvault | i want to cancel my order, i clicked buy by mistake | refund |
+/appvault | contact the maker of pocket planner | support |
+/appvault | how do i reach whoever built budget buddy, it keeps crashing | support |
+/appvault | what file types can i upload | fileTypes |
+/appvault | can i charge in euros | currencies |
+/appvault | typing my card number in here, is that safe | emailAv|avSafe|pay |
+/appvault | where do i find what i bought | key|resend |
+/appvault | i lost the link to my downloads | resend |
+/appvault | wanna give my app away for nothing, possible? | freeApp|setPrice | Yes
+/appvault | how do i sell my old iphone | - |
+/appvault | how do i know a download here isnt gonna wreck my pc | avSafe |
+/appvault | do i keep the rights to my app | avOwn | Yes
+/appvault | my account got hacked on another site, what do i do | - |
+/appvault | can i update my app after it's listed | avEdit |

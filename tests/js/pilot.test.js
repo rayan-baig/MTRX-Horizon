@@ -665,7 +665,9 @@ test("placement: smaller on phones, a gutter pages can reserve, and Genesis's ba
   // Site 1.29.0: the list is AVOID, read through an `avoid` getter.
   assert.ok(mtrx.includes('const AVOID = [".g-track", "#g-address"') && mtrx.includes("get avoid()"));
   // Site 1.39.0: and the form field being filled in, on every page.
-  assert.ok(mtrx.includes('"input:focus", "select:focus", "textarea:focus"]'));
+  assert.ok(mtrx.includes('"input:focus", "select:focus", "textarea:focus",'));
+  // Site 1.40.0: Genesis's Ask Genesis answer card (it touched it at 320 px) and AppVault's card titles.
+  assert.ok(mtrx.includes('".g-answer", ".av-card .sc-name"]'));
 });
 
 // ---------------------------------------------------------------- core 1.1.1: clear of the page wherever it scrolls
@@ -1693,7 +1695,7 @@ test("welcome 1.4.1: the \"Want more?\" line shows once per chat, under the firs
   const panel = fs.readFileSync(core("pilot-panel.js"), "utf8");
   const answerFn = panel.slice(panel.indexOf("async function answerWith"), panel.indexOf("// A suggestion or pill that needs no AI"));
   assert.ok(answerFn.includes('const offered = state.messages.some((m) => m.role === "note" && m.kind === "more");'));
-  assert.ok(answerFn.includes("if (text && more && !store.ready() && !offered) add.push("));
+  assert.ok(answerFn.includes("if (text && more && !store.ready() && !offered && !choices.length) add.push("));
   // A chat kept from 1.4.0 with several such lines draws only the first.
   assert.ok(panel.includes("const n = more && offered ? null : messageNode(m);"));
 });
@@ -2401,4 +2403,52 @@ test("typedAnswer (core 1.4.3, opt-in): only when matchTyped finds no item, and 
   assert.ok(own.includes('if (!(typeof got === "function" || (typeof got === "string" && got.trim()))) return false;'));
   assert.ok(own.includes("answerWith(words, got, MATCH_LEAD);"));
   assert.ok(own.includes("try { got = config.typedAnswer(words); } catch (_) { got = null; }"));
+});
+
+// ---------------------------------------------------------------- still core 1.4.3 (website 1.40.0): a chooser
+test("chooser (opt-in, still core 1.4.3): an app's answer may be {text, choices}; two or three plain labels, else just the words", () => {
+  const P = panelHelpers();
+  assert.equal(P.VERSION, "1.4.3");
+  assert.equal(P.CHOICES_MOST, 3);
+  const plain = (v) => JSON.parse(JSON.stringify(v));
+  assert.deepEqual(plain(P.choiceOf({ text: "I'm not sure which you mean:", choices: ["A?", "B?"] })), { text: "I'm not sure which you mean:", choices: ["A?", "B?"] });
+  // At most three, duplicates (by their words) once, blanks dropped.
+  assert.deepEqual(plain(P.choiceOf({ text: "Which?", choices: ["A?", "a", " ", "B?", "C?", "D?"] })).choices, ["A?", "B?", "C?"]);
+  // One choice is no choice: the words alone.
+  assert.deepEqual(plain(P.choiceOf({ text: "Which?", choices: ["A?"] })), { text: "Which?", choices: [] });
+  // Not a chooser: a string, no text, or no list.
+  assert.equal(P.choiceOf("words"), null);
+  assert.equal(P.choiceOf({ choices: ["A", "B"] }), null);
+  assert.equal(P.choiceOf({ text: "x" }), null);
+  assert.equal(P.choiceOf(null), null);
+  assert.equal(P.choiceOf({ text: "  ", choices: ["A", "B"] }), null);
+});
+
+test("chooser (opt-in, still core 1.4.3): the answer keeps its choices, drops the match lead, and the row under it asks each label as typed", () => {
+  const panel = fs.readFileSync(core("pilot-panel.js"), "utf8");
+  const answer = panel.slice(panel.indexOf("async function answerWith("), panel.indexOf("function againRow()"));
+  assert.ok(answer.includes("const chosen = choiceOf(text);"));
+  assert.ok(answer.includes('if (choices.length) lead = "";'));
+  assert.ok(answer.includes("if (choices.length) own.choices = choices;"));
+  // No "Want more?" line between a chooser's words and its buttons.
+  assert.ok(answer.includes("!offered && !choices.length) add.push("));
+  const again = panel.slice(panel.indexOf("function againRow()"), panel.indexOf("function againRow()") + 1600);
+  assert.ok(again.includes('"aria-label": "Which do you mean?"'));
+  assert.ok(again.includes("() => choose(label)"));
+  assert.ok(again.includes("pilot-choices"));
+  // With a key the AI answers: no choice row then.
+  assert.ok(again.includes("if (choices.length && !store.ready())"));
+  const choose = panel.slice(panel.indexOf("function choose(label)"), panel.indexOf("function choose(label)") + 300);
+  assert.ok(choose.includes("if (answering || state.busy) return;"));
+  assert.ok(choose.includes("if (!typedHere(label)) ask(label);"));
+});
+
+test("chooser (opt-in, still core 1.4.3): the store keeps a local answer's two or three choices, and nothing else gets them", () => {
+  assert.deepEqual(Store.cleanMessage({ role: "assistant", text: "Which?", local: true, choices: ["A?", "B?"] }),
+    { role: "assistant", text: "Which?", local: true, choices: ["A?", "B?"] });
+  assert.deepEqual(Store.cleanMessage({ role: "assistant", text: "Which?", local: true, choices: ["A?", "B?", "C?", "D?"] }).choices, ["A?", "B?", "C?"]);
+  assert.equal(Store.cleanMessage({ role: "assistant", text: "Which?", local: true, choices: ["A?"] }).choices, undefined);
+  assert.equal(Store.cleanMessage({ role: "assistant", text: "Which?", local: true, choices: [1, null, "A?"] }).choices, undefined);
+  // An AI answer (not local) never carries buttons.
+  assert.equal(Store.cleanMessage({ role: "assistant", text: "Which?", choices: ["A?", "B?"] }).choices, undefined);
 });

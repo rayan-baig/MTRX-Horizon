@@ -654,11 +654,17 @@ def test_orbyt_leads_with_the_showcase_and_its_promises(client, mail):
     page = flat(client.get("/orbyt").text)
     assert page.index("Built in Genesis: projects looking for investors and partners") < page.index('id="sc-title"')
     assert page.index('id="projects"') < page.index('data-path="show"') < page.index('data-path="partner"')
+    words = re.sub(r"</?b>", "", page)
+    # 1.40.0: each promise's first sentence is its heading, said once ("You
+    # keep 100%. You keep 100% of your idea." echoed itself).
+    assert "<b>You keep 100% of your idea.</b> MTRX Horizyn takes no cut" in page
+    assert "<b>No money moves through Orbyt.</b> Nothing here is an offer" in page
+    assert "You keep 100%. You keep" not in words and "No money moves here. No money" not in words
     for promise in PROMISES:
         # 1.34.0: once, near the showcase; the publish form has a one-line reminder.
         # 1.35.0: right under the projects, so the first row is on a computer's first screen.
-        assert page.count(promise) == 1, promise
-        assert page.index('id="projects"') < page.index(promise) < page.index('data-path="show"')
+        assert words.count(promise) == 1, promise
+        assert words.index('id="projects"') < words.index(promise) < words.index('data-path="show"')
     form = page.split('id="v-show"', 1)[1].split("</section>", 1)[0]
     assert '<p class="sc-remind"><b>You keep 100%</b>' in form and "sc-promises" not in form
     # 1.38.0: "Browse projects" only once there's something to browse.

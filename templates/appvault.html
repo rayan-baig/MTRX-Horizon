@@ -66,8 +66,11 @@
       <p class="v-text">Builders list their finished apps here. Buyers get a download or a web-app link, and a
         licence key. Apps never run on this site.</p>
       <div class="cta-row v-hero-go">
+        {#- 1.40.0: only when there is something to browse, as on Orbyt. -#}
+        {%- if listings %}
         <a class="btn btn-vortex btn-small" href="#browse">Browse apps</a>
-        <a class="btn btn-ghost btn-small" href="#sell">Sell your app <span aria-hidden="true">→</span></a>
+        {%- endif %}
+        <a class="btn {{ 'btn-ghost' if listings else 'btn-vortex' }} btn-small" href="#sell">Sell your app <span aria-hidden="true">→</span></a>
       </div>
     </div>
     {#- 1.35.0: on a computer, what an app on AppVault looks like: a made-up

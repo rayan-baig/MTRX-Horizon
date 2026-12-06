@@ -124,15 +124,27 @@
   // toast itself takes no taps (pointer-events: none), so the page's own
   // elements are what elementsFromPoint finds.
   const PRESSABLE = "a, button, input, select, textarea, summary, label, [role=button], [tabindex]:not([tabindex='-1'])";
+  // 1.40.0: nor a card's heading, its labels or its top edge ("On to
+  // Launch!" sat on the Stage card's border, just over its heading).
+  const HEADING = "h1, h2, h3, .g-h2, .g-chip, .g-next-label, .g-continue-label, .eyebrow";
+  function coversEdge(t, top, left, w, h) {
+    for (const card of document.querySelectorAll("main .panel")) {
+      const r = card.getBoundingClientRect();
+      if (!r.height || r.right < left || r.left > left + w) continue;
+      if (r.top >= top - 6 && r.top <= top + h + 6) return true;
+    }
+    return false;
+  }
   function coversControl(t, top) {
     const w = t.offsetWidth || 200;
     const h = t.offsetHeight || 40;
     const left = (window.innerWidth - w) / 2;
+    if (coversEdge(t, top, left, w, h)) return true;
     for (let y = top + 4; y <= top + h - 4; y += Math.max(8, (h - 8) / 2)) {
       for (let x = left + 6; x <= left + w - 6; x += Math.max(12, (w - 12) / 6)) {
         for (const node of document.elementsFromPoint(x, y)) {
           if (node === t || t.contains(node)) continue;
-          if (node.closest && node.closest(PRESSABLE)) return true;
+          if (node.closest && (node.closest(PRESSABLE) || node.closest(HEADING))) return true;
         }
       }
     }
@@ -142,7 +154,7 @@
     if (typeof document.elementsFromPoint !== "function") return;
     const first = below > 0 ? below + 10 : 12;
     const most = Math.max(first, window.innerHeight * 0.7);
-    for (let top = first; top <= most; top += 24) {
+    for (let top = first; top <= most; top += 12) {
       if (!coversControl(t, top)) { if (top !== first) t.style.top = `${Math.round(top)}px`; return; }
     }
   }

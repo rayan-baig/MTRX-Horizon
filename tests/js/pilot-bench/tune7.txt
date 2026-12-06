@@ -1,0 +1,186 @@
+# Pilot paraphrase benchmark: a seventh tuning set (1.40.0), written fresh after the fourth held-out set's
+# second count and never drawn from its questions or failures (same kinds of voices: trades, chat slang,
+# dictated run-ons, someone asking for someone else, and traps).
+# page | question | want | polarity
+/ | electrician here, anything that tracks when my test kit needs calibrating | omni|fit |
+/ | tbh what does this site actually do | summary|story |
+/ | is it all free or do i pay somewhere down the line | costHome |
+/ | so um my mum wants to know is this stuff out yet or not | ready|notOut |
+/ | who runs mtrx horizyn | made|story |
+/ | how do i get hold of you lot | reach|contactUs |
+/ | my daughter asks if she can join early access at 14 | homeAge|early |
+/ | the confirm email never turned up what now | eaConfirm |
+/ | can i unsubscribe from your emails whenever | unsub | Yes
+/ | do you sell my email to anyone | privacy | No
+/ | what's the kitchen bundle cost | bundle |
+/ | is the omniarmor thing a one off payment | omni|bundle |
+/ | can you recommend a good plumber near me | - |
+/ | whats the weather like tomorrow | - |
+/ | i run a bakery will any of your apps help with food safety | omni|fit |
+/genesis | right so how do i send this plan to my business partner | export |
+/genesis | can i print my plan out | export |
+/genesis | does genesis cost anything at all | genesisFree |
+/genesis | my dad asks can anyone else read the plan he writes in here | genesisOwn | No
+/genesis | what happens when i finish all the steps | finished|after |
+/genesis | can i skip a step i dont need | skip|untick |
+/genesis | lost my project where did it go | saved|projects |
+/genesis | can genesis write my app for me | build |
+/genesis | how do i get my plan in front of people with money | genesisShow |
+/genesis | whats the difference between free and pro | proVs|pro |
+/genesis | can you fix my car | - |
+/genesis | is my plan saved if i close the tab | saved |
+/genesis | can i use genesis without internet | offline |
+/genesis | 80 years young, can i give this a go | easy|homeAge |
+/genesis | how do i stop pro | proCancel |
+/orbyt | how much does it cost to put my idea up | cost | 
+/orbyt | does orbyt take a slice if i get funded | orbytCut | No
+/orbyt | can i list under a different name to my real one | nickname | Yes
+/orbyt | a bloke messaged saying he's from orbyt and wants my card number | scamWarn |
+/orbyt | i cant find the email with my edit link | lostLink |
+/orbyt | how do i change my listing after its up | edit|lostLink |
+/orbyt | who checks the listings before they go live | approved |
+/orbyt | how long does approval take | approved |
+/orbyt | can i take my listing down | remove|hide |
+/orbyt | will my email be shown to everyone | email | No
+/orbyt | is it free and can my son put his skate shop idea on it | cost|howPitch |
+/orbyt | do investors pay to see listings | noPay|cost |
+/orbyt | can you invest in my idea | investorCheck|giveIdea|orbytCut |
+/orbyt | whats the stock market doing | - |
+/orbyt | how many ideas can i put up | many|howMany |
+/appvault | do i get new versions for free after buying | updates |
+/appvault | can i give my licence key to my brother | keyShare |
+/appvault | when does the seller get the money | when |
+/appvault | do i need to sign up to download a free app | freeApp|avAccount | No
+/appvault | how do i cancel a monthly app i bought | cancelSub |
+/appvault | can i get my money back | refund |
+/appvault | what does appvault take from sellers | appvaultFee |
+/appvault | i lost my download link | resend |
+/appvault | how do builders check keys | key |
+/appvault | can i sell my old laptop here | - |
+/appvault | what file types can i upload | fileTypes |
+/appvault | is it safe to download stuff from here | avSafe |
+/appvault | can my kid buy apps here | avAge |
+/appvault | which currencies can i pay in | currencies |
+/appvault | is there a fee to list my app | listingFee |
+/ | ok so basically i was wondering if any of the apps are actually live yet because the site says coming soon everywhere | ready|notOut |
+/ | my boss wants to know if your apps work for a chain of five restaurants | fit|omni|cyber |
+/ | fr is the fridge alarm thing out | cyber |
+/ | gardener here, anything for remembering which clients need what doing | - |
+/ | can i talk to an actual human | reach|contactUs |
+/ | is there an app for kids doing chores | fit|rankupAbout |
+/ | whats rankup gonna cost | rankupPrice |
+/ | is my data safe with you lot | privacy |
+/ | can i get early access to everything | early |
+/ | do you have a phone number | reach|contactUs |
+/ | lol is this a scam | safe|made|story |
+/ | where do i start if i have an idea for an app | startIdea|idea |
+/ | can you build me a website | build |
+/ | i signed up but no email came through yet | eaConfirm |
+/ | how do i stop getting your newsletter | unsub |
+/genesis | so i typed half my plan yesterday and now its gone is it saved somewhere | saved|projects |
+/genesis | my niece wants to know if genesis is ok for a school project | easy|homeAge|example |
+/genesis | can two people work on the same plan | export |
+/genesis | can i download my plan as a pdf or something | export |
+/genesis | does pro renew automatically | proRenew |
+/genesis | can i get a refund on pro | proRefund |
+/genesis | whats a spark | sparkWhat |
+/genesis | is it ok if i dont know anything about tech | easy |
+/genesis | does genesis own my idea once i put it in | genesisOwn | No
+/genesis | what do i do after the last step | finished|after |
+/genesis | how do i go back to a step i already did | steps|untick |
+/genesis | can i have more than one project | many|projects |
+/genesis | do i need to sign up to use genesis | account|genesisFree |
+/genesis | whats the best laptop for coding | - |
+/genesis | can genesis sell my app for me | genesisSell|sell |
+/orbyt | is it really free to list or is there a catch | cost |
+/orbyt | do investors get my phone number | email | No
+/orbyt | what should i write in my pitch | pitchIt|tips|howPitch |
+/orbyt | someone on orbyt wants me to pay a fee to get featured, is that you | scamWarn |
+/orbyt | how will i know if my listing got approved | approved |
+/orbyt | can i hide my listing for a bit | hide |
+/orbyt | do i need a finished app to list | stage |
+/orbyt | does it have to be made in genesis | notGenesisOk |
+/orbyt | can i see who looked at my listing | - |
+/orbyt | what happens if an investor contacts me | contact|investorCheck |
+/orbyt | is orbyt a crowdfunding site | noPay|orbytText|shares |
+/orbyt | whats a pitch review | review |
+/orbyt | how long is a pitch review | reviewTime |
+/orbyt | i deleted the email with my link, help | lostLink |
+/orbyt | how do i update my listing | edit |
+/appvault | if i buy a game will i get updates | updates |
+/appvault | my mate wants to copy my app, can he | keyShare |
+/appvault | how do i stop people pirating my game | keyShare |
+/appvault | when do i get paid for sales | when |
+/appvault | how much do i get from each sale | keep|appvaultFee |
+/appvault | do i have to make an account to buy | avAccount |
+/appvault | what payment methods do you take | payWith |
+/appvault | can i set my own price | setPrice |
+/appvault | how big can my file be | fileSize |
+/appvault | can i sell a monthly subscription app | monthly |
+/appvault | i bought an app but cant find it | resend |
+/appvault | is there a minimum age to sell | avAge |
+/appvault | do i keep the rights to my app | avOwn |
+/appvault | can i get a refund on an app i bought | refund |
+/appvault | what is a licence key | key |
+/ | is it free to park near your office | - |
+/ | is my fridge safe to eat from after a power cut | - |
+/ | can my kids watch youtube on your app | - |
+/ | do you sell fridges | - |
+/ | is it safe to leave rice out overnight | - |
+/ | can i get early access to the new iphone | - |
+/ | how do i cancel my gym membership | - |
+/ | will you share my plan with anyone | privacy | No
+/genesis | is it free to start a business in the uk | - |
+/genesis | can i share my netflix password | - |
+/genesis | do i need an account to use chatgpt | - |
+/genesis | how do i export photos from my phone | - |
+/genesis | is pro football on tonight | - |
+/genesis | can anyone see what i type here | genesisOwn | No
+/genesis | does pro cost money every month | pro|proRenew | Yes
+/orbyt | how do i invest in tesla | - |
+/orbyt | can i list my house for sale | - |
+/orbyt | is it safe to give my bank details to an investor i met on orbyt | scamWarn|investorCheck |
+/orbyt | do i keep all of my company if i list here | orbytCut|ownIdea|equity | Yes
+/orbyt | will orbyt share my email with investors | email |
+/orbyt | can i get a loan here | - |
+/orbyt | does it cost money for investors to message me | noPay|cost |
+/appvault | can i sell my car here | - |
+/appvault | how do i cancel my spotify | - |
+/appvault | is my bank account safe | - |
+/appvault | do i need an account to sell an app | avAccount |
+/appvault | can buyers get a refund from me | refund |
+/appvault | how long until i get paid | when |
+/appvault | do i need an account to buy a game | avAccount | No
+/appvault | can i share my purchase with my family | keyShare|key |
+/appvault | can i download the app on two computers | key |
+/ | my grandad keeps asking me whether your fridge app works without wifi | cyber|unknown |
+/ | idk what any of this is, explain like im five | summary|story |
+/ | so i put my email in for early access and then nothing and now i dont know if im on the list or not | eaConfirm |
+/ | roofer here mate, do you do anything for tracking safety paperwork | omni|fit |
+/ | hiya my sister wants to know if omniarmor is out | omni |
+/ | whats the catch with genesis being free | genesisFree|proVs |
+/ | is the bundle per shop or per business | bundle |
+/ | im a childminder would any of this be useful | fit|- |
+/genesis | basically i have this idea for a dog walking app and i dont know where to start can genesis help | startIdea|idea|summary |
+/genesis | my son wants to know can he use genesis on his school chromebook | offline|easy|unknown |
+/genesis | can i change the name of my project | projects|unknown |
+/genesis | if i clear my browser history do i lose my plan | saved|deleted |
+/genesis | omg i deleted my project by accident can i get it back | deleted |
+/genesis | how many questions can i ask genesis a day | askLimit |
+/genesis | can i use genesis on my phone | offline|easy|export|unknown |
+/genesis | bro is pro worth it | proVs|pro |
+/orbyt | my partner wants to know if investors can see her email address if she lists her idea | email | No
+/orbyt | do people actually look at these listings | howMany|noticed|tips |
+/orbyt | can i put a link to my website on my listing | howPitch|unknown |
+/orbyt | ngl i dont trust putting my idea online, could someone nick it | public|ownIdea |
+/orbyt | what age do you have to be to list | age |
+/orbyt | hi my dad is 72 can he still list his invention | age|stage |
+/orbyt | will i get an email when someone messages me | contact |
+/orbyt | can i turn off messages | contact|hide|edit |
+/appvault | my son wants to buy a game here, is that ok, he's 13 | avAge |
+/appvault | so like if i make a game and put it on here how much do you guys take | appvaultFee|keep |
+/appvault | can i pay with paypal | payWith |
+/appvault | do you guys check the apps for viruses | avSafe |
+/appvault | the app i bought doesnt work, who do i talk to | support |
+/appvault | can i change the price of my app later | setPrice|avEdit |
+/appvault | how do buyers get their download | resend|key|avAccount |

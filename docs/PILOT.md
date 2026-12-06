@@ -402,6 +402,14 @@ The answer is shown as the app's own (marked `local`): nothing is sent, and it i
 later. A link is shown as a link to tap, not followed at once. Examples (CyberLogix's pills): "Is my
 walk-in fridge OK?" gets "Which fridges need me?" (with `match: ["fridge", "warm", "ok"]`); "Write me a
 poem about fridges", "How do I reset my password?" and "Is it ok?" get nothing.
+**Opt-in: a chooser** (still core 1.4.3; added with MTRX site 1.40.0). An app's own answer (an item's
+`answer`, or `typedAnswer`'s) may be `{text, choices: [label, ...]}` instead of words: the words are
+shown with no lead line, and under them, instead of the pills, two or three buttons with those labels
+(`CHOICES_MOST`; duplicates once, one choice is no choice). A button asks its label as typed words, so
+the app answers it as usual (or, with a key, the AI does). The store keeps a local answer's choices.
+The MTRX config uses it when a question pulls two ways ("can I share my monthly app with my mates?":
+"I'm not sure which you mean:", then "Can an app be shared?" and "How do I cancel a monthly app?"),
+rather than guess. An app that never returns one behaves exactly as before.
 
 ### Moving an app to core 1.4.1 (from 1.4.0)
 

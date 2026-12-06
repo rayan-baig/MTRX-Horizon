@@ -106,8 +106,8 @@
         </div>
       </form>
       <ul class="sc-promises sc-promises-form">
-        <li class="sc-keep"><b>You keep 100%.</b> {{ showcase.promises.keep }}</li>
-        <li class="sc-money"><b>No money moves here.</b> {{ showcase.promises.money }}</li>
+        <li class="sc-keep"><b>{{ showcase.promise_parts.keep[0] }}</b> {{ showcase.promise_parts.keep[1] }}</li>
+        <li class="sc-money"><b>{{ showcase.promise_parts.money[0] }}</b> {{ showcase.promise_parts.money[1] }}</li>
         <li class="sc-public"><b>It's public.</b> {{ showcase.promises.public }}</li>
       </ul>
       {#- 1.35.0: deleting has its own place at the end, with a warning, in

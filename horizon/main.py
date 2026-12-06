@@ -208,6 +208,9 @@ def pilot_facts() -> dict:
         # (showcase.RATES), so "Is there a limit?" gets the real numbers.
         "show_hour": showcase.RATES["showcase_publish"][0],
         "show_day": showcase.RATES["showcase_publish_day"][0],
+        # 1.40.0: the Kitchen Safety Bundle's monthly price per location
+        # (offers.BUNDLE_PRICE, the same number /bundle shows; "" when unset).
+        "bundle_price": offers.BUNDLE_PRICE or "",
         "site": settings.public_url if hosts.on() else "",
         # The apps, exactly as Orbyt's "Our apps" lists them (catalog.public:
         # an address only once an app is open), so Pilot's own answer to
@@ -832,6 +835,8 @@ def _showcase_context() -> dict:
         "roles": showcase.ROLES,
         "promises": {"keep": showcase.PROMISE_KEEP, "money": showcase.PROMISE_MONEY,
                      "public": showcase.PROMISE_PUBLIC},
+        "promise_parts": {"keep": showcase.promise_parts(showcase.PROMISE_KEEP),
+                          "money": showcase.promise_parts(showcase.PROMISE_MONEY)},
         "closed": showcase.CLOSED + (" " + showcase.CLOSED_BROWSE if listings else ""),
         "contact_closed": showcase.CONTACT_CLOSED,
         "contact_days": showcase.CONTACT_DAYS,

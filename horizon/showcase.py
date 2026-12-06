@@ -122,6 +122,16 @@ PROMISE_KEEP = ("You keep 100% of your idea. MTRX Horizyn takes no cut, no equit
 PROMISE_MONEY = ("No money moves through Orbyt. Nothing here is an offer to sell or buy shares or any "
                  "investment. Any deal is between you and the other person: get proper advice and written "
                  "agreements.")
+# 1.40.0: on the page, a promise's first sentence is its bold heading, and the
+# rest follows it ("You keep 100% of your idea." once, not "You keep 100%."
+# and then the same again).
+
+
+def promise_parts(text: str) -> tuple[str, str]:
+    head, _, rest = text.partition(". ")
+    return (head if head.endswith(".") else head + "."), rest
+
+
 PROMISE_PUBLIC = ("Public listings can be seen by anyone, including people who may copy ideas, so share only "
                   "what you're happy to make public.")
 

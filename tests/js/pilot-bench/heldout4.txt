@@ -1,0 +1,45 @@
+# Pilot paraphrase benchmark: a fourth HELD-OUT set (1.40.0), written with tune6.txt before any 1.40.0 tuning
+# (tradespeople, chat slang, dictated run-ons, grown-ups asking for someone else, and traps that share a
+# topic's words but mean something else), and split from it at random. Never tuned on: only counted, at most
+# three times, and its misses never printed (see tests/js/pilot_bench.test.js).
+# page | question | want | polarity
+/ | plumber here, got anything that reminds me when gas safety certs are due on my vans | omni|fit |
+/ | ngl is any of this free or is there a catch | costHome |
+/ | will rankup be an app on my phone or just a website | notOut|app |
+/ | who do i email if something on the site breaks | reach|contactUs |
+/ | is the bundle billed every month | bundle |
+/ | can i get off the early access list once im on it | unsub | Yes
+/ | is mtrx horizyn a real company or a one man band | made|story |
+/ | i want to save money on my energy bills, can you help | - |
+/ | my fridge is making a weird noise, how do i fix it | - |
+/ | i run a takeaway, would your stuff help me pass my hygiene inspection | omni|fit |
+/genesis | i wanna send my plan to my mate so he can have a look, how | export |
+/genesis | can i put my plan in an email to my accountant | export |
+/genesis | will my mates be able to see my project if they go on the site | genesisOwn | No
+/genesis | i want to stop getting distracted, any tips | - |
+/genesis | is 70 too old to learn this | homeAge | No
+/genesis | twelve year old here, am i allowed on genesis | homeAge |
+/genesis | where's the daily spark question thing | spark|sparkWhat |
+/genesis | how do i delete a project i dont want anymore | deleted|projects |
+/genesis | could my grandson and i work on one plan together on two laptops | export |
+/genesis | how much is pro a month | pro |
+/orbyt | putting my thing on orbyt, will that set me back anything | cost|orbytCut | No
+/orbyt | can i go by a made up name on my listing | nickname | Yes
+/orbyt | do i have to show my real name | nickname | No
+/orbyt | someone emailed me from orbyt asking for my password, is that legit | scamWarn |
+/orbyt | an investor wants a fee upfront before talking, should i pay | scamWarn|investorCheck |
+/orbyt | spotted a typo in my orbyt post, how do i correct it | edit |
+/orbyt | can i take my listing down for a bit while i fix the description | hide |
+/orbyt | how long till my project goes live | approved|time |
+/orbyt | i want investors to be able to contact me | contact |
+/orbyt | is it gonna rain this weekend | - |
+/appvault | if the builder brings out a new version do i have to buy it again | updates | No
+/appvault | can buyers just pass my app around to friends | keyShare|key |
+/appvault | do i need an account to download a free app | avAccount | No
+/appvault | how do i cancel my monthly payment for habit hero | cancelSub |
+/appvault | cancel tidy tasks subscription | cancelSub |
+/appvault | how much does it cost to list an app | listingFee |
+/appvault | do you take a cut of every sale | appvaultFee|keep |
+/appvault | i'm 15 can i buy apps here | avAge |
+/appvault | whats a good free photo editing app | - |
+/appvault | how much of each sale do i get | keep |
