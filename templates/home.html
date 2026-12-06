@@ -186,10 +186,10 @@
       ("appvault", "AppVault", "Buy finished apps, or sell the one you built", true, app_url('appvault'))])) -%}
   {%- endif -%}
   {%- set _ = groups.append(("businesses", "For businesses", [
-      ("cyberlogix", "CyberLogix AI", "Fridge and freezer alarms that call you", urls.cyberlogix | default("", true) != "", urls.cyberlogix),
-      ("omniarmor", "OmniArmor.ai", "Safety checklists that count the deadlines", urls.omniarmor | default("", true) != "", urls.omniarmor)])) -%}
+      ("cyberlogix", "CyberLogix AI", app_words.cyberlogix.short.rstrip("."), urls.cyberlogix | default("", true) != "", urls.cyberlogix),
+      ("omniarmor", "OmniArmor.ai", app_words.omniarmor.short.rstrip("."), urls.omniarmor | default("", true) != "", urls.omniarmor)])) -%}
   {%- set _ = groups.append(("families", "For families", [
-      ("rankup", "RankUp", "Household chores and routines kids actually do", urls.rankup | default("", true) != "", urls.rankup)])) -%}
+      ("rankup", "RankUp", app_words.rankup.short.rstrip("."), urls.rankup | default("", true) != "", urls.rankup)])) -%}
   <section id="apps" class="apps" aria-label="What MTRX Horizyn makes">
     {% for group, heading, cards in groups %}
     <div class="app-group app-group-{{ cards | length }}" data-group="{{ group }}">
@@ -319,22 +319,22 @@
     #company, ...), so they work with no script at all; the dimmed backdrop
     and the × both close by going back to plain #. -#}
 {%- set shots = {
-  "rankup": ("The parent's dashboard", "a child's home, in the Pegasus world", "the demo family"),
+  "rankup": ("The chore history", "the pocket money record", "the demo family"),
   "cyberlogix": ("A walk-in cooler warming up", "the alert text, and who answered", "the pretend kitchen"),
   "omniarmor": ("A restaurant's overview", "its checklist, each check with its rule", "the sample kitchen"),
 } -%}
 {%- for key, name, full, lede, points in [
-  ("rankup", "RankUp", "RankUp", "Household chores and routines kids actually do.", [
+  ("rankup", "RankUp", "RankUp", app_words.rankup.short, [
     "A parent sets a chore, the child does it and snaps a photo as proof.",
     "A smart photo check gives its opinion. The parent always makes the call.",
     "Each approved chore adds to the child's progress, with small rewards in the app.",
     "Free for one child. Standard and Elite plans add more."]),
-  ("cyberlogix", "CyberLogix", "CyberLogix AI", "Fridge and freezer alarms that call you.", [
+  ("cyberlogix", "CyberLogix", "CyberLogix AI", app_words.cyberlogix.short, [
     "Wireless sensors watch freezers, server racks, vaccine fridges and more.",
     "A problem sends a text, then a phone call, then the next person, until someone answers.",
     "Every reading is kept in a sealed record, ready for an insurance claim.",
     "Built for 12 industries, from restaurants to data centers."]),
-  ("omniarmor", "OmniArmor", "OmniArmor.ai", "Safety checklists that count the deadlines.", [
+  ("omniarmor", "OmniArmor", "OmniArmor.ai", app_words.omniarmor.short, [
     "500 compliance checks across 50 industries, each naming the rule it comes from.",
     "Counts the days by itself and emails the team before anything is due.",
     "Keeps a record an inspector, auditor or insurer can be shown.",
@@ -365,7 +365,7 @@
         <img src="/static/img/{{ key }}-screen-1.webp" alt="{{ full }}: {{ shots[key][0] }}" width="320" height="591" loading="lazy" decoding="async">
         <img src="/static/img/{{ key }}-screen-2.webp" alt="{{ full }}: {{ shots[key][1] }}" width="320" height="591" loading="lazy" decoding="async">
       </div>
-      <figcaption>{{ shots[key][0] }}; {{ shots[key][1] }}. From {{ full }}'s demo, with {{ shots[key][2] }} (pretend data).</figcaption>
+      <figcaption><b>Real screens (pretend data):</b> {{ shots[key][0] }}; {{ shots[key][1] }}. From {{ full }}'s demo, with {{ shots[key][2] }}.</figcaption>
     </figure>
   </div>
 </section>
@@ -385,7 +385,7 @@
         <img src="/static/img/{{ key }}-screen-1.webp" alt="{{ full }}: {{ shots[key][0] }}" width="320" height="591" loading="lazy" decoding="async">
         <img src="/static/img/{{ key }}-screen-2.webp" alt="{{ full }}: {{ shots[key][1] }}" width="320" height="591" loading="lazy" decoding="async">
       </div>
-      <figcaption>{{ shots[key][0] }}; {{ shots[key][1] }}. Pretend data from {{ full }}'s demo.<span class="viewer-swipe"> Swipe for the next screen.</span></figcaption>
+      <figcaption><b>Real screens (pretend data):</b> {{ shots[key][0] }}; {{ shots[key][1] }}. From {{ full }}'s demo.<span class="viewer-swipe"> Swipe for the next screen.</span></figcaption>
     </figure>
     <a class="btn btn-outline viewer-more" href="#learn-{{ key }}" aria-label="Learn more about {{ full }}"><span class="say-long">Learn more about {{ full }}</span><span class="say-short">Learn more</span> <span aria-hidden="true">→</span></a>
   </div>
@@ -424,9 +424,9 @@
       to a family's chore list.</p>
     <ul class="company-apps">
       {% for key, full, what in [
-        ("cyberlogix", "CyberLogix AI", "Equipment monitoring for businesses: sensors, alerts and a sealed record."),
-        ("omniarmor", "OmniArmor.ai", "Compliance for businesses: the checks that apply, deadlines counted, records kept."),
-        ("rankup", "RankUp", "Chores and routines for families: kids see what's theirs to do, and the grown-ups see it done."),
+        ("cyberlogix", "CyberLogix AI", app_words.cyberlogix.short),
+        ("omniarmor", "OmniArmor.ai", app_words.omniarmor.short),
+        ("rankup", "RankUp", app_words.rankup.short),
       ] %}
       <li class="{{ {'rankup': 'green', 'cyberlogix': 'blue', 'omniarmor': 'violet'}[key] }}">
         <img src="/static/img/{{ key }}-icon.svg" alt="" width="36" height="36" loading="lazy">

@@ -645,7 +645,7 @@ def test_buy_choices_are_checked(client, change):
 
 def test_buying_can_be_the_company_alone_an_app_alone_or_both(client):
     for apps, kept in ((["company"], "company"), (["omniarmor"], "omniarmor"),
-                       (["omniarmor", "company", "rankup"], "company,rankup,omniarmor")):
+                       (["omniarmor", "company", "rankup"], "company,omniarmor,rankup")):
         assert send(client, {**BUY, "apps": apps}).status_code == 200
         assert rows()[-1]["apps"] == kept
     # Organisation is optional, and fields from another path are dropped.

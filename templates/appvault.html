@@ -52,7 +52,7 @@
   </details>
 </header>
 
-<main class="vortex appvault" id="appvault" data-selling="{{ '1' if selling else '' }}" data-fee="{{ fee }}"
+<main class="vortex appvault" id="appvault" data-selling="{{ '1' if selling else '' }}" data-mail="{{ '1' if mail else '' }}" data-fee="{{ fee }}"
   data-home="{{ app_url('appvault') }}" data-genesis="{{ app_url('genesis') }}" data-max-mb="{{ max_mb }}">
   <noscript><p class="panel v-noscript">Searching, buying and the forms on this page need JavaScript turned on.
     You can still read about each app below.</p></noscript>
@@ -144,9 +144,9 @@
       <p>No apps on AppVault yet. Built something finished? <a href="#sell">Be the first to sell it here.</a></p>
       {%- elif listing_open %}
       <p>No apps on AppVault yet. Built something finished? <a href="#sell">Be the first to list it here</a>: free
-        apps can be listed now, paid ones once payments are set up.</p>
+        apps can be listed now, and selling opens soon.</p>
       {%- else %}
-      <p>No apps on AppVault yet. Listing opens once the site's email is set up.</p>
+      <p>No apps on AppVault yet. Listing opens soon.</p>
       {%- endif %}
     </div>
     {%- endif %}
@@ -190,7 +190,8 @@
       <p class="v-error" id="av-buy-error" role="alert"></p>
       <button class="btn btn-vortex" type="button" id="av-buy-go">Buy</button>
       <p class="v-private av-buy-note">You pay the app's builder through Stripe; they're the seller. AppVault takes
-        {{ fee }}% of the price. Monthly subscriptions can be cancelled any time in My AppVault.</p>
+        {{ fee }}% of the price.<span id="av-buy-monthly" hidden> You can cancel the subscription any time in My
+        AppVault.</span></p>
     </div>
     <p class="v-notice av-closed" id="av-d-closed" hidden>{{ words.detail_closed }}</p>
 
@@ -215,6 +216,13 @@
       </div>
       <p class="sc-sent" data-sent role="status"></p>
     </form>
+    {#- 1.36.0: while the site can't send email, a free app's key can't be
+        sent, so the form gives way to what still works. -#}
+    <div class="av-free av-free-off" id="av-free-off" hidden>
+      <p class="av-free-head">This app is free. We can't send email from the site just now, so a licence key can't be
+        sent. <span id="av-free-off-more"></span></p>
+      <a class="btn btn-ghost btn-small" id="av-free-off-download" href="#" hidden>Download it</a>
+    </div>
     <p class="sc-share av-share">Link to this app, to share: <a id="av-d-link" href="#"></a></p>
   </section>
 
@@ -261,7 +269,7 @@
             {% for k, name in price_types.items() %}<label class="v-chip"><input type="radio" name="price_type" value="{{ k }}"{% if k == 'free' %} checked{% elif not selling %} disabled{% endif %}><span>{{ name }}</span></label>
             {% endfor %}
           </div>
-          {%- if not selling %}<p class="av-note">Paid apps open once the site's payments are set up. For now you can list a free app.</p>{% endif %}
+          {%- if not selling %}<p class="av-note">Selling isn't open yet, so for now you can list a free app.</p>{% endif %}
           <small class="v-msg" data-msg-for="price_type"></small>
         </fieldset>
         <label class="v-field av-paid"><span class="v-label">Amount</span>

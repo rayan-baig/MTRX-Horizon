@@ -1253,3 +1253,19 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
   .page .hero-aside { display: none; }
   .page .hero-join { display: inline; }
 }
+
+/* ---------- 1.36.0 ---------- */
+/* On a laptop the hero's paragraph ran over the busy city (1024 and 1280
+   wide). It is a little narrower now, and a soft scrim of the page's own
+   dark sits behind the words only: the art keeps its colour to the right. */
+@media (min-width: 721px) {
+  .page .hero::after {
+    content: ""; position: absolute; z-index: 0; pointer-events: none;
+    top: 0; bottom: 0; left: calc(-1 * var(--pad)); width: calc(var(--pad) + 700px);
+    background: linear-gradient(90deg, rgba(5, 8, 22, 0.94) 0, rgba(5, 8, 22, 0.86) calc(var(--pad) + 470px), rgba(5, 8, 22, 0) 100%);
+    /* No edge where the hero ends: it fades out at the top and the bottom. */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 78%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 78%, transparent 100%);
+  }
+  .page .lede { max-width: 480px; }
+}

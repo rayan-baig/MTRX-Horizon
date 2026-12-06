@@ -271,7 +271,8 @@ def test_listing_is_closed_without_email_and_browsing_still_works(client, monkey
     page = client.get("/appvault")
     assert page.status_code == 200
     text = flat(page.text)
-    assert "Listing apps is closed for now" in text and "Selling is closed for now" in text
+    assert "Listing apps isn't open yet. Check back soon." in text and "Selling isn't open yet" in text
+    assert "isn't set up" not in text and "aren't set up" not in text
     assert 'id="av-sell-form"' not in text
     answer = submit(client)
     assert answer.status_code == 503 and rows("appvault_listings") == []
@@ -292,15 +293,38 @@ def test_selling_needs_stripe_the_webhook_secret_mail_and_the_public_address(cli
 def test_with_selling_closed_free_apps_still_list_and_download(client, mail):
     from horizon import appvault
     assert not appvault.selling_ready()
-    assert "Selling is closed for now" in flat(client.get("/appvault").text)
+    assert "Selling isn't open yet" in flat(client.get("/appvault").text)
     refused = submit(client, price_type="once", amount="4.99")
     assert refused.status_code == 400 and refused.json()["field"] == "price_type"
     listing_id, _ = live_free_app(client, mail)
     assert client.get(f"/appvault/get/{listing_id}").status_code == 200
     answer = client.post("/api/appvault/checkout", json={"app": listing_id, "adult": True}, headers=ORIGIN)
-    assert answer.status_code == 503 and "Selling is closed" in answer.json()["error"]
+    assert answer.status_code == 503 and "isn't open yet" in answer.json()["error"]
     # The webhook isn't there without its secret.
     assert client.post("/api/appvault/stripe", content=b"{}").status_code == 404
+
+
+def test_without_email_the_words_say_only_what_still_works(client, mail, monkeypatch):
+    """1.36.0: with no email, "Send me my link again" says nothing about free
+    apps, and "Get it free" says what still works for that app."""
+    from horizon import appvault
+    listing_id, _ = live_free_app(client, mail)
+    monkeypatch.delenv("MTRX_SMTP_HOST")
+    resent = client.post("/api/appvault/resend", json={"email": BUYER}, headers=ORIGIN)
+    assert resent.status_code == 503 and resent.json()["error"] == appvault.NO_MAIL
+    assert "free" not in appvault.NO_MAIL.lower() and "set up" not in appvault.NO_MAIL
+    got = client.post("/api/appvault/free", json={"app": listing_id, "email": BUYER, "adult": True}, headers=ORIGIN)
+    assert got.status_code == 503
+    assert got.json()["error"] == appvault.NO_MAIL_FREE + appvault.NO_MAIL_FILE
+    assert client.get(f"/appvault/get/{listing_id}").status_code == 200
+    # An app that isn't there: no promise at all.
+    gone = client.post("/api/appvault/free", json={"app": "nosuchapp123", "email": BUYER, "adult": True},
+                       headers=ORIGIN)
+    assert gone.json()["error"] == appvault.NO_MAIL_FREE + appvault.NO_MAIL_LATER
+    # The page hides the email form and doesn't offer "get free apps".
+    text = flat(client.get("/appvault").text)
+    assert 'data-mail=""' in client.get("/appvault").text
+    assert "get free apps" not in text
 
 
 def test_the_console_says_what_keeps_selling_closed(client, mail):

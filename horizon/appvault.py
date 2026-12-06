@@ -177,14 +177,12 @@ MONEY_SELLER = ("You're the seller: your name is on the buyer's receipt, and you
 ORBYT_DIFF = (f"Orbyt is different: it's free and only for showing a project to investors and partners. AppVault "
               f"is where you sell a finished app, and it takes {FEE_PERCENT}% of sales.")
 # The page adds what still works to these (main._appvault_context), so it
-# never offers free apps that aren't there.
-CLOSED_SAYS = ("Listing apps is closed for now: the site's email isn't set up yet, and every builder needs email "
-               "to manage their listing.")
-SELLING_CLOSED_SAYS = "Selling is closed for now, because the site's payments aren't set up yet."
-CLOSED = ("Listing apps is closed for now: the site's email isn't set up yet, and every builder needs email to "
-          "manage their listing. You can still browse and get free apps.")
-SELLING_CLOSED = ("Selling is closed for now, because the site's payments aren't set up yet. You can still browse "
-                  "and get free apps.")
+# never offers free apps that aren't there. 1.36.0: the public words say
+# what's open, not why; the owner's console keeps the reason (problems()).
+CLOSED_SAYS = "Listing apps isn't open yet. Check back soon."
+SELLING_CLOSED_SAYS = "Selling isn't open yet. Check back soon."
+CLOSED = CLOSED_SAYS
+SELLING_CLOSED = SELLING_CLOSED_SAYS
 ADULT = "You need to be 18 or over to sell on AppVault."
 OWN = "Please tick to confirm this app is yours to sell."
 CLEAN = "Please tick to confirm the app has no malware and no stolen code."
@@ -207,7 +205,14 @@ RESENT = ("If that email address has bought or got an app on AppVault, a new My 
           "Check the spam folder too.")
 FREE_SENT = ("Done. Check your email for your licence key and your private My AppVault link. "
              "Check the spam folder too.")
-NO_MAIL = "Email isn't set up on the site yet, so this can't be sent. Free apps can still be downloaded."
+# 1.36.0: without email, only what's true: a new link can't be sent, and a
+# free app's key can't either, though its file or web app still works.
+NO_MAIL = ("We can't send email from the site just now, so a new My AppVault link can't be sent. "
+           "Please check back soon.")
+NO_MAIL_FREE = "We can't send email from the site just now, so a licence key can't be sent."
+NO_MAIL_FILE = " You can still download the app from this page."
+NO_MAIL_WEB = " You can still open the web app from this page."
+NO_MAIL_LATER = " Please check back soon."
 
 
 class Refused(ValueError):
@@ -792,7 +797,7 @@ def submit(who: str, body: dict) -> tuple[int, dict]:
     except Refused as why:
         return 400, {"error": str(why), "field": why.field}
     if row["price_type"] != "free" and not selling_ready():
-        return 400, {"error": SELLING_CLOSED + " For now you can list a free app.", "field": "price_type"}
+        return 400, {"error": "Selling isn't open yet, so for now you can list a free app.", "field": "price_type"}
     if not (_under("av_submit", who) and _under("av_submit_day", who)):
         return 429, {"error": BUSY}
     _allow("av_submit", who)
@@ -915,6 +920,18 @@ def public() -> list:
                 continue
             out.append(_shown(r, version))
     return out
+
+
+def no_mail_free(listing_id) -> str:
+    """Why a free app's key can't be sent, and what still works for it."""
+    with db.connect() as conn:
+        row = _public_row(conn, listing_id)
+        has_file = row is not None and _current_version(conn, row["id"]) is not None
+    if has_file:
+        return NO_MAIL_FREE + NO_MAIL_FILE
+    if row is not None and row["web"]:
+        return NO_MAIL_FREE + NO_MAIL_WEB
+    return NO_MAIL_FREE + NO_MAIL_LATER
 
 
 def _public_row(conn, listing_id):
@@ -1383,7 +1400,7 @@ def get_free(who: str, body: dict) -> tuple[int, dict]:
     if body.get(TRAP):
         return 200, {"ok": True, "message": FREE_SENT}
     if not (mail_ready() and link_base()):
-        return 503, {"error": NO_MAIL}
+        return 503, {"error": no_mail_free(body.get("app"))}
     if body.get("adult") is not True:
         return 400, {"error": BUYER_ADULT, "field": "adult"}
     try:

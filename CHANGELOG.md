@@ -4,6 +4,37 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.36.0 (6 December 2026)
+
+**Pilot's first words fit the question.** A "Yes" or "No" at the start of an answer now matches the
+way the question was asked, Pilot answers more of what people really type, and AppVault and Orbyt
+get a round of fixes.
+
+- **Pilot:** "Do I keep my idea?" gets a "Yes" and "Does MTRX own my idea?" a "No", and the same for
+  the free, privacy, equity, selling age and subscription answers. "Is Pro better than free?" goes to
+  the Pro answer. "How do I stop my subscription?" gets the buyer's cancel answer. New answers: what
+  MTRX Horizyn makes, who's behind it and which apps there are (home); how many steps Genesis has,
+  hiding or skipping steps, what a spark is, and help with the first step, with the dog-walking
+  example (Genesis); selling shares ("No: nothing on Orbyt is an offer of shares"), whether investors
+  are checked (they aren't, and Pilot says so), how many investors there are and featured projects
+  (Orbyt); a lost email goes to "Send me my link again", and a long question about selling gets the
+  steps (AppVault). One missing letter in a short topic word, such as "acess", is understood.
+  Questions Pilot can't answer still get no made-up answer.
+- **Apps:** CyberLogix AI, OmniArmor.ai and RankUp each have one short line and one longer one,
+  used everywhere from one place. On Orbyt's "Our apps" RankUp comes last, as on the home page. The
+  RankUp pictures are now real screens from the parent side of the app, with pretend data: the chore
+  history and the pocket money record.
+- **Home:** at laptop widths the hero's words keep clear of the picture.
+- **Orbyt:** the manage page has the same top menu as every other page (with AppVault, without
+  Brand). On a computer a project's details open with the contact form beside them.
+- **AppVault:** the thank-you page has a **Copy** button for the licence key, and a key only ever
+  breaks after a dash, never inside a group. After "Make a new key" the focus moves to the new key.
+  On a computer an app's price sits beside its name. "You can cancel the subscription any time" is
+  shown only for monthly apps. While selling or listing isn't open the page says so plainly ("Selling
+  isn't open yet. Check back soon."); the console still gives the reason. Without email, "Send me my
+  link again" no longer promises free downloads, and "Get it free" gives way to what still works for
+  that app (its download or web app). On the narrowest phones the search box says "Search apps".
+
 ## 1.35.0 (6 December 2026)
 
 **Pilot answers what people type.** With no AI key, a typed question that matches no button, or

@@ -25,20 +25,32 @@ import sqlite3
 import time
 import unicodedata
 
-from . import config, db
+from . import app_pages, config, db
 
-# The three apps the company started with, in the order the site shows them.
+# The three apps the company started with. Their lines are the site's one
+# short line for each (app_pages.WORDS, 1.36.0).
 FOUNDING = (
-    ("rankup", "RankUp", "Household chores and routines kids actually do.", "green"),
-    ("cyberlogix", "CyberLogix AI", "Equipment monitoring for businesses: sensors, alerts and a sealed record.", "blue"),
-    ("omniarmor", "OmniArmor.ai", "Compliance for businesses: the checks that apply, deadlines counted, records kept.", "violet"),
+    ("rankup", "RankUp", app_pages.short("rankup"), "green"),
+    ("cyberlogix", "CyberLogix AI", app_pages.short("cyberlogix"), "blue"),
+    ("omniarmor", "OmniArmor.ai", app_pages.short("omniarmor"), "violet"),
 )
+# 1.36.0: the order the public lists show the founding apps in, as on the
+# home page: the apps for businesses first, the one for families last. Any
+# newer app follows, oldest first.
+PUBLIC_ORDER = ("cyberlogix", "omniarmor", "rankup")
 SEED_JOB = "seed apps"
 # 1.34.0: RankUp's line in calmer words, the same everywhere on the site. A
 # table seeded before then still has the old line: it is changed once, and
 # only while it is still the old one (an owner's own wording is kept).
 RETONE_JOB = "calm rankup line"
 OLD_LINES = {"rankup": "A chores game for families: jobs done become points, levels and games."}
+# 1.36.0: CyberLogix AI's and OmniArmor.ai's lines in the home page's words,
+# the same way (once, and only while still the old seeded line).
+SAME_WORDS_JOB = "one line per app"
+OLD_LINES_2 = {
+    "cyberlogix": "Equipment monitoring for businesses: sensors, alerts and a sealed record.",
+    "omniarmor": "Compliance for businesses: the checks that apply, deadlines counted, records kept.",
+}
 
 # The colours an app can take. Each one is a class in the stylesheets.
 ACCENTS = ("green", "blue", "violet", "cyan", "magenta", "amber")
@@ -79,12 +91,14 @@ def seed(conn):
 
 
 def retone(conn):
-    """Bring a founding app's old line up to date, once (RETONE_JOB)."""
-    if not conn.execute("INSERT OR IGNORE INTO done_once (job, at) VALUES (?, ?)", (RETONE_JOB, time.time())).rowcount:
-        return
+    """Bring a founding app's old line up to date, once per job (RETONE_JOB,
+    SAME_WORDS_JOB)."""
     lines = {key: line for key, _name, line, _accent in FOUNDING}
-    for key, old in OLD_LINES.items():
-        conn.execute("UPDATE apps SET line = ? WHERE key = ? AND line = ?", (lines[key], key, old))
+    for job, olds in ((RETONE_JOB, OLD_LINES), (SAME_WORDS_JOB, OLD_LINES_2)):
+        if not conn.execute("INSERT OR IGNORE INTO done_once (job, at) VALUES (?, ?)", (job, time.time())).rowcount:
+            continue
+        for key, old in olds.items():
+            conn.execute("UPDATE apps SET line = ? WHERE key = ? AND line = ?", (lines[key], key, old))
 
 
 # ---------------------------------------------------------------- reading
@@ -137,8 +151,11 @@ def _for_the_public() -> list:
 
 
 def released() -> list:
-    """The apps the public may see, oldest first."""
-    return [a for a in _for_the_public() if a["released"]]
+    """The apps the public may see: the founding apps in PUBLIC_ORDER (1.36.0:
+    RankUp last, as on the home page), then any newer one, oldest first."""
+    apps = [a for a in _for_the_public() if a["released"]]
+    rank = {key: i for i, key in enumerate(PUBLIC_ORDER)}
+    return sorted(apps, key=lambda a: rank.get(a["key"], len(rank)))
 
 
 def released_keys() -> list:

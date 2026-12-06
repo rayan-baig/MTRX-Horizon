@@ -17,7 +17,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, wait
 
-from . import config, db, numbers
+from . import app_pages, config, db, numbers
 
 SNAPSHOT_EVERY = 3600
 KEEP_DAYS = 400  # a little over the console's longest range (366 days)
@@ -57,11 +57,11 @@ PROJECTS = [
      "site": True, "next": "The first projects shown by builders"},
     {"name": "AppVault", "kind": "Sell a finished app, or buy one, on this site", "status": "Ready",
      "site": True, "next": "The first apps listed by builders"},
-    {"key": "cyberlogix", "name": "CyberLogix AI", "kind": "Equipment monitoring",
+    {"key": "cyberlogix", "name": "CyberLogix AI", "kind": app_pages.card_line("cyberlogix"),
      "next": "First real sensor reading at a test site"},
-    {"key": "omniarmor", "name": "OmniArmor.ai", "kind": "Compliance",
+    {"key": "omniarmor", "name": "OmniArmor.ai", "kind": app_pages.card_line("omniarmor"),
      "next": "Billing for the compliance service"},
-    {"key": "rankup", "name": "RankUp", "kind": "Household chores and routines",
+    {"key": "rankup", "name": "RankUp", "kind": app_pages.card_line("rankup"),
      "next": "A week of use with a real family"},
 ]
 

@@ -130,7 +130,7 @@
     const st = l.stripe;
     let words;
     if (l.price_type === "free" && !st.connected) words = "Your app is free, so you don't need Stripe. Connect it before you set a price.";
-    else if (!data.selling) words = "Selling is closed for now, because the site's payments aren't set up yet.";
+    else if (!data.selling) words = "Selling isn't open yet. Check back soon.";
     else if (!st.connected) words = "Connect your own Stripe account to be paid. Stripe asks who you are and where to send your money.";
     else if (!st.charges) words = "Stripe still needs some details before you can take payments. Carry on where you left off.";
     else words = `Connected. Payments go to your Stripe account${st.payouts ? ", and Stripe pays you out" : "; Stripe will pay you out once your bank details are in"}.`;

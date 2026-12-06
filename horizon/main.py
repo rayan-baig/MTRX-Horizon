@@ -199,8 +199,11 @@ def pilot_facts() -> dict:
         # "What apps are coming?" needs no AI and can't disagree with the site.
         # The key (1.22.0) lets Pilot link a founding app to its Learn more
         # card on the home page.
-        "apps": json.dumps([{k: a[k] for k in ("key", "name", "line", "open", "url")} for a in pilot_apps()],
-                           separators=(",", ":")),
+        # 1.36.0: and a founding app's longer description (app_pages.WORDS),
+        # so "What is OmniArmor for?" says what the home page says.
+        "apps": json.dumps([{**{k: a[k] for k in ("key", "name", "line", "open", "url")},
+                             **({"long": app_pages.WORDS[a["key"]]["long"]} if a["key"] in app_pages.WORDS else {})}
+                            for a in pilot_apps()], separators=(",", ":")),
     }
 
 
@@ -215,6 +218,9 @@ def pilot_apps() -> list:
 
 
 templates.env.globals["pilot_facts"] = pilot_facts
+# 1.36.0: each founding app's one short line and one longer description
+# (app_pages.WORDS), the same on every page.
+templates.env.globals["app_words"] = app_pages.WORDS
 
 
 # Links between the main site and Genesis and Orbyt (hosts.py): the same
@@ -907,8 +913,11 @@ def _appvault_context(request: Request) -> dict:
     # apps to get only while one is listed, and listing a free app only
     # while listing is open.
     listing_open = appvault.listing_ready()
+    # 1.36.0: a free app is got by email (or, with a file, downloaded), so
+    # "get free apps" is said only while the email works.
+    mail = bool(appvault.mail_ready() and appvault.link_base())
     has_free = any(a.get("price_type") == "free" for a in listings)
-    if has_free:
+    if has_free and mail:
         still = " You can still browse and get free apps."
     elif listings:
         still = " You can still browse the apps."
@@ -921,6 +930,7 @@ def _appvault_context(request: Request) -> dict:
         "base": base_url(request),
         "listings": listings,
         "listing_open": listing_open,
+        "mail": mail,
         "selling": appvault.selling_ready(),
         "fee": appvault.FEE_PERCENT,
         "keep": appvault.KEEP_PERCENT,
@@ -935,7 +945,7 @@ def _appvault_context(request: Request) -> dict:
         "words": {"keep": appvault.MONEY_KEEP, "cut": appvault.MONEY_CUT, "seller": appvault.MONEY_SELLER,
                   "orbyt": appvault.ORBYT_DIFF, "closed": appvault.CLOSED_SAYS + still,
                   "selling_closed": appvault.SELLING_CLOSED_SAYS + selling_still,
-                  "detail_closed": appvault.SELLING_CLOSED_SAYS + " This one can't be bought yet."},
+                  "detail_closed": "Selling isn't open yet, so this app can't be bought. Check back soon."},
     }
 
 

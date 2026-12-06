@@ -1511,5 +1511,7 @@ def test_pilot_facts_carry_each_apps_key(client):
     import html
     page = client.get("/").text
     apps = json.loads(html.unescape(re.search(r'data-apps="([^"]*)"', page).group(1)))
-    assert [a["key"] for a in apps][:3] == ["rankup", "cyberlogix", "omniarmor"]
-    assert all(set(a) == {"key", "name", "line", "open", "url"} for a in apps)
+    # 1.36.0: in the home page's order, RankUp last; each with its longer line.
+    assert [a["key"] for a in apps][:3] == ["cyberlogix", "omniarmor", "rankup"]
+    assert all(set(a) == {"key", "name", "line", "long", "open", "url"} for a in apps[:3])
+    assert all(set(a) == {"key", "name", "line", "open", "url"} for a in apps[3:])

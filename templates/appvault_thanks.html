@@ -52,7 +52,11 @@
     <div id="av-t-body" hidden>
       <p>Your licence key for <b id="av-t-name"></b>. It's shown only here and in your email, so copy it somewhere
         safe:</p>
-      <p><code class="av-key" id="av-t-key"></code></p>
+      <div class="av-key-row">
+        <code class="av-key" id="av-t-key"></code>
+        <button class="btn btn-ghost btn-small av-copy" type="button" id="av-t-copy" aria-describedby="av-t-key">Copy</button>
+      </div>
+      <p class="av-copied" id="av-t-copied" role="status" aria-live="polite"></p>
       <p>Your downloads and keys are in My AppVault, from the link in your email.</p>
       <div class="cta-row"><a class="btn btn-vortex btn-small" id="av-t-me" href="#">Open My AppVault</a></div>
     </div>

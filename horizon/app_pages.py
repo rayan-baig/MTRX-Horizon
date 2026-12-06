@@ -6,14 +6,46 @@ opening it). The demo is a pretend, hands-on version that runs in the
 browser (static/js/app-demo.js) with pretend data: nothing is saved or sent.
 """
 
-# The order every list shows them in.
-ORDER = ("rankup", "cyberlogix", "omniarmor", "genesis", "orbyt", "appvault", "pilot")
+# The order every list shows them in. 1.36.0: as on the home page, the apps
+# for businesses first and the one for families last (it was RankUp first).
+ORDER = ("cyberlogix", "omniarmor", "rankup", "genesis", "orbyt", "appvault", "pilot")
+
+# 1.36.0: each founding app in one short line and one longer description,
+# the same everywhere on this site (the home page's cards, Learn more and
+# About, the early access page, Orbyt's "Our apps" through the catalog's
+# founding lines, the Projects list, and Pilot). Change them here only.
+WORDS = {
+    "cyberlogix": {
+        "short": "Fridge and freezer alarms that call you.",
+        "long": "Sensors watch your fridges and freezers. If one gets too warm, it texts, then calls, then the next "
+                "person, until someone answers, and every reading is kept in a sealed record.",
+    },
+    "omniarmor": {
+        "short": "Safety checklists that count the deadlines.",
+        "long": "It lists the safety checks that apply to your business, counts the days to each deadline, tells "
+                "the team before anything is due, and keeps a record an inspector can be shown.",
+    },
+    "rankup": {
+        "short": "Household chores and routines kids actually do.",
+        "long": "A grown-up sets the chores, one-off or every day or week, kids tap Done, and the grown-ups approve "
+                "them and see what got done.",
+    },
+}
+
+
+def short(key: str) -> str:
+    return WORDS[key]["short"]
+
+
+def card_line(key: str) -> str:
+    """The short line as a card shows it, with no full stop."""
+    return WORDS[key]["short"].rstrip(".")
 
 APPS = {
     "rankup": {
         "name": "RankUp", "full": "RankUp", "color": "green",
         "icon": "/static/img/rankup-icon.svg",
-        "one": "Household chores and routines kids actually do.",
+        "one": WORDS["rankup"]["short"],
         "who": "For families",
         "steps": [("✅", "A grown-up adds chores"),
                   ("🧹", "Kids do them and tap Done"),
@@ -24,7 +56,7 @@ APPS = {
     "cyberlogix": {
         "name": "CyberLogix", "full": "CyberLogix AI", "color": "blue",
         "icon": "/static/img/cyberlogix-icon.svg",
-        "one": "Texts you when a fridge or freezer gets too warm.",
+        "one": WORDS["cyberlogix"]["short"],
         "who": "For restaurants, cafés and shops",
         "steps": [("🌡️", "A sensor watches the fridge"),
                   ("📱", "Too warm? You get a text"),
@@ -35,7 +67,7 @@ APPS = {
     "omniarmor": {
         "name": "OmniArmor", "full": "OmniArmor.ai", "color": "violet",
         "icon": "/static/img/omniarmor-icon.svg",
-        "one": "A safety checklist that remembers every deadline for you.",
+        "one": WORDS["omniarmor"]["short"],
         "who": "For small businesses and schools",
         "steps": [("📝", "Pick your kind of business"),
                   ("📅", "Enter when you last did each check"),

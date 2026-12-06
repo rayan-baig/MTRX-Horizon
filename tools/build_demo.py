@@ -50,7 +50,9 @@ def render_home(urls: dict) -> str:
     env.globals["asset"] = lambda path: "/static/" + path
     # The real project list, and no app numbers: the demo has no apps
     # reporting to it, so its activity panel says the numbers come at launch.
-    from horizon import news, stats
+    from horizon import app_pages, news, stats
+    # 1.36.0: each app's one short line, from the one place the site uses.
+    env.globals["app_words"] = app_pages.WORDS
     html = env.get_template("home.html").render(
         urls=urls, demo=True, numbers=None, projects=stats.PROJECTS, news=news.items(open_urls=urls))
     html = html.replace('"/static/', '"static/')

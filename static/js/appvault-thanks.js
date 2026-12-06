@@ -10,6 +10,16 @@
   window.history.replaceState(null, "", window.location.pathname);
   let tries = 0;
 
+  // 1.36.0: copy the key. The button says "Copied" and the line under it
+  // tells a screen reader; where the browser won't copy, the key is
+  // selected so it can be copied by hand.
+  $("av-t-copy").addEventListener("click", async () => {
+    const ok = await window.AppVaultForm.copyKey($("av-t-key"));
+    $("av-t-copy").textContent = ok ? "Copied" : "Copy";
+    $("av-t-copied").textContent = ok ? "Copied. The key is on your clipboard."
+      : "Your browser wouldn't copy it: the key is selected, so copy it by hand.";
+  });
+
   async function claim() {
     tries += 1;
     let res = null;
@@ -24,7 +34,7 @@
     if (res && res.status === 200 && typeof data.key === "string") {
       $("av-t-state").textContent = "Payment received.";
       $("av-t-name").textContent = data.name || "your app";
-      $("av-t-key").textContent = data.key;
+      window.AppVaultForm.showKey($("av-t-key"), data.key);
       if (typeof data.me === "string") $("av-t-me").href = data.me;
       $("av-t-body").hidden = false;
       return;

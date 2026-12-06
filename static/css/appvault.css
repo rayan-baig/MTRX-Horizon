@@ -112,10 +112,14 @@
    card the price drops below the name instead of squeezing it. */
 .av-card { container-type: inline-size; }
 .av-card .sc-name, .av-ex-card .sc-name { overflow-wrap: break-word; word-break: normal; hyphens: manual; }
-@container (max-width: 300px) {
-  .av-card .sc-card-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 6px; }
-  .av-card .av-price { grid-column: 2; justify-self: start; }
+@media (max-width: 720px) {
+  @container (max-width: 300px) {
+    .av-card .sc-card-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 6px; }
+    .av-card .av-price { grid-column: 2; justify-self: start; }
+  }
 }
+/* 1.36.0: on a computer the price sits beside the name, whatever the card's
+   width; a long name wraps between words beside it. */
 
 /* 1.35.0: Category, Platform and Price: in the row on a computer, behind
    the Filters button on a phone. */
@@ -152,3 +156,12 @@
 
 /* 1.35.0: with no apps yet there's nothing to search or filter. */
 .av-browse:has(#av-empty) .av-filters { display: none; }
+
+/* 1.36.0: a key never breaks inside a group, only after a dash. */
+.av-key { word-break: normal; overflow-wrap: normal; }
+.av-key .av-kg { white-space: nowrap; }
+.av-newkey:focus { outline: none; }
+.av-newkey:focus-visible { outline: 2px solid var(--av); outline-offset: 2px; }
+/* 1.36.0: room between the thank-you page's lines, the key and its button. */
+#av-t-body > * { margin: 0 0 12px; }
+#av-t-body > .av-key-row { margin-bottom: 6px; }

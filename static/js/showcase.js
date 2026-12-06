@@ -158,17 +158,30 @@
   if (contact) {
     counters(contact);
     contact.addEventListener("input", (event) => { if (event.target.name) say(contact, event.target.name, ""); });
+    const openContact = (button, focus) => {
+      const card = button.closest(".sc-card");
+      if (contactFor !== button.dataset.contact) contact.reset();
+      contactFor = button.dataset.contact;
+      $("sc-contact-to").textContent = card.querySelector(".sc-name").textContent;
+      $("sc-contact-sent").textContent = "";
+      if (done) done.hidden = true;
+      clear(contact);
+      button.after(contact);
+      contact.hidden = false;
+      if (focus) contact.querySelector('[name="name"]').focus();
+    };
     document.querySelectorAll("[data-contact]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const card = button.closest(".sc-card");
-        contactFor = button.dataset.contact;
-        $("sc-contact-to").textContent = card.querySelector(".sc-name").textContent;
-        $("sc-contact-sent").textContent = "";
-        if (done) done.hidden = true;
-        clear(contact);
-        button.after(contact);
-        contact.hidden = false;
-        contact.querySelector('[name="name"]').focus();
+      button.addEventListener("click", () => openContact(button, true));
+    });
+    // 1.36.0: on a computer an opened project's contact form is there at
+    // once, beside its details (the right half of the row was empty until
+    // "Contact the builder" was pressed). Nothing takes the focus: the
+    // visitor reads first. On a phone it still waits for the button.
+    document.querySelectorAll(".sc-more").forEach((more) => {
+      more.addEventListener("toggle", () => {
+        if (!more.open || !wide()) return;
+        const button = more.querySelector("[data-contact]");
+        if (button && !(done && !done.hidden && more.contains(done))) openContact(button, false);
       });
     });
     if (done) {

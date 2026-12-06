@@ -97,17 +97,7 @@
   const copyButton = $("av-me-key-copy");
   if (copyButton) {
     copyButton.addEventListener("click", async () => {
-      const key = $("av-me-key-text").textContent;
-      let ok = false;
-      try { await navigator.clipboard.writeText(key); ok = true; } catch (_) { ok = false; }
-      if (!ok) {
-        try {
-          const range = document.createRange();
-          range.selectNodeContents($("av-me-key-text"));
-          const sel = window.getSelection();
-          sel.removeAllRanges(); sel.addRange(range);
-        } catch (_) { /* nothing more to do */ }
-      }
+      const ok = await window.AppVaultForm.copyKey($("av-me-key-text"));
       copyButton.textContent = ok ? "Copied" : "Copy";
       $("av-me-key-copied").textContent = ok ? "Copied. The key is on your clipboard." : "Your browser wouldn't copy it: the key is selected, so copy it by hand.";
     });
@@ -125,10 +115,13 @@
       // A new key: the panel says it all (the message said the same again).
       $("av-me-done").textContent = data.key ? "" : data.message || "";
       if (data.key) {
-        $("av-me-key-text").textContent = data.key;
+        window.AppVaultForm.showKey($("av-me-key-text"), data.key);
         $("av-me-key-copy").textContent = "Copy";
         $("av-me-key-copied").textContent = "";
         $("av-me-key").hidden = false;
+        // 1.36.0: focus goes to the new key, so it's seen and heard first
+        // (the button that made it has just been drawn again).
+        $("av-me-key").focus();
       }
       return data;
     }

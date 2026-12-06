@@ -8,6 +8,7 @@
   const main = $("appvault");
   if (!main) return;
   const selling = main.dataset.selling === "1";
+  const mail = main.dataset.mail === "1";
   const fee = Number.parseInt(main.dataset.fee, 10) || 0;
   const home = main.dataset.home || "/appvault";
   let apps = null;
@@ -61,6 +62,16 @@
 
   const cards = [...document.querySelectorAll(".av-card")];
   const filters = { q: $("av-q"), category: $("av-category"), platform: $("av-platform"), price: $("av-price") };
+
+  // 1.36.0: on the narrowest phones the search box's hint is shorter, so
+  // it isn't cut off.
+  if (filters.q && window.matchMedia) {
+    const long = filters.q.getAttribute("placeholder") || "";
+    const narrow = window.matchMedia("(max-width: 360px)");
+    const hint = () => { filters.q.placeholder = narrow.matches ? "Search apps" : long; };
+    hint();
+    if (narrow.addEventListener) narrow.addEventListener("change", hint);
+  }
 
   function cardData(card) {
     return { name: card.querySelector(".sc-name").textContent, line: card.querySelector(".sc-line").textContent,
@@ -178,10 +189,18 @@
     const free = a.price_type === "free";
     $("av-d-buy").hidden = free || !selling;
     $("av-d-closed").hidden = free || selling;
-    $("av-free").hidden = !free;
+    $("av-free").hidden = !free || !mail;
+    // 1.36.0: no email: say what still works for this free app.
+    $("av-free-off").hidden = !free || mail;
+    $("av-free-off-more").textContent = a.file ? "You can still download the app here."
+      : a.web ? "You can still open the web app: its link is above." : "Please check back soon.";
+    $("av-free-off-download").hidden = !(free && a.file);
+    $("av-free-off-download").href = free && a.file ? `${home.replace(/\/$/, "")}/get/${a.id}` : "#";
     $("av-free-download").hidden = !(free && a.file);
     $("av-free-download").href = free && a.file ? `${home.replace(/\/$/, "")}/get/${a.id}` : "#";
     $("av-buy-go").textContent = a.price_type === "monthly" ? `Subscribe: ${a.price}` : `Buy: ${a.price}`;
+    // 1.36.0: the line about cancelling is only for a monthly app.
+    $("av-buy-monthly").hidden = a.price_type !== "monthly";
     $("av-buy-error").textContent = "";
     $("av-buy-adult").removeAttribute("aria-invalid");
     const freeForm = $("av-free");

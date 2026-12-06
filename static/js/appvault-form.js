@@ -37,7 +37,7 @@
   const BAD_EMAIL = "That email address doesn't look right. Please check it.";
   const NO_EMAIL_IN_TEXT = "Please leave email addresses out of the public text. Buyers reach you through the "
     + "support link or email, which only buyers see if it's an email.";
-  const SELLING_CLOSED = "Selling is closed for now, because the site's payments aren't set up yet.";
+  const SELLING_CLOSED = "Selling isn't open yet. Check back soon.";
 
   const str = (v) => (typeof v === "string" ? v.trim() : "");
   const tidy = (v, multi) => (multi ? str(v).replace(/[ \t\u00a0]+/g, " ") : str(v).split(/\s+/).join(" "));
@@ -200,9 +200,46 @@
       description: audience ? `Who it's for: ${audience}.`.slice(0, LIMITS.description) : "" };
   }
 
+  // 1.36.0: a licence key in its groups, each ending with its dash
+  // ("AV-", "ABCD-", …, "WXYZ"), so the page can keep a group whole and
+  // break a long key only after a dash.
+  function keyGroups(key) {
+    return String(key || "").match(/[^-]+-?|-/g) || [];
+  }
+
+  // 1.36.0: put the key in an element as its groups, with a break chance
+  // (<wbr>) after each dash. Its text is still exactly the key.
+  function showKey(node, key) {
+    const doc = node.ownerDocument;
+    const parts = [];
+    keyGroups(key).forEach((g, i) => {
+      if (i) parts.push(doc.createElement("wbr"));
+      const span = doc.createElement("span");
+      span.className = "av-kg";
+      span.textContent = g;
+      parts.push(span);
+    });
+    node.replaceChildren(...parts);
+  }
+
+  // 1.36.0: copy a key, or select it where the browser won't copy. Says
+  // whether it copied.
+  async function copyKey(node) {
+    const key = node.textContent;
+    try { await navigator.clipboard.writeText(key); return true; } catch (_) { /* select it instead */ }
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(range);
+    } catch (_) { /* nothing more to do */ }
+    return false;
+  }
+
   const api = { LIMITS, CATEGORIES, PLATFORMS, PRICE_TYPES, CURRENCIES, EXTENSIONS, MIN_CENTS, MAX_CENTS, TRAP,
     ADULT, OWN, CLEAN, BUYER_ADULT, BAD_EMAIL, httpsOk, supportOk, parseAmount, feeCents, money, feeLine,
-    listingBody, problems, emailOk, extension, versionOk, readHash, readApp, matches, fromGenesis };
+    listingBody, problems, emailOk, extension, versionOk, readHash, readApp, matches, fromGenesis,
+    keyGroups, showKey, copyKey };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.AppVaultForm = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -169,7 +169,16 @@ def test_on_a_computer_details_and_contact_open_full_width(showcase_site, browse
     page.goto(f"{showcase_site}/orbyt", wait_until="load")
     closed = page.locator("#p-sc-test-0002").bounding_box()["width"]
     page.click("#p-sc-test-0002 .sc-more summary")
-    page.click('#p-sc-test-0002 [data-contact="sc-test-0002"]')
+    # 1.36.0: the form is there at once, beside the details (the right half
+    # was empty until "Contact the builder" was pressed); that button steps
+    # aside, and nothing takes the focus from the details.
+    page.wait_for_selector("#p-sc-test-0002 #sc-contact", state="visible")
+    assert not page.is_visible('#p-sc-test-0002 [data-contact="sc-test-0002"]')
+    assert page.evaluate("document.activeElement.closest('#sc-contact') === null")
+    assert page.inner_text("#sc-contact-to") == "Supercalifragilisticexpialidociousness"
+    detail = page.locator("#p-sc-test-0002 .sc-desc").bounding_box()
+    beside = page.locator("#sc-contact").bounding_box()
+    assert beside["x"] > detail["x"] + detail["width"] - 1 and beside["y"] < detail["y"] + detail["height"], (detail, beside)
     card = page.locator("#p-sc-test-0002").bounding_box()
     grid = page.locator("#sc-cards").bounding_box()
     assert card["width"] > closed * 2 and abs(card["width"] - grid["width"]) < 2, (closed, card, grid)
@@ -178,7 +187,8 @@ def test_on_a_computer_details_and_contact_open_full_width(showcase_site, browse
     # Opening another project closes this one.
     page.click("#p-sc-test-0001 .sc-more summary")
     page.wait_for_function("() => !document.querySelector('#p-sc-test-0002 .sc-more').open")
-    page.click('#p-sc-test-0001 [data-contact="sc-test-0001"]')
+    page.wait_for_selector("#p-sc-test-0001 #sc-contact", state="visible")
+    assert page.inner_text("#sc-contact-to") == "Kettle Club"
     page.fill('#sc-contact [name="name"]', "Sam Investor")
     page.fill('#sc-contact [name="email"]', "sam@example.com")
     page.click('#sc-contact label:has(input[name="role"][value="investor"])')

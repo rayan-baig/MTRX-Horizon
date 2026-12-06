@@ -811,3 +811,21 @@
 .sc-manage .sc-feedback, .av-manage .sc-feedback, .av-manage .av-note { margin-bottom: 14px; }
 .sc-manage > .cta-row, .av-manage > .cta-row { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
 .sc-manage .sc-promises-form { margin-top: 18px; }
+
+/* 1.36.0: on a computer the contact form sits beside an opened project's
+   details at once (showcase.js), so its "Contact the builder" button, which
+   only opened the form, steps aside while the form is there. */
+@media (min-width: 721px) {
+  .sc-detail:has(> .sc-contact:not([hidden])) > .sc-contact-open { display: none; }
+}
+
+/* 1.36.0: on a narrow app card (three across a small laptop) the status
+   goes under the name, as on a phone, so "OmniArmor.ai" never runs into
+   "In development". */
+.v-app { container-type: inline-size; }
+@container (max-width: 320px) {
+  .v-app-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; }
+  .v-app-head > img, .v-app-head > .v-badge { grid-row: 1 / span 2; }
+  .v-app-head h3 { grid-column: 2; align-self: end; }
+  .v-app-open, .v-app-soon { grid-column: 2; justify-self: start; align-self: start; margin-left: 0; }
+}
