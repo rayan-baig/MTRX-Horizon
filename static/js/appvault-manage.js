@@ -142,7 +142,9 @@
     // Versions.
     const list = $("av-m-versions");
     list.replaceChildren();
-    if (!l.versions.length) list.append(cell("li", "No file yet."));
+    // 1.35.0: no file yet is a sentence under the heading, not a list item.
+    list.hidden = !l.versions.length;
+    $("av-m-nofile").hidden = Boolean(l.versions.length) || Boolean(l.web);
     for (const v of l.versions) {
       const item = cell("li", `Version ${v.label} (.${v.ext}, ${v.size_label}): ${v.gone ? "deleted" : VERSION_STATUS[v.status] || v.status}. SHA-256 `);
       item.append(cell("code", v.sha256));

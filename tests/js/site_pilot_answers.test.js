@@ -209,9 +209,11 @@ test("home: Genesis's price, privacy, an idea, who made this, Pilot and hello, t
   const off = typed("/", { apps: APPS, early: "on" });
   assert.match(off.say("how much is genesis pro"), /^\*\*Genesis is free\*\*, and there's nothing to buy/);
   assert.doesNotMatch(off.say("how much is genesis pro"), /\$|Pro is/);
-  for (const q of ["is my data safe", "Is my data safe?", "is it private", "do you track me"]) {
+  for (const q of ["is my data safe", "Is my data safe?", "is it private"]) {
     assert.match(say(q), /^\*\*Yes, MTRX Horizyn keeps very little:\*\*/, q);
   }
+  // 1.35.0: "Do you track me?" was answered "Yes, MTRX Horizyn keeps very little": now "No".
+  assert.match(say("do you track me"), /^\*\*No\. MTRX Horizyn never sells or shares your data, and keeps very little:\*\*/);
   assert.match(say("is my data safe"), /\[Read the privacy page\]\(\/privacy\)/);
   for (const q of ["i have an idea", "I have an idea for a game", "i have an idea for an app", "I've got an idea"]) {
     assert.equal(pick(q), "Help with my idea", q);
@@ -523,9 +525,10 @@ test("Genesis: \"How do I start a project?\" and \"Will I lose my idea?\", typed
 
 test("Home: \"Is my info private?\", how old you have to be, \"Can kids use this?\" and more greetings, typed", () => {
   const { pick, say } = typed("/", { apps: APPS, early: "on", pro: "on", proPrice: "$4.99", review: "on", reviewPrice: "$19", reviewDays: "5" });
-  for (const q of ["is my info private", "Is my information private?", "is my data safe", "do you track me", "is it safe"]) {
+  for (const q of ["is my info private", "Is my information private?", "is my data safe", "is it safe"]) {
     assert.match(say(q), /^\*\*Yes, MTRX Horizyn keeps very little:\*\*/, q);
   }
+  assert.match(say("do you track me"), /^\*\*No\. MTRX Horizyn never sells or shares your data/);
   for (const q of ["how old do i have to be", "How old do you need to be?", "is there an age limit", "can kids use this", "Can children use it?"]) {
     const text = say(q);
     assert.match(text, /^\*\*Anyone can use this site, at any age\.\*\*/, q);
@@ -787,6 +790,188 @@ test("1.34.0: the off-target answers are fixed (an account on AppVault, a kids a
     const t = typed(pathname, { apps: APPS, appvaultFee: "5" }, { mine: () => [], nextOf: () => null, spark: () => null });
     for (const q of ["Write me a poem about the sea", "Tell me a joke", "What's the weather?", "ok", "what is the capital of france"]) {
       assert.equal(t.pick(q), null, `${pathname}: ${q}`);
+    }
+  }
+});
+
+// ---------------------------------------------------------------- 1.35.0: typed words reach the topics (R13 review)
+// The panel's own no-key flow, as typedHere does it: matchTyped picks one
+// button (its answer checks the topics first), and when it picks none (a
+// tie, too few of the words, a long question) the config's typedAnswer
+// (core 1.4.3, opt-in) gets the words. What the visitor reads, or "".
+function asks(pathname, data, bridge) {
+  const P = panel();
+  const config = mount(pathname, data, bridge);
+  const base = `https://mtrx.example${pathname}`;
+  const items = P.ownPills(config.welcomePills, base).concat(P.cleanChips(config.chips(), base));
+  return {
+    config,
+    say(words) {
+      const m = P.matchTyped(words, items);
+      if (m) return String(typeof m.answer === "function" ? m.answer({ label: words }) : m.answer || "");
+      const got = config.typedAnswer(words);
+      return String((typeof got === "function" ? got({ label: words }) : got) || "");
+    },
+  };
+}
+const R13_FACTS = { apps: APPS, early: "on", appvaultFee: "5", ai: "on", freeDay: "5", freeHour: "3", pro: "on", proPrice: "$4.99",
+  review: "on", reviewPrice: "$19", reviewDays: "5", reviewMode: "ai" };
+const NO_PROJECTS = { mine: () => [], nextOf: () => null, spark: () => null };
+const STORY = /^\*\*MTRX Horizyn makes software that keeps people on top of what matters\*\*, at work and at home/;
+// The R13 reviewer's questions: the page, the words, the topic that answers, how the answer starts.
+const R13_ASKED = [
+  ["/", "Is Orbyt free?", "orbytCut", /^\*\*Yes: Orbyt is free, and takes no cut\.\*\*/s],
+  ["/", "whats the difference between orbyt and appvault", "versus", /^\*\*Orbyt is free and only for showing your project:\*\*/s],
+  ["/", "who runs mtrx horizyn?", "made", /^\*\*MTRX Horizyn\*\* made this site/s],
+  ["/", "do you sell my data", "privacy", /^\*\*No\. MTRX Horizyn never sells or shares your data/s],
+  ["/", "what is mtrx horizyn", "story", STORY],
+  ["/", "Why does this company have a fun kids app next to serious business tools?", "story", STORY],
+  ["/orbyt", "is orbyt free?", "cost", /^\*\*Showing your project is free/s],
+  ["/orbyt", "why is there a kids app here?", "story", STORY],
+  ["/orbyt", "why does a fridge-alarm company run a showcase", "story", STORY],
+  ["/orbyt", "will people see my email", "email", /^\*\*No: your email is never shown on Orbyt\.\*\*/s],
+  ["/genesis", "why is there a kids app here?", "story", STORY],
+  ["/genesis", "im 13 can i use this", "age", /^\*\*At 13, you can plan your idea in Genesis/s],
+  ["/genesis", "can I sell what I build here", "genesisSell", /^\*\*When it's finished, sell it on AppVault\.\*\*/s],
+  ["/genesis", "how many free AI questions", "askLimit", /^\*\*Ask Genesis gives free AI help: 5 answers a day, up to 3 an hour\.\*\*/s],
+  ["/genesis", "export my plan", "export", /^\*\*Use Download under Your projects\.\*\* It saves a Genesis file/s],
+  ["/genesis", "phone and laptop", "export", /^\*\*Use Download under Your projects\.\*\*/s],
+  ["/genesis", "deleted project", "deleted", /^\*\*A deleted project can't be brought back from this browser\.\*\* If you downloaded a copy, press \*\*Import\*\*/s],
+  ["/appvault", "why is there a kids app here?", "story", STORY],
+  ["/appvault", "what fee do you charge", "fee", /^\*\*MTRX Horizyn takes 5% of each AppVault sale\*\*/s],
+  ["/appvault", "is it safe to download apps here", "safe", /^\*\*Every new listing, edit and file is checked before buyers see it\.\*\*/s],
+  ["/appvault", "can i sell a game", "sell", /^\*\*Yes, if it's a finished app that's yours to sell\*\*/s],
+  ["/appvault", "how do i upload a new version", "edit", /^\*\*Use your private manage link\*\*.*upload your app and new versions/s],
+];
+// 60 more ways to ask (typos, long questions, casual words), by page: the topic that answers.
+const R13_MORE = [
+  ["/", "so what exactly does this company do", "story"],
+  ["/", "is orbit free to use", "orbytCut"],
+  ["/", "hey whats the diffrence between orbyt and app vault", "versus"],
+  ["/", "i dont get why theres a chore app on a site for startups, can you explain", "story"],
+  ["/", "who owns this site", "made"],
+  ["/", "do u guys sell my info to anyone", "privacy"],
+  ["/", "wat does omniarmor do", "appAbout"],
+  ["/", "is rankup out yet", "appWhen"],
+  ["/", "how can i get in touch with someone at mtrx", "contactUs"],
+  ["/", "do i have to make an acount to use any of this", "account"],
+  ["/", "can i buy shares in mtrx horizyn", "invest"],
+  ["/", "is genisis free", "free"],
+  ["/", "how much does it cost to sell on appvault", "appvaultFee"],
+  ["/", "i have a really cool idea for an app but i dont know where to start or what to do first", "idea"],
+  ["/", "does this site use cookies or track what i do", "privacy"],
+  ["/genesis", "how do i get my projects onto my new laptop", "export"],
+  ["/genesis", "can i get back a project i deleted by accident yesterday", "deleted"],
+  ["/genesis", "how many times can i ask genesis for help each day", "askLimit"],
+  ["/genesis", "is there a limit on ai answers", "askLimit"],
+  ["/genesis", "i finished every step, what now", "finished"],
+  ["/genesis", "how do i move my ideas to my phone", "export"],
+  ["/genesis", "can i sell my app once its built", "genesisSell"],
+  ["/genesis", "im only 12 is that ok", "age"],
+  ["/genesis", "why does a company that makes fridge alarms also make a kids app", "story"],
+  ["/genesis", "does orbyt cost anything", "orbytCut"],
+  ["/genesis", "can i downlaod my projects", "export"],
+  ["/genesis", "i want to show my project to investors how do i do that", "genesisShow"],
+  ["/genesis", "is my idea safe here or can you see it", "genesisOwn"],
+  ["/genesis", "how do i contact the people who run this", "contactUs"],
+  ["/genesis", "do i need to sign up", "account"],
+  ["/orbyt", "is it free to put my project on here", "cost"],
+  ["/orbyt", "can anyone see my email address if i post", "email"],
+  ["/orbyt", "how will an investor get in touch with me after i post my project", "contact"],
+  ["/orbyt", "i want to take my listing down", "edit"],
+  ["/orbyt", "how lng does it take to get aproved", "approved"],
+  ["/orbyt", "do you take any percentage of the money i raise", "orbytCut"],
+  ["/orbyt", "where do investors find my project once its live", "contact"],
+  ["/orbyt", "why is a kids chores app on the same site as a startup showcase", "story"],
+  ["/orbyt", "can i change my project description after its live", "edit"],
+  ["/orbyt", "im 14 can i still put my game on here", "age"],
+  ["/orbyt", "is this legit or a scam", "safe"],
+  ["/orbyt", "can someone copy my idea if i post it here", "copy"],
+  ["/orbyt", "i want to invest in mtrx horizyn itself", "invest"],
+  ["/orbyt", "how do i contact you directly", "contactUs"],
+  ["/orbyt", "how do i shwo my porject on orbyt", "howPitch"],
+  ["/appvault", "do you take a cut of every sale", "fee"],
+  ["/appvault", "how much money do i get from each sale after fees", "keep"],
+  ["/appvault", "is it safe to buy here, do you check the apps for malware", "safe"],
+  ["/appvault", "can i put a game i made up for sale", "sell"],
+  ["/appvault", "i made an update to my app, how do i put the new version up", "edit"],
+  ["/appvault", "how do refunds work if the app doesnt work", "refund"],
+  ["/appvault", "can my 15 year old buy an app", "age"],
+  ["/appvault", "do i need an account to buy something", "account"],
+  ["/appvault", "i lost my key what do i do", "key"],
+  ["/appvault", "how do i cancel a monthly app", "subscription"],
+  ["/appvault", "whats the diffrence between this and orbyt", "versus"],
+  ["/appvault", "when does stripe pay me", "when"],
+  ["/appvault", "who owns the app after i sell it here", "own"],
+  ["/appvault", "why are there kids apps and business apps on one site", "story"],
+  ["/appvault", "will the buyer see my email adress", "email"],
+];
+
+test("1.35.0: the R13 reviewer's questions each get the right built-in answer, with no key", () => {
+  const pages = {};
+  for (const [pathname, q, topic, lead] of R13_ASKED) {
+    const page = pages[pathname] || (pages[pathname] = asks(pathname, R13_FACTS, NO_PROJECTS));
+    assert.equal(page.config.topicOf(q), topic, `${pathname}: "${q}"`);
+    assert.match(page.say(q), lead, `${pathname}: "${q}"`);
+  }
+});
+
+test("1.35.0: 60 more wordings (typos, long questions, casual words) get the right built-in answer on each page", () => {
+  assert.equal(R13_MORE.length, 60);
+  for (const pathname of ["/", "/genesis", "/orbyt", "/appvault"]) assert.equal(R13_MORE.filter((r) => r[0] === pathname).length, 15, pathname);
+  for (const data of [R13_FACTS, FACTS[0]]) {
+    const pages = {};
+    for (const [pathname, q, want] of R13_MORE) {
+      const page = pages[pathname] || (pages[pathname] = asks(pathname, data, NO_PROJECTS));
+      const text = page.say(q);
+      assert.ok(text.length > 40, `${pathname}: "${q}" got no answer`);
+      if (want.startsWith("@")) assert.equal(page.config.topicOf(q), null, `${pathname}: "${q}"`);
+      else assert.equal(page.config.topicOf(q), want, `${pathname}: "${q}"`);
+    }
+  }
+});
+
+test("1.35.0: the lead fits the question (\"Will people see my email?\" No, \"Is it private?\" Yes; \"Is Orbyt free?\" Yes)", () => {
+  const orbyt = asks("/orbyt", R13_FACTS, NO_PROJECTS);
+  assert.match(orbyt.say("will people see my email"), /^\*\*No: your email is never shown on Orbyt\.\*\*/);
+  assert.match(orbyt.say("can anyone see my email address if i post"), /^\*\*No: your email is never shown/);
+  assert.match(orbyt.say("is my email private"), /^\*\*Yes: your email stays private\.\*\* It's never shown on Orbyt\./);
+  assert.doesNotMatch(orbyt.say("will people see my email"), /^\*\*Yes/);
+  const home = asks("/", R13_FACTS, NO_PROJECTS);
+  assert.match(home.say("Is Orbyt free?"), /^\*\*Yes: Orbyt is free, and takes no cut\.\*\*/);
+  assert.match(home.say("does Orbyt take a cut?"), /^\*\*No: Orbyt takes no cut\.\*\*/);
+  assert.match(home.say("do you sell my data"), /^\*\*No\. MTRX Horizyn never sells or shares your data/);
+  assert.match(home.say("is my data safe"), /^\*\*Yes, MTRX Horizyn keeps very little:\*\*/);
+  const vault = asks("/appvault", R13_FACTS, NO_PROJECTS);
+  assert.match(vault.say("can i cancel my subscription"), /^\*\*Yes: cancel any time in My AppVault\*\*/);
+  assert.match(vault.say("can I sell a subscription"), /^\*\*Yes: a price can be monthly\.\*\*/);
+  // A "why" about a rule is the rule's, not the company's story.
+  assert.match(vault.say("why can't kids sell apps"), /^\*\*Sellers must be 18 or over\.\*\*/);
+  assert.match(vault.say("whats my appvault"), /^\*\*My AppVault is your private link\*\*/);
+  assert.match(vault.say("i lost my licence key"), /^\*\*A licence key\*\*/);
+  assert.match(orbyt.say("why do i need to be 18 to post"), /18/);
+  assert.doesNotMatch(orbyt.say("why do i need to be 18 to post"), STORY);
+  // Ask Genesis off: no made-up numbers.
+  assert.match(asks("/genesis", { apps: APPS }, NO_PROJECTS).say("how many free AI questions"), /^\*\*Ask Genesis is switched off right now\*\*/);
+});
+
+test("1.35.0: spelling slips are mended to topic words only, never real words into others", () => {
+  const orbyt = asks("/orbyt", R13_FACTS, NO_PROJECTS);
+  assert.equal(orbyt.config.topicOf("hw do i shwo my projct"), "howPitch");
+  assert.match(orbyt.say("hw do i shwo my projct"), /^\*\*Use Show your project on this page:\*\*/);
+  assert.equal(orbyt.config.topicOf("how lng does it take to get aproved"), "approved");
+  assert.equal(asks("/", R13_FACTS, NO_PROJECTS).config.topicOf("is genisis free"), "free");
+  assert.match(asks("/", R13_FACTS, NO_PROJECTS).say("is genisis free"), /^\*\*Yes, Genesis is free:\*\*/);
+  // Real words stay themselves: "sale" isn't "safe", "movie" isn't "move", "protects" isn't "projects".
+  const vault = asks("/appvault", R13_FACTS, NO_PROJECTS);
+  assert.notEqual(vault.config.topicOf("is the sale on"), "safe");
+  assert.equal(asks("/genesis", R13_FACTS, NO_PROJECTS).config.topicOf("recommend a good movie"), null);
+  // Things these pages can't answer still get nothing built in (the core's "needs a key" reply follows).
+  for (const pathname of ["/", "/genesis", "/orbyt", "/appvault"]) {
+    const page = asks(pathname, R13_FACTS, NO_PROJECTS);
+    for (const q of ["Write me a poem about the sea", "Tell me a joke", "What's the weather?", "ok", "what is the capital of france",
+      "can you help me with my homework", "recommend a good movie", "how do i make pancakes", "why is the sky blue", "who won the football last night"]) {
+      assert.equal(page.say(q), "", `${pathname}: ${q}`);
     }
   }
 });

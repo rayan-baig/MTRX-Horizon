@@ -25,7 +25,19 @@
     <a href="{{ site_url('/privacy') }}">Privacy</a>
     <a href="{{ site_url('/terms') }}">Terms</a>
   </nav>
-  <a class="v-home" href="{{ site_url('/') }}">Home</a>
+  {#- 1.35.0: on a phone, where the links above are hidden, a compact
+      menu with the same pages (it was a lone "Home" link). -#}
+  <details class="app-menu">
+    <summary>Menu</summary>
+    <nav class="app-menu-list" aria-label="Pages">
+      <a href="{{ site_url('/') }}">Home</a>
+      <a href="{{ app_url('genesis') }}">Genesis</a>
+      <a href="{{ app_url('orbyt') }}">Orbyt <small class="orbyt-sub">· Showcase</small></a>
+      <a href="{{ app_url('appvault') }}" class="active">AppVault</a>
+      <a href="{{ site_url('/privacy') }}">Privacy</a>
+      <a href="{{ site_url('/terms') }}">Terms</a>
+    </nav>
+  </details>
 </header>
 
 {#- A buyer's own page (horizon/appvault.py): their apps, downloads,
@@ -39,9 +51,15 @@
     <h1 class="v-h">My AppVault</h1>
     <p class="v-lede" id="av-me-state" role="status">Opening your apps…</p>
     <p class="sc-sent" id="av-me-done" role="status"></p>
+    {#- 1.35.0: one line about the new key (the message above it said the
+        same), and a Copy button that says "Copied" once it has. -#}
     <div class="av-newkey" id="av-me-key" hidden>
-      <p>Your new licence key. It's shown only now, so copy it somewhere safe:</p>
-      <p><code class="av-key" id="av-me-key-text"></code></p>
+      <p>Your new licence key. The old one has stopped working. It's shown only now, so copy it somewhere safe:</p>
+      <div class="av-key-row">
+        <code class="av-key" id="av-me-key-text"></code>
+        <button class="btn btn-ghost btn-small av-copy" type="button" id="av-me-key-copy" aria-describedby="av-me-key-text">Copy</button>
+      </div>
+      <p class="av-copied" id="av-me-key-copied" role="status" aria-live="polite"></p>
     </div>
     <ul class="av-purchases" id="av-me-list"></ul>
     <p class="av-note">Keep this page's link to yourself: anyone with it can see your apps and keys. Help with an
@@ -74,5 +92,7 @@
 <script src="{{ asset('js/appvault-form.js') }}" defer></script>
 <script src="{{ asset('js/appvault-me.js') }}" defer></script>
 {% include "_pilot.html" %}
+{#- 1.35.0: the phone menu (closes on a tap outside, a link or Escape). -#}
+<script src="{{ asset('js/app-menu.js') }}" defer></script>
 </body>
 </html>

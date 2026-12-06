@@ -37,7 +37,19 @@
     <a href="{{ site_url('/privacy') }}">Privacy</a>
     <a href="{{ site_url('/terms') }}">Terms</a>
   </nav>
-  <a class="v-home" href="{{ site_url('/') }}">Home</a>
+  {#- 1.35.0: on a phone, where the links above are hidden, a compact
+      menu with the same pages (it was a lone "Home" link). -#}
+  <details class="app-menu">
+    <summary>Menu</summary>
+    <nav class="app-menu-list" aria-label="Pages">
+      <a href="{{ site_url('/') }}">Home</a>
+      <a href="{{ app_url('genesis') }}">Genesis</a>
+      <a href="{{ app_url('orbyt') }}">Orbyt <small class="orbyt-sub">· Showcase</small></a>
+      <a href="{{ app_url('appvault') }}" class="active" aria-current="page">AppVault</a>
+      <a href="{{ site_url('/privacy') }}">Privacy</a>
+      <a href="{{ site_url('/terms') }}">Terms</a>
+    </nav>
+  </details>
 </header>
 
 <main class="vortex appvault" id="appvault" data-selling="{{ '1' if selling else '' }}" data-fee="{{ fee }}"
@@ -57,6 +69,21 @@
         <a class="btn btn-ghost btn-small" href="#sell">Sell your app <span aria-hidden="true">→</span></a>
       </div>
     </div>
+    {#- 1.35.0: on a computer, what an app on AppVault looks like: a made-up
+        example, marked as one (like Orbyt's example listing). -#}
+    <figure class="v-example av-example" aria-label="An example app, made up">
+      <figcaption>Example app</figcaption>
+      <div class="av-ex-card">
+        <div class="sc-card-head">
+          <span class="av-mono av-tone-1" aria-hidden="true">PP</span>
+          <p class="sc-name">Plant Pal</p>
+          <span class="av-price">$2.99</span>
+        </div>
+        <p class="sc-line">Reminds you to water your plants, and tells you how much</p>
+        <p class="av-meta">Productivity · iPhone and iPad, Android</p>
+      </div>
+      <p class="v-example-next"><span aria-hidden="true">✓</span> Buyers pay the builder, and get the app and a licence key.</p>
+    </figure>
   </section>
 
   <section class="sc-show av-browse" id="browse" aria-labelledby="av-title">
@@ -70,6 +97,11 @@
     <div class="sc-filters av-filters" role="group" aria-label="Search and filter the apps">
       <label class="sc-filter av-search"><span>Search</span>
         <input id="av-q" type="search" maxlength="60" autocomplete="off" placeholder="Name or what it does"></label>
+      {#- 1.35.0: on a phone, Category, Platform and Price wait behind a
+          Filters button, so the first app is on the first screen. -#}
+      <button class="btn btn-ghost btn-small av-filter-toggle" type="button" id="av-filter-toggle" aria-expanded="false"
+        aria-controls="av-more-filters">Filters</button>
+      <div class="av-more-filters" id="av-more-filters">
       <label class="sc-filter"><span>Category</span>
         <select id="av-category">
           <option value="">Any</option>
@@ -85,6 +117,7 @@
           <option value="">Any</option>
           {% for k, name in price_types.items() %}<option value="{{ k }}">{{ name }}</option>{% endfor %}
         </select></label>
+      </div>
       <p class="sc-count" id="av-count" role="status"></p>
     </div>
     {%- if listings %}
@@ -107,7 +140,14 @@
     <p class="sc-empty" id="av-none" hidden>No apps match that. <button type="button" class="sc-reset" id="av-reset">Show them all</button></p>
     {%- else %}
     <div class="sc-empty panel av-empty" id="av-empty">
+      {%- if listing_open and selling %}
       <p>No apps on AppVault yet. Built something finished? <a href="#sell">Be the first to sell it here.</a></p>
+      {%- elif listing_open %}
+      <p>No apps on AppVault yet. Built something finished? <a href="#sell">Be the first to list it here</a>: free
+        apps can be listed now, paid ones once payments are set up.</p>
+      {%- else %}
+      <p>No apps on AppVault yet. Listing opens once the site's email is set up.</p>
+      {%- endif %}
     </div>
     {%- endif %}
   </section>
@@ -145,14 +185,14 @@
     <p class="av-support" id="av-d-support"></p>
 
     <div class="av-buy" id="av-d-buy" hidden>
-      <label class="v-review-tick"><input type="checkbox" id="av-buy-adult"> I'm 18 or over, or a parent or
+      <label class="v-review-tick"><input type="checkbox" id="av-buy-adult" aria-describedby="av-buy-error"> I'm 18 or over, or a parent or
         guardian has said yes</label>
       <p class="v-error" id="av-buy-error" role="alert"></p>
       <button class="btn btn-vortex" type="button" id="av-buy-go">Buy</button>
       <p class="v-private av-buy-note">You pay the app's builder through Stripe; they're the seller. AppVault takes
         {{ fee }}% of the price. Monthly subscriptions can be cancelled any time in My AppVault.</p>
     </div>
-    <p class="v-notice av-closed" id="av-d-closed" hidden>{{ words.selling_closed }}</p>
+    <p class="v-notice av-closed" id="av-d-closed" hidden>{{ words.detail_closed }}</p>
 
     <form class="v-form av-free" id="av-free" novalidate hidden>
       <p class="av-free-head">This app is free. Get it with your email: we send your licence key and your private
@@ -327,5 +367,7 @@
 <script src="{{ asset('js/appvault-form.js') }}" defer></script>
 <script src="{{ asset('js/appvault.js') }}" defer></script>
 {% include "_pilot.html" %}
+{#- 1.35.0: the phone menu (closes on a tap outside, a link or Escape). -#}
+<script src="{{ asset('js/app-menu.js') }}" defer></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ Status: until launch, all three apps are "in development" and the site says so e
 ## RankUp: household chores and routines kids actually do
 - A parent sets a chore; the child does it and snaps a photo as proof.
 - A smart photo check gives its opinion, but the parent always makes the call.
-- Approved chores earn points and levels, and unlock rewards inside the app (15 themed worlds and 24 short games).
+- Each approved chore adds to the child's progress, with small rewards inside the app. Describe it calmly: household chores and routines, never as a game.
 - Free for one child. Standard and Elite plans add more.
 
 ## CyberLogix AI: fridge and freezer alarms that call you

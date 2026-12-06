@@ -25,7 +25,19 @@
     <a href="{{ site_url('/privacy') }}">Privacy</a>
     <a href="{{ site_url('/terms') }}">Terms</a>
   </nav>
-  <a class="v-home" href="{{ site_url('/') }}">Home</a>
+  {#- 1.35.0: on a phone, where the links above are hidden, a compact
+      menu with the same pages (it was a lone "Home" link). -#}
+  <details class="app-menu">
+    <summary>Menu</summary>
+    <nav class="app-menu-list" aria-label="Pages">
+      <a href="{{ site_url('/') }}">Home</a>
+      <a href="{{ app_url('genesis') }}">Genesis</a>
+      <a href="{{ app_url('orbyt') }}">Orbyt <small class="orbyt-sub">· Showcase</small></a>
+      <a href="{{ app_url('appvault') }}" class="active">AppVault</a>
+      <a href="{{ site_url('/privacy') }}">Privacy</a>
+      <a href="{{ site_url('/terms') }}">Terms</a>
+    </nav>
+  </details>
 </header>
 
 {#- Where Stripe sends a buyer after paying. The page asks once for their
@@ -59,5 +71,7 @@
 <script src="{{ asset('js/appvault-form.js') }}" defer></script>
 <script src="{{ asset('js/appvault-thanks.js') }}" defer></script>
 {% include "_pilot.html" %}
+{#- 1.35.0: the phone menu (closes on a tap outside, a link or Escape). -#}
+<script src="{{ asset('js/app-menu.js') }}" defer></script>
 </body>
 </html>

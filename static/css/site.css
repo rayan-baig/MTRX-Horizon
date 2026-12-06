@@ -234,6 +234,37 @@ p { margin: 0; }
 .legal code { font-size: .92em; color: var(--text); background: rgba(59, 130, 246, .14); padding: 1px 6px; border-radius: 6px; }
 .legal-date { font-size: 13.5px; color: var(--faint) !important; }
 
+/* 1.35.0: Genesis, Orbyt and AppVault's compact menu, for a phone (where
+   .mainnav is hidden): the same pages, under one "Menu" button. */
+.app-menu { display: none; }
+@media (max-width: 720px) {
+  .app-menu { display: block; position: relative; margin-left: auto; flex: none; }
+  .app-menu > summary {
+    list-style: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-block: -4px;
+    padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--text);
+    font: 500 14px/1 var(--body); cursor: pointer; user-select: none;
+  }
+  .app-menu > summary::-webkit-details-marker { display: none; }
+  .app-menu > summary::before {
+    content: ""; width: 14px; height: 10px; flex: none;
+    background: linear-gradient(currentColor 0 0) top / 100% 2px no-repeat, linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+      linear-gradient(currentColor 0 0) bottom / 100% 2px no-repeat;
+  }
+  .app-menu[open] > summary { border-color: var(--line-strong); background: rgba(255, 255, 255, 0.06); }
+  .app-menu-list {
+    position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; min-width: 190px;
+    display: flex; flex-direction: column; padding: 6px; border-radius: 14px;
+    background: var(--panel-solid); border: 1px solid var(--line); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  }
+  .app-menu-list a {
+    display: flex; align-items: center; gap: 5px; min-height: 42px; padding: 0 12px; border-radius: 8px;
+    color: var(--muted); text-decoration: none; font: 500 15px/1 var(--body);
+  }
+  .app-menu-list a:hover, .app-menu-list a:focus-visible { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+  .app-menu-list a.active { color: var(--text); background: rgba(34, 211, 238, 0.1); box-shadow: inset 3px 0 0 var(--cyan); }
+  .app-menu-list a[href$="/privacy"] { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; padding-top: 4px; }
+}
+
 /* ---------- shared narrow-screen rules (home and console) ---------- */
 @media (max-width: 720px) {
   .topbar { gap: 10px; padding-block: 10px; }
@@ -657,9 +688,30 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
 .slide h3 { font: 800 clamp(22px, 4vw, 40px)/1.05 var(--head); margin: 0 0 8px; }
 .slide p:not(.eyebrow) { margin: 0; color: #dfe6fb; font-size: clamp(13px, 1.8vw, 17px); }
 .slide.s1 { --shot: url("/static/img/hero.webp"); opacity: 1; }
-.slide.s2 { --shot: url("/static/img/rankup-art.webp"); animation-delay: 4s, 4s; }
-.slide.s3 { --shot: url("/static/img/cyberlogix-art.webp"); animation-delay: 8s, 8s; }
-.slide.s4 { --shot: url("/static/img/omniarmor-art.webp"); animation-delay: 12s, 12s; }
+/* 1.35.0: builders first, then businesses (CyberLogix AI, OmniArmor.ai), then families (RankUp). */
+.slide.s2 { --shot: url("/static/img/cyberlogix-art.webp"); animation-delay: 4s, 4s; }
+.slide.s3 { --shot: url("/static/img/omniarmor-art.webp"); animation-delay: 8s, 8s; }
+.slide.s4 { --shot: url("/static/img/rankup-art.webp"); animation-delay: 12s, 12s; }
+.slide .eyebrow { margin: 0 0 6px; }
+.tour-trio { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 6px !important; }
+.tour-trio span { display: inline-flex; align-items: center; gap: 8px; }
+.tour-trio img { width: 28px; height: 28px; border-radius: 8px; flex: none; }
+.tour-trio b { color: #fff; }
+@media (max-width: 700px) {
+  /* Taller on a phone, and the kicker keeps clear of the close button. */
+  .tour { aspect-ratio: 4 / 3; }
+  .slide .eyebrow { padding-right: 40px; }
+  .slide { padding: 6% 6% 11%; }
+  .tour-trio { flex-direction: column; gap: 4px; }
+  .tour-trio img { width: 20px; height: 20px; }
+  .slide p:not(.eyebrow) { font-size: 12.5px; }
+  .tour-trio span { align-items: flex-start; }
+  .slide::before { background: linear-gradient(0deg, rgba(2, 4, 12, .92), rgba(2, 4, 12, .55) 60%, rgba(2, 4, 12, .15)); }
+}
+@media (max-width: 420px) {
+  .tour { aspect-ratio: 1 / 1; }
+  .slide h3 { font-size: 19px; }
+}
 @keyframes slide { 0% { opacity: 0; } 3%, 25% { opacity: 1; } 28%, 100% { opacity: 0; } }
 @keyframes drift-in { from { transform: scale(1.0); } 28%, to { transform: scale(1.06); } }
 .tour-bar { position: absolute; left: 7%; right: 7%; bottom: 4%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }

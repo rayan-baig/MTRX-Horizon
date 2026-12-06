@@ -327,7 +327,7 @@
   ("rankup", "RankUp", "RankUp", "Household chores and routines kids actually do.", [
     "A parent sets a chore, the child does it and snaps a photo as proof.",
     "A smart photo check gives its opinion. The parent always makes the call.",
-    "Approved chores earn points and in-app rewards, so kids can see their progress add up.",
+    "Each approved chore adds to the child's progress, with small rewards in the app.",
     "Free for one child. Standard and Elite plans add more."]),
   ("cyberlogix", "CyberLogix", "CyberLogix AI", "Fridge and freezer alarms that call you.", [
     "Wireless sensors watch freezers, server racks, vaccine fridges and more.",
@@ -498,7 +498,7 @@
     <a href="#projects">Projects</a>
     <a href="#company">About MTRX Horizyn</a>
     <a href="#updates">What's new</a>
-    <a href="#tour">Quick tour of the apps</a>
+    <a href="#tour">Quick tour</a>
     <a href="#settings">Calm mode: less motion</a>
     {% if not demo %}<a href="/privacy">Privacy</a>
     <a href="/terms">Terms</a>{% endif %}
@@ -506,15 +506,26 @@
   </nav>
 </section>
 
-<section class="sheet" id="tour" aria-label="A quick tour of the apps">
+{#- 1.35.0: the tour tells the site's one story, in its order: what builders
+    can use today (plan it, show it, sell it), then the apps in development,
+    for businesses and then for families, each in its own calm line. (It
+    opened "One vision. Three apps." with RankUp's chores "game" second.) -#}
+<section class="sheet" id="tour" aria-label="A quick tour of MTRX Horizyn">
   <a class="sheet-shut" href="#" aria-label="Close"></a>
   <div class="sheet-card tour-card">
     <a class="sheet-x" href="#" aria-label="Close">×</a>
     <div class="tour">
-      <div class="slide s1"><p class="eyebrow">MTRX Horizyn</p><h3>One vision. Three apps.</h3></div>
-      <div class="slide s2"><p class="eyebrow">RankUp</p><h3>Chores become achievements.</h3><p>Kids level up by getting things done.</p></div>
-      <div class="slide s3"><p class="eyebrow">CyberLogix AI</p><h3>The freezer fails at two.</h3><p>Someone knows by two past two.</p></div>
-      <div class="slide s4"><p class="eyebrow">OmniArmor.ai</p><h3>Catch the fine first.</h3><p>Deadlines counted before they cost money.</p></div>
+      {%- if demo %}
+      <div class="slide s1"><p class="eyebrow">MTRX Horizyn</p><h3>Software that keeps people on top of what matters.</h3><p>At work and at home.</p></div>
+      {%- else %}
+      <div class="slide s1"><p class="eyebrow">For builders · ready today</p><h3>Plan it. Show it. Sell it.</h3>
+        <p class="tour-trio"><span><img src="/static/img/genesis-icon.svg" alt="" width="28" height="28" loading="lazy"><b>Genesis</b> plans your idea, free</span>
+          <span><img src="/static/img/orbyt-icon.svg" alt="" width="28" height="28" loading="lazy"><b>Orbyt</b> shows it to investors and partners</span>
+          <span><img src="/static/img/appvault-icon.svg" alt="" width="28" height="28" loading="lazy"><b>AppVault</b> sells the finished app</span></p></div>
+      {%- endif %}
+      <div class="slide s2"><p class="eyebrow">For businesses · CyberLogix AI · in development</p><h3>Fridge and freezer alarms that call you.</h3><p>A text, then a call, then the next person, until someone answers.</p></div>
+      <div class="slide s3"><p class="eyebrow">For businesses · OmniArmor.ai · in development</p><h3>Safety checklists that count the deadlines.</h3><p>Each check names its rule, and the team hears before anything is due.</p></div>
+      <div class="slide s4"><p class="eyebrow">For families · RankUp · in development</p><h3>Household chores and routines kids actually do.</h3><p>A grown-up adds the chores, kids tap Done, and progress adds up.</p></div>
       <div class="tour-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
   </div>

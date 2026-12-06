@@ -40,39 +40,42 @@
     setTimeout(function () { n.classList.add("go"); }, reduce ? 0 : 1600);
   }
 
-  /* ---------------- RankUp: chores → accept → coins and a level up ---- */
+  /* ---------------- RankUp: chores → a grown-up approves → progress adds up ---- */
+  /* 1.35.0: in RankUp's calm words (household chores and routines kids
+     actually do): today's chores and the progress they add up to, with no
+     coins or levels. */
   function rankup() {
     clear();
-    var coins = 40, xp = 60;
+    var total = 4, done = 1;
     say("Step 1 of 3: you're Ava. Tap Done on a chore you finished.");
     var head = el("div", "ru-head");
-    var who = el("b", null, "Ava");
-    var coin = el("span", "ru-coins", "🪙 " + coins);
-    head.appendChild(who); head.appendChild(coin);
-    var lvl = el("p", "ru-lvl", "Level 3");
-    var track = el("div", "ru-xp"); var fill = el("i"); fill.style.width = xp + "%"; track.appendChild(fill);
+    var who = el("b", null, "Ava's chores today");
+    var count = el("span", "ru-coins", done + " of " + total + " done");
+    head.appendChild(who); head.appendChild(count);
+    var lvl = el("p", "ru-lvl", "Morning routine");
+    var track = el("div", "ru-xp"); var fill = el("i"); fill.style.width = (100 * done / total) + "%"; track.appendChild(fill);
     screen.appendChild(head); screen.appendChild(lvl); screen.appendChild(track);
     var list = el("ul", "ru-list");
-    [["🛏️", "Make your bed", 5], ["🐕", "Feed the dog", 10], ["🍽️", "Clear the table", 10]].forEach(function (c) {
+    [["🛏️", "Make your bed"], ["🐕", "Feed the dog"], ["🍽️", "Clear the table"]].forEach(function (c) {
       var li = el("li");
       li.appendChild(el("span", null, c[0] + " " + c[1]));
       var d = btn("Done", "btn-solid btn-small", function () {
         d.disabled = true; d.textContent = "Sent ✓"; li.classList.add("sent");
-        say("Step 2 of 3: now you're the grown-up. Accept Ava's chore.");
+        say("Step 2 of 3: now you're the grown-up. Approve Ava's chore.");
         bar.textContent = "";
-        bar.appendChild(btn("Accept " + c[1].toLowerCase(), "btn-solid", function () {
+        bar.appendChild(btn("Approve " + c[1].toLowerCase(), "btn-solid", function () {
           bar.textContent = "";
-          coins += c[2]; xp += 45; coin.textContent = "🪙 " + coins;
-          coin.classList.add("pop");
-          fill.style.width = Math.min(xp, 100) + "%";
+          done += 1; count.textContent = done + " of " + total + " done";
+          count.classList.add("pop");
+          fill.style.width = Math.min(100 * done / total, 100) + "%";
           li.classList.add("done");
-          if (xp >= 100) {
-            lvl.textContent = "Level 4 🎉";
-            toast("Level up! Ava is now level 4");
-            say("Step 3 of 3: coins flew in and Ava levelled up. That's RankUp!");
+          if (done >= total) {
+            lvl.textContent = "Morning routine: all done";
+            toast("All done for today. Nice work, Ava!");
+            say("Step 3 of 3: every chore approved, and Ava can see her progress add up. That's RankUp.");
             restart(rankup);
           } else {
-            say("Nice! +" + c[2] + " coins. Tap Done on another chore.");
+            say("Approved. Ava's progress is up to " + done + " of " + total + ". Tap Done on another chore.");
           }
         }));
       });

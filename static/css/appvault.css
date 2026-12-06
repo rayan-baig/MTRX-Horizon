@@ -90,7 +90,6 @@
 .av-newkey { display: grid; gap: 6px; padding: 12px; border-radius: 12px; border: 1px solid var(--av); }
 .av-newkey p { margin: 0; }
 .av-manage, .av-me, .av-thanks { display: grid; gap: 12px; min-width: 0; }
-.av-manage .v-paths-title { margin-top: 10px; }
 @media (max-width: 600px) {
   .av-search { max-width: none; flex-basis: 100%; }
   .av-buy .btn, .av-free .btn { width: 100%; justify-content: center; }
@@ -108,3 +107,48 @@
   .av-hero { padding-block: 22px; }
   .av-hero .v-title { font-size: clamp(48px, 5vw, 64px); }
 }
+
+/* 1.35.0: an app's name wraps between words, never inside one; on a narrow
+   card the price drops below the name instead of squeezing it. */
+.av-card { container-type: inline-size; }
+.av-card .sc-name, .av-ex-card .sc-name { overflow-wrap: break-word; word-break: normal; hyphens: manual; }
+@container (max-width: 300px) {
+  .av-card .sc-card-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 6px; }
+  .av-card .av-price { grid-column: 2; justify-self: start; }
+}
+
+/* 1.35.0: Category, Platform and Price: in the row on a computer, behind
+   the Filters button on a phone. */
+.av-filter-toggle { display: none; }
+.av-more-filters { display: contents; }
+@media (max-width: 600px) {
+  .av-filter-toggle { display: inline-flex; align-self: end; min-height: 44px; }
+  .av-filter-toggle[aria-expanded="true"] { border-color: var(--av); }
+  .av-search { flex: 1 1 0; }
+  .av-more-filters { display: none; }
+  .av-more-filters.open { display: flex; flex-wrap: wrap; gap: 10px 14px; flex-basis: 100%; }
+  .av-more-filters.open .sc-filter { flex: 1 1 140px; max-width: none; }
+  .av-browse .sc-head .v-lede { display: none; }
+}
+
+/* 1.35.0: a computer's hero has an example app on the right (marked as one). */
+.av-ex-card { display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--av) 40%, var(--line)); background: rgba(5, 8, 22, 0.6); }
+.av-ex-card .sc-name { font-size: 16px; }
+.av-ex-card .sc-line { margin: 0; font-size: 13.5px; }
+.av-example figcaption { color: var(--av) !important; }
+@media (min-width: 901px) {
+  .av-hero { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); padding-block: 18px; }
+  .av-example { padding: 12px 14px; gap: 8px; }
+  .av-ex-card .av-mono { width: 36px; height: 36px; font-size: 14px; }
+  .av-browse .sc-head .v-h { margin-bottom: 2px; }
+}
+@media (max-width: 600px) {
+  /* The search box says what it's for; its label stays for screen readers. */
+  .av-search > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+.av-key-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.av-copied { font-size: 13px; color: var(--v-green); }
+.av-copied:empty { display: none; }
+
+/* 1.35.0: with no apps yet there's nothing to search or filter. */
+.av-browse:has(#av-empty) .av-filters { display: none; }

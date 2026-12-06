@@ -22,7 +22,7 @@
       res = null;
     }
     if (res && res.status === 200 && typeof data.key === "string") {
-      $("av-t-state").textContent = "Paid. Thank you!";
+      $("av-t-state").textContent = "Payment received.";
       $("av-t-name").textContent = data.name || "your app";
       $("av-t-key").textContent = data.key;
       if (typeof data.me === "string") $("av-t-me").href = data.me;

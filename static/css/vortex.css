@@ -654,7 +654,11 @@
 /* Once sent, only the "Received." panel stays in the section. */
 .sc-sent-state > :not(.v-kicker):not(.v-h):not(.sc-received) { display: none !important; }
 .sc-show { display: grid; gap: 14px; scroll-margin-top: 96px; min-width: 0; }
-.sc-head .v-lede { margin-bottom: 0; }
+/* 1.35.0: "Projects", the filters and the count on one row. */
+.sc-bar { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 18px; min-width: 0; }
+.sc-title { margin: 0 0 8px; font: 800 clamp(20px, 2.4vw, 24px)/1.2 var(--head); }
+.sc-bar .sc-filters { flex: 1 1 420px; min-width: 0; }
+.sc-bar .sc-count { margin-bottom: 10px; }
 .sc-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; }
 .sc-filter { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); min-width: 0; flex: 1 1 180px; max-width: 260px; }
 .sc-count { margin: 0 0 12px auto; font-size: 13px; color: var(--faint); }
@@ -749,7 +753,7 @@
 .sc-received { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 10px 0; }
 .sc-received[hidden] { display: none; }
 .sc-adult { margin-top: 0; }
-.sc-appvault { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+.sc-appvault { margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
 .sc-appvault a { color: var(--v-cyan); }
 @media (max-width: 900px) {
   .sc-promises { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -761,3 +765,49 @@
   .sc-card { padding: 14px; }
   .sc-contact-open, .sc-contact .btn { width: 100%; justify-content: center; }
 }
+
+/* 1.35.0: on a computer the first row of projects is on the first screen
+   (at 1280x800 it started below it): a tighter hero and example listing,
+   and the three promises as one slim row. */
+@media (min-width: 901px) {
+  .vortex { padding-top: 18px; gap: 16px; }
+  .v-hero { padding: clamp(20px, 2.4vw, 30px) clamp(24px, 3.4vw, 44px); grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); }
+  .v-title { font-size: clamp(40px, 5.6vw, 64px); margin-bottom: 8px; }
+  .v-eyebrow { margin-bottom: 8px; }
+  .v-line { margin-bottom: 6px; }
+  .v-text { margin-bottom: 0; }
+  .v-example { gap: 8px; padding: 14px 16px; }
+  .v-example dl { gap: 6px; }
+  .v-example dl div { padding: 6px 10px; }
+  .sc-promises li { padding: 9px 12px; font-size: 12.5px; line-height: 1.45; }
+  .sc-promises b { font-size: 13.5px; margin-bottom: 1px; }
+}
+.v-hero-promise { margin: 12px 0 0; font-size: 13px; }
+.v-hero-promise a { color: var(--muted); text-decoration: none; }
+.v-hero-promise a:hover b { text-decoration: underline; }
+.v-hero-promise b { color: var(--text); font-weight: 600; white-space: nowrap; }
+.sc-promises { margin-top: 4px; }
+@media (max-width: 560px) { .v-hero-promise { display: none; } }
+
+/* 1.35.0: the manage pages (Orbyt and AppVault): each part under its own
+   heading, with room above and a rule between; delete at the end, in red. */
+.sc-manage .v-paths-title, .av-manage .v-paths-title {
+  margin: 26px 0 10px; padding-top: 22px; border-top: 1px solid var(--line);
+}
+.sc-manage .sc-feedback, .av-manage .sc-feedback { margin-top: 0; }
+.sc-m-actions { margin-top: 12px; }
+.sc-m-status { margin: 4px 0 0; }
+.sc-m-danger { margin-top: 8px; }
+.sc-m-danger .v-paths-title { color: #fda4af; border-top-color: rgba(244, 63, 94, 0.35); }
+.sc-m-danger p { margin: 0 0 12px; }
+.btn-danger {
+  border: 1px solid rgba(244, 63, 94, 0.65); color: #fecdd3; background: rgba(244, 63, 94, 0.12);
+}
+.btn-danger:hover { background: rgba(244, 63, 94, 0.22); border-color: #fb7185; box-shadow: 0 0 16px rgba(244, 63, 94, 0.25); }
+.btn-danger:focus-visible { outline: 2px solid #fb7185; outline-offset: 2px; }
+.av-m-nofile { margin: 0 0 4px; font-size: 13.5px; color: var(--muted); }
+/* The note above a manage form keeps a gap from the form's first label,
+   and "Back to …" sits apart from the delete zone. */
+.sc-manage .sc-feedback, .av-manage .sc-feedback, .av-manage .av-note { margin-bottom: 14px; }
+.sc-manage > .cta-row, .av-manage > .cta-row { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.sc-manage .sc-promises-form { margin-top: 18px; }

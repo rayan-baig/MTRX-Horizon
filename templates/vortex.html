@@ -122,7 +122,19 @@
     <a href="{{ site_url('/privacy') }}">Privacy</a>
     <a href="{{ site_url('/terms') }}">Terms</a>
   </nav>
-  <a class="v-home" href="{{ site_url('/') }}">Home</a>
+  {#- 1.35.0: on a phone, where the links above are hidden, a compact
+      menu with the same pages (it was a lone "Home" link). -#}
+  <details class="app-menu">
+    <summary>Menu</summary>
+    <nav class="app-menu-list" aria-label="Pages">
+      <a href="{{ site_url('/') }}">Home</a>
+      <a href="{{ app_url('genesis') }}">Genesis</a>
+      <a href="{{ app_url('orbyt') }}" class="active" aria-current="page">Orbyt <small class="orbyt-sub">· Showcase</small></a>
+      <a href="{{ app_url('appvault') }}">AppVault</a>
+      <a href="{{ site_url('/privacy') }}">Privacy</a>
+      <a href="{{ site_url('/terms') }}">Terms</a>
+    </nav>
+  </details>
 </header>
 
 <main class="vortex" id="vortex" data-genesis="{{ app_url('genesis') }}">
@@ -144,7 +156,7 @@
         <div><dt>In one line</dt><dd>A noticeboard app for lost pets on my street</dd></div>
         <div><dt>Looking for</dt><dd>Partners and feedback · Prototype</dd></div>
       </dl>
-      <p class="v-example-next"><span aria-hidden="true">✓</span> People contact the builder directly. The builder keeps 100% of it.</p>
+      <p class="v-example-next"><span aria-hidden="true">✓</span> People contact the builder, who keeps 100%.</p>
       <a class="v-example-go" href="#show">Show mine <span aria-hidden="true">→</span></a>
     </figure>
     <div class="v-hero-copy">
@@ -158,28 +170,17 @@
         <a class="btn btn-vortex btn-small" href="#show" data-path-link="show">Show your project <span aria-hidden="true">→</span></a>
         <a class="btn btn-ghost btn-small" href="#projects">Browse projects</a>
       </div>
+      <p class="v-hero-promise"><a href="#promises"><b>You keep 100%</b> · <b>No money moves here</b> · <b>It's public</b></a></p>
     </div>
   </section>
 
-  {#- The three plain promises, once, near the showcase (horizon/showcase.py
-      holds the words); the publish form has a one-line reminder. -#}
-  <ul class="sc-promises" id="promises" aria-label="How the showcase works">
-    <li class="sc-keep"><b>You keep 100%.</b> {{ showcase.promises.keep }}</li>
-    <li class="sc-money"><b>No money moves here.</b> {{ showcase.promises.money }}</li>
-    <li class="sc-public"><b>It's public.</b> {{ showcase.promises.public }}</li>
-  </ul>
-  {#- 1.32.0: Orbyt stays free and only for showing; selling is AppVault's
-      (horizon/appvault.py), which takes its fee from builders' sales. -#}
-  <p class="sc-appvault" id="sc-appvault">Orbyt is free and only for showing your project: no money moves through
-    it. Finished an app and want to sell it? That's <a href="{{ app_url('appvault') }}">AppVault</a>, where buyers
-    pay you directly and MTRX Horizyn takes {{ appvault_fee }}% of each sale.</p>
 
   <section class="sc-show" id="projects" aria-labelledby="sc-title">
-    <div class="sc-head">
-      <h2 class="v-h" id="sc-title">Built in Genesis: projects looking for investors and partners</h2>
-      <p class="v-lede">Each project is its builder's own. Open one to read more and contact the builder: your
-        message goes to them by email, and they reply to you directly.</p>
-    </div>
+    {#- 1.35.0: a short heading beside the filters (the long one repeated the
+        hero's line word for word), so at 1280x800 the first row of projects
+        is on the first screen. -#}
+    <div class="sc-bar">
+    <h2 class="sc-title" id="sc-title">Projects</h2>
     {%- if showcase.listings %}
     <div class="sc-filters" role="group" aria-label="Filter the projects">
       <label class="sc-filter"><span>Looking for</span>
@@ -196,6 +197,9 @@
         </select></label>
       <p class="sc-count" id="sc-count" role="status"></p>
     </div>
+    {%- endif %}
+    </div>
+    {%- if showcase.listings %}
     <ul class="sc-cards" id="sc-cards">
       {% for p in showcase.listings %}
       <li class="sc-card stage-{{ p.stage }}" id="p-{{ p.id }}" data-id="{{ p.id }}" data-stage="{{ p.stage }}" data-looking="{{ p.looking | join(' ') }}">
@@ -229,10 +233,30 @@
     <p class="sc-empty" id="sc-none" hidden>No projects match those filters. <button type="button" class="sc-reset" id="sc-reset">Show them all</button></p>
     {%- else %}
     <div class="sc-empty panel">
+      {%- if showcase.open %}
       <p><b>No projects here yet.</b> Built something in Genesis? Be the first to show it.</p>
       <a class="btn btn-vortex btn-small" href="#show">Show your project <span aria-hidden="true">→</span></a>
+      {%- else %}
+      <p><b>No projects here yet.</b> Publishing opens once the site's email is set up.</p>
+      {%- endif %}
     </div>
     {%- endif %}
+    {#- The three plain promises, once, right under the projects
+        (horizon/showcase.py holds the words); the hero names them in one
+        line, and the publish form has a one-line reminder. 1.35.0: under
+        the projects (they were above them, and pushed the first row of
+        projects off a computer's first screen). -#}
+    <ul class="sc-promises" id="promises" aria-label="How the showcase works">
+      <li class="sc-keep"><b>You keep 100%.</b> {{ showcase.promises.keep }}</li>
+      <li class="sc-money"><b>No money moves here.</b> {{ showcase.promises.money }}</li>
+      <li class="sc-public"><b>It's public.</b> {{ showcase.promises.public }}</li>
+    </ul>
+    {#- 1.32.0: Orbyt stays free and only for showing; selling is AppVault's
+        (horizon/appvault.py), which takes its fee from builders' sales.
+        1.35.0: under the projects, where it was above them. -#}
+    <p class="sc-appvault" id="sc-appvault">Orbyt is free and only for showing your project: no money moves through
+      it. Finished an app and want to sell it? That's <a href="{{ app_url('appvault') }}">AppVault</a>, where buyers
+      pay you directly and MTRX Horizyn takes {{ appvault_fee }}% of each sale.</p>
 
     {%- if showcase.open and showcase.listings %}
     {#- One contact form, moved into whichever project is opened. Sent only
@@ -661,5 +685,7 @@
 <script src="{{ asset('js/showcase.js') }}" defer></script>
 <script src="{{ asset('js/vortex.js') }}" defer></script>
 {% include "_pilot.html" %}
+{#- 1.35.0: the phone menu (closes on a tap outside, a link or Escape). -#}
+<script src="{{ asset('js/app-menu.js') }}" defer></script>
 </body>
 </html>

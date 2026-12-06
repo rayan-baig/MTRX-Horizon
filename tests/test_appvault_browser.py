@@ -179,6 +179,10 @@ def test_search_filters_and_the_details_view(vault_site, browser):  # noqa: F811
     assert page.locator(".av-card:visible").count() == 1
     assert "1 of 3 apps" in page.inner_text("#av-count")
     page.fill("#av-q", "")
+    # 1.35.0: on a phone, Category, Platform and Price wait behind Filters.
+    assert not page.is_visible("#av-price")
+    page.click("#av-filter-toggle")
+    assert page.get_attribute("#av-filter-toggle", "aria-expanded") == "true"
     page.select_option("#av-price", "monthly")
     assert page.locator(".av-card:visible").count() == 1
     page.select_option("#av-price", "")

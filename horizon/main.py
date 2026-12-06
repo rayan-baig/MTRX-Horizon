@@ -903,12 +903,24 @@ def _appvault_context(request: Request) -> dict:
     except Exception:  # noqa: BLE001 - the page keeps loading while the database can't be read
         logging.getLogger("horizon").exception("AppVault: couldn't read the listings")
         listings = []
+    # 1.35.0: the closed notices only promise what's really there: free
+    # apps to get only while one is listed, and listing a free app only
+    # while listing is open.
+    listing_open = appvault.listing_ready()
+    has_free = any(a.get("price_type") == "free" for a in listings)
+    if has_free:
+        still = " You can still browse and get free apps."
+    elif listings:
+        still = " You can still browse the apps."
+    else:
+        still = ""
+    selling_still = still or (" Free apps can still be listed." if listing_open else "")
     return {
         "page": "appvault",
         "contact": config.get().contact_email,
         "base": base_url(request),
         "listings": listings,
-        "listing_open": appvault.listing_ready(),
+        "listing_open": listing_open,
         "selling": appvault.selling_ready(),
         "fee": appvault.FEE_PERCENT,
         "keep": appvault.KEEP_PERCENT,
@@ -919,8 +931,11 @@ def _appvault_context(request: Request) -> dict:
         "currencies": appvault.CURRENCIES,
         "extensions": appvault.EXTENSIONS,
         "max_mb": config.get().appvault_max_upload_mb,
+        "deleted_days": appvault.DELETED_DAYS,
         "words": {"keep": appvault.MONEY_KEEP, "cut": appvault.MONEY_CUT, "seller": appvault.MONEY_SELLER,
-                  "orbyt": appvault.ORBYT_DIFF, "closed": appvault.CLOSED, "selling_closed": appvault.SELLING_CLOSED},
+                  "orbyt": appvault.ORBYT_DIFF, "closed": appvault.CLOSED_SAYS + still,
+                  "selling_closed": appvault.SELLING_CLOSED_SAYS + selling_still,
+                  "detail_closed": appvault.SELLING_CLOSED_SAYS + " This one can't be bought yet."},
     }
 
 

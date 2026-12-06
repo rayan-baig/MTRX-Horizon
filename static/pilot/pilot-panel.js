@@ -29,6 +29,10 @@
 // question that none of the app's own answers fits no longer jumps to key
 // settings: Pilot says in the chat that it needs a key for that one and
 // offers what it can do now (noKeyReply), the words waiting in the box.
+// Opt-in, still core 1.4.3 (website 1.35.0): config.typedAnswer(text). With
+// no key, when matchTyped finds no single item (nothing fits, a tie, or more
+// than 12 words), the app may answer the typed words itself (typedOwn). An
+// app that doesn't set it behaves exactly as before.
 //
 // Every word on screen is placed with textContent or built by
 // pilot-render.js from text nodes: nothing is ever set as HTML. No style
@@ -1178,10 +1182,26 @@
       let items = [];
       try { items = ownPills(config.welcomePills, location.href).concat(pageChips()); } catch (_) { items = []; }
       const hit = matchTyped(words, items);
-      if (!hit) return false;
+      if (!hit) return typedOwn(words);
       if (input.value.trim() === words) { input.value = ""; grow(); }
       const safe = String(hit.label).replace(/[[\]()\\*_`]/g, "");
       answerWith(words, hit.link ? `[${safe}](${hit.link})` : hit.answer, MATCH_LEAD, hit.label);
+      return true;
+    }
+
+    // Opt-in (core 1.4.3, website 1.35.0): when matchTyped finds no item (none
+    // fits, two tie, or the question is long), an app that gives
+    // config.typedAnswer(text) gets the typed words itself. It returns an
+    // answer (words, or a function of ctx, as an item's `answer`) or nothing
+    // (null, "", anything else): then the no-key flow goes on as before.
+    // Without config.typedAnswer, nothing here changes. True if answered.
+    function typedOwn(words) {
+      if (typeof config.typedAnswer !== "function") return false;
+      let got = null;
+      try { got = config.typedAnswer(words); } catch (_) { got = null; }
+      if (!(typeof got === "function" || (typeof got === "string" && got.trim()))) return false;
+      if (input.value.trim() === words) { input.value = ""; grow(); }
+      answerWith(words, got, MATCH_LEAD);
       return true;
     }
 

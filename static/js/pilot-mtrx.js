@@ -475,7 +475,7 @@
   // The age typed ("I'm 11", "i am 10", "a 12 year old"), or 0.
   function typedAge(ctx) {
     const asked = String((ctx && ctx.label) || "").toLowerCase().replace(/[’]/g, "'");
-    const m = asked.match(/\b(?:i'?m|i am|im|age|aged)\s+(\d{1,2})\b/) || asked.match(/\b(\d{1,2})\s*(?:years?|yrs?|yo)\b/);
+    const m = asked.match(/\b(?:i'?m|i am|im|age|aged)\s+(?:only |just )?(\d{1,2})\b/) || asked.match(/\b(\d{1,2})\s*(?:years?|yrs?|yo)\b/);
     return m ? Number(m[1]) : 0;
   }
   const ADULT_WHY = "because investors and strangers can contact the builder";
@@ -612,6 +612,110 @@
   }
   const SUMMARIES = { "/": homeSummary, "/genesis": genesisSummary, "/orbyt": orbytSummary, "/appvault": appvaultSummary };
 
+  // ---------------------------------------------------------------- 1.35.0: more typed questions, answered right
+  // The R13 review's wordings (tests/js/site_pilot_answers.test.js). Typed
+  // words now reach the topics below even when the core's matchTyped finds
+  // no single button (a tie, too few of the words, or a long question):
+  // config.typedAnswer, opt-in in core 1.4.3.
+  const asked = (ctx) => String((ctx && ctx.label) || "").toLowerCase().replace(/[’]/g, "'");
+  // "Is Orbyt free?" gets "Yes", "Does Orbyt take a cut?" gets "No" (one answer, the lead fits the question).
+  function orbytCutAnswer(ctx) {
+    const t = asked(ctx);
+    if (/\bfree\b/.test(t) && !CUT.test(t) && !/\btakes?\b/.test(t)) {
+      return ORBYT_CUT.replace("**No: Orbyt takes no cut.** Showing your project is free,", "**Yes: Orbyt is free, and takes no cut.** Showing your project costs nothing,");
+    }
+    return ORBYT_CUT;
+  }
+  // "Will people see my email?" gets "No", "Is my email private?" gets "Yes" (1.35.0: it was "Yes" to both).
+  const ORBYT_EMAIL_REST = " We use it only to send your private manage link, news about your "
+    + "listing, and the messages people send with Contact the builder. When you reply to someone, they see your address, "
+    + "because you're writing to them.\n\nKeep email addresses and phone numbers out of the public text. [Privacy](/privacy#showcase)";
+  function orbytEmailAnswer(ctx) {
+    const t = asked(ctx);
+    const lead = /\b(private|safe|hidden|secret|protected)\b/.test(t) && !/\b(see|seen|sees|shown|show|showing|public|visible|share|shared|sell|sold)\b/.test(t)
+      ? "**Yes: your email stays private.** It's never shown on Orbyt."
+      : /\b(see|seen|sees|shown|show|showing|public|visible|share|shared|sell|sold|who)\b/.test(t)
+        ? "**No: your email is never shown on Orbyt.**"
+        : "**Your email is never shown on Orbyt.**";
+    return lead + ORBYT_EMAIL_REST;
+  }
+  // "Do you sell my data?" and "Do you track me?" get "No"; "Is my data safe?" gets "Yes".
+  function privacyAnswer(ctx) {
+    const t = asked(ctx);
+    if (/\b(sell|sells|sold|selling|share|shares|sharing|shared|give|pass|track|tracks|tracking|tracked|spy|spying|ads|adverts?|advertising)\b/.test(t)) {
+      return PRIVACY.replace("**Yes, MTRX Horizyn keeps very little:**", "**No. MTRX Horizyn never sells or shares your data, and keeps very little:**");
+    }
+    return PRIVACY;
+  }
+  // "What does CyberLogix actually do?": that app's own line from the catalog, and its card.
+  const namedApp = (t) => APPS.find((a) => { const k = nameKey(String(a.name).split(/[\s.]/)[0]); return k.length > 2 && nameKey(t).includes(k); }) || null;
+  function appAbout(ctx) {
+    const a = namedApp(asked(ctx));
+    if (!a) return appsAnswer(ctx);
+    const state = a.open ? "It's open now." : "It's still in development.";
+    const more = LEARN[a.key] ? ` [What ${words(a.name)} does](${LEARN[a.key]})` : "";
+    const hear = a.open ? "" : early ? " [Get early access](/#early-access) to hear the day it opens." : "";
+    return `**${words(a.name)}:** ${stop(words(a.line))} ${state}${more}${hear}\n\n`
+      + "It's one of MTRX Horizyn's apps for businesses and families. [See all the apps](/#apps)";
+  }
+  const INVEST = "**To talk about investing in MTRX Horizyn, use Investors on Orbyt.** It only starts a conversation, and a real "
+    + "person replies within 7 days. Nothing on this site is an offer of shares or any investment.\n\n"
+    + "Looking to back a builder's project instead? [Browse projects](/orbyt#projects) and use Contact the builder.\n\n[Investors](/orbyt#invest)";
+  const CONTACT_US = "**Write to us in Orbyt:** pick the form that fits (Partner with us, Investors or Buying), and a real person at "
+    + "MTRX Horizyn replies within 7 days.\n\nTo reach a builder about their project, use Contact the builder on their listing.\n\n"
+    + "[Write to us in Orbyt](/orbyt#partner)";
+  const SITE_ACCOUNT = "**No account, anywhere on this site.**\n\n"
+    + "- **Genesis** keeps your projects in this browser.\n"
+    + "- **Orbyt** emails a builder a private manage link for their listing.\n"
+    + "- **AppVault** emails a private link: My AppVault for what you bought, a manage link for what you sell.\n\n"
+    + "[Start my idea](/genesis#new), free.";
+  // Genesis (1.35.0): Ask Genesis's free answers, a copy for another device, a deleted project, every step done.
+  const freeDay = Number(d.freeDay) || 0;
+  const freeHour = Number(d.freeHour) || 0;
+  const aiOn = d.ai === "on";
+  // "Can I cancel my subscription?" (a buyer) gets how, not that a price can be monthly.
+  // "What's My AppVault?" gets My AppVault first; key questions keep the key.
+  function keyAnswer(ctx) {
+    const q = asked(ctx);
+    if (!/\bmy app ?vault\b/.test(q) || /\blicen[cs]e\b|\bkeys?\b/.test(q)) return APPVAULT_KEY;
+    return "**My AppVault is your private link** to what you bought or got here: your downloads, licence keys and "
+      + "subscriptions. There are no accounts: we email it when you buy or get an app.\n\n"
+      + "- Lost the link? We send it again to the same email.\n"
+      + "- Lost a key? **Make a new key** in My AppVault (the old one stops working).\n"
+      + "- Monthly subscriptions are cancelled there too, any time.\n\n"
+      + "[Send me my link again](/appvault#mine)";
+  }
+  function subscriptionAnswer(ctx) {
+    if (!/\bcancel\w*\b/.test(asked(ctx))) return APPVAULT_SUBSCRIPTION;
+    return "**Yes: cancel any time in My AppVault**, the private link we emailed you. It lasts until the end of the time "
+      + "you've paid for, then its licence key stops working. Lost the link? We send it again.\n\n[Send me my link again](/appvault#mine)";
+  }
+  // "Can I sell a game?" gets "Yes" first.
+  function sellAnswer(ctx) {
+    return /^(so |and )?(can|could|may) (i|we|you)\b/.test(asked(ctx))
+      ? `**Yes, if it's a finished app that's yours to sell**, a game or any other kind. ${APPVAULT_SELL.replace(/^\*\*Use Sell your app on this page\*\*/, "Use **Sell your app** on this page")}`
+      : APPVAULT_SELL;
+  }
+  const ASK_LIMIT = !aiOn
+    ? "**Ask Genesis is switched off right now**, so there are no AI answers to count. Everything else in Genesis is free: every project, step and spark.\n\n[Start my idea](/genesis#new)"
+    : `**Ask Genesis gives free AI help: ${freeDay || "a few"} answers a day${freeHour ? `, up to ${freeHour} an hour` : ""}.** `
+      + "Only the few words you choose to send go, and they aren't stored."
+      + (pro ? ` Genesis Pro (${proPrice} a month) gives more answers, and longer ones.` : "")
+      + "\n\nWith a grown-up's own AI key in my settings, you can also ask me anything.";
+  const EXPORT = "**Use Download under Your projects.** It saves a Genesis file of every project. On your other phone or laptop, open "
+    + "Genesis and press **Import**, then choose that file to carry on there. Your projects aren't on other devices by themselves, "
+    + "because Genesis keeps them in this browser, with no account."
+    + (pro ? ` Genesis Pro adds a private cloud backup and a project download as a tidy plan.` : "")
+    + `\n\n${PRIVATE}`;
+  const DELETED = "**A deleted project can't be brought back from this browser.** If you downloaded a copy, press **Import** under "
+    + "Your projects and choose that Genesis file: the project comes back."
+    + (pro ? " With Genesis Pro, **Restore** brings back your latest cloud backup." : "")
+    + `\n\nTo be safe next time, use **Download** now and then.\n\n${PRIVATE}`;
+  const FINISHED = "**Every step done? Well done!** Then it's ready to go out into the world:\n\n"
+    + "- **Show it on Orbyt**, free: investors and partners reach you with Contact the builder, and you keep 100%.\n"
+    + `- **Built it? Sell it on AppVault:** buyers pay you through Stripe, and MTRX Horizyn takes ${fee} of each sale.\n\n`
+    + "Both buttons are in your project, and fill in the form from it. Or [start your next idea](/genesis#new).";
+
   // Topics (1.28.0): what a typed question is about, checked first by every
   // built-in answer on the page. A typed question reaches one answer through
   // its `match` words (core 1.4.2); whichever it reaches, these make sure the
@@ -638,26 +742,46 @@
   const versus = (t) => VERSUS.test(t) || (ORB.test(t) && VAULT.test(t));
   const OWN_ASK = /\bwho owns?\b|\bownership\b|\bowner of\b|\b(steal|stole|stolen|copy|copied|nick|take|taking)\b.*\b(my )?(idea|ideas|project|app)\b/;
   const AGE18 = /\b18\b|\badults?\b|\bgrown ?ups?\b|\bunder ?age\b/;
-  const EDIT_ASK = /\b(edit|editing|change|update|fix|hide|delete|remove|unlist|take down)\b.*\b(listing|listings|project|app|it|description|price|post)\b|\bmanage link\b|^edit\b/;
+  const EDIT_ASK = /\b(edit|editing|change|update|fix|hide|delete|remove|unlist|take down)\b.*\b(listing|listings|project|app|it|description|price|post)\b|\bmanage link\b|^edit\b|\btake (it|my \w+|the \w+|this \w+) down\b/;
   const APPROVED_ASK = /\bapprov\w*\b|\b(go|goes|going|be|is) (live|public)\b|\bpublished\b|\baccepted\b|\bquick check\b/;
   const EMAIL_ASK = (t) => /\b(e-?mails?|email address|phone)\b/.test(t)
     && /\b(private|shown|show|showing|public|see|seen|sees|visible|share|shared|safe|hidden|hide|sell|sold|who)\b/.test(t);
   const SAFE_ASK = /\b(safe|safety|secure|security|trust|trustworthy|legit|scam|scams|virus|viruses|malware|dangerous|risky|risk)\b/;
   const STORY_ASK = /\bwhy\b.*\b(kids?|children|child|family|families|rankup|chores?|business|businesses|different|so many|these|three|six)\b.*\b(apps?|here|site|make|company)?\b|\b(kids?|family) apps? (here|on this)\b|\bwhat (does|do) (mtrx( horizyn)?|you|the company) (do|make)\b|\bwhat ties\b/;
+  // 1.35.0: "Why does a fridge-alarm company run a showcase?", "Why a fun kids
+  // app next to serious business tools?", "What is MTRX Horizyn?": the
+  // company's story too. A "why" about a rule ("Why can't kids post?", "Why
+  // do I need to be 18?") is the rule's question, not the story's.
+  const STORY_WHY = /\bwhy\b.*\b(kids?|children|family|families|rankup|chores?|business|businesses|fridges?|alarms?|freezers?|showcase|company|serious|fun|mix|mixed|together|so many|these apps|three|six|different)\b/;
+  const RULE_WHY = /\b(can'?t|cannot|can i|allowed|need|have to|must|old|age|18|post|posting|publish|sell|buy|pay|refund|approved|rejected|hidden|removed)\b/;
+  const WHAT_CO = /^(so )?(what|who)('s| is| are) (mtrx|mtrx horizyn|this company|the company|you guys)\b|\bwhat (kind of|sort of) company\b|\bwhat (exactly )?(is|does|do) (mtrx( horizyn)?|you guys|this company|the company|your company)( exactly)? (do|make|about)\b/;
+  const storyAsk = (t) => STORY_ASK.test(t) && !RULE_WHY.test(t) || (STORY_WHY.test(t) && !RULE_WHY.test(t)) || WHAT_CO.test(t);
+  // Questions about one of the founding apps ("What does CyberLogix actually do?", "when will rankup come out").
+  const APP_NAME = /\b(rankup|rank up|cyberlogix|cyber logix|omniarmor|omni armor)\b/;
+  const APP_WHEN = /\bwhen\b|\bcome out\b|\b(launch|launches|launching|release|released|open|opens|opening|ready|available|out yet|date)\b/;
+  const INVEST_ASK = /\binvest\w*\b.*\b(you|your|mtrx|the company|company|in it)\b|\b(buy|acquire) (the|your|this) (company|business)\b|\bbuy (shares|stock)\b/;
+  const CONTACT_US_ASK = /\b(contact|reach|email|write to|talk to|message|call|phone) (you|mtrx|mtrx horizyn|the company|the team|us|someone|a person|a human|support)\b|\bget in touch\b|\b(customer )?support\b|\bhow (do|can) i (contact|reach)\b/;
+  const ACCOUNT_ASK = /\bacc?ounts?\b|\bsign ?(up|in)\b|\blog ?in\b|\bregister\b|\bpassword\b/;
   const TOPICS = {
     "/": [
       ["greet", GREET, greeting],
       ["pilot", /\bpilot\b|^who are you\b/, () => PILOT_TEXT],
-      ["story", STORY_ASK, storyAnswer],
+      ["story", storyAsk, storyAnswer],
       ["versus", versus, () => APPVAULT_VS],
       ["appvaultFee", vaultFee, () => APPVAULT_FEE],
-      ["orbytCut", orbytCut(true), () => ORBYT_CUT],
+      ["orbytCut", orbytCut(true), orbytCutAnswer],
+      ["invest", INVEST_ASK, () => INVEST],
       ["equity", EQUITY_ASK, () => EQUITY],
+      ["made", /\bwho owns (this|the|mtrx)\b(?!.*\b(idea|ideas|project|app)\b)/, () => MADE],
       ["own", OWN_ASK, () => OWN_IDEA],
+      ["appWhen", (t) => APP_NAME.test(t) && APP_WHEN.test(t), appsAnswer],
+      ["appAbout", APP_NAME, appAbout],
+      ["contactUs", CONTACT_US_ASK, () => CONTACT_US],
+      ["account", ACCOUNT_ASK, () => SITE_ACCOUNT],
       ["appvault", (t) => VAULT.test(t) || /\bsell(ing)? (my|an?|the|our) (app|game)\b/.test(t), () => APPVAULT_TEXT],
       ["made", /\bwho('s| is)? ?(made|makes|built|created|runs|is behind)\b|\b(made|built|created) (this|it|the (web)?site|mtrx)\b|\b(company|founder)\b/, () => MADE],
-      ["privacy", /\b(data|privacy|private|safe|secure|security|track|tracking|tracked|cookies?|info|information|personal)\b/, () => PRIVACY],
-      ["age", /\bhow old\b|\bold enough\b|\b(age|ages|aged)\b|\b(i'?m|i am|im)\s+\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b|\b(kids?|children|child|teens?|teenagers?)\b.*\b(use|join|try|allowed|sign ?up)\b/, homeAgeAnswer],
+      ["privacy", /\b(data|privacy|private|safe|secure|security|track|tracking|tracked|cookies?|info|information|personal)\b/, privacyAnswer],
+      ["age", /\bhow old\b|\bold enough\b|\b(age|ages|aged)\b|\b(i'?m|i am|im)\s+(only |just )?\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b|\b(kids?|children|child|teens?|teenagers?)\b.*\b(use|join|try|allowed|sign ?up)\b/, homeAgeAnswer],
       ["example", EXAMPLE_ASK, exampleIdea],
       ["free", /\bgenesis\b.*\b(free|cost|costs|price|pay|paid|much|pro|charge|money)\b|\b(free|cost|costs|price|pay|paid|much|charge|money)\b.*\bgenesis\b|\bpro\b/, freeAnswer],
       ["genesis", /\bgenesis\b/, () => START_IDEA],
@@ -666,19 +790,28 @@
     "/genesis": [
       ["greet", GREET, greeting],
       ["pilot", /\bpilot\b|^who are you\b/, () => PILOT_TEXT],
+      ["story", storyAsk, storyAnswer],
       ["versus", versus, () => APPVAULT_VS],
       ["appvaultFee", vaultFee, () => APPVAULT_FEE],
-      ["orbytCut", orbytCut(true), () => ORBYT_CUT],
+      ["orbytCut", orbytCut(true), orbytCutAnswer],
+      ["invest", INVEST_ASK, () => INVEST],
       ["equity", EQUITY_ASK, () => EQUITY],
+      // 1.35.0: Ask Genesis's free answers, a copy on another device, a deleted project, every step done.
+      ["askLimit", /\b(ai|ask genesis|questions?|answers?|asks?)\b.*\b(free|how many|limit|limits|left|per day|a day|daily|allowance)\b|\b(free|how many|limit)\b.*\b(ai|ask genesis|questions|answers|asks)\b/, () => ASK_LIMIT],
+      ["deleted", (t) => /\b(deleted|delete|deleting|removed|undo|undelete|recover|restore|get back|bring back|got rid)\b/.test(t) && /\b(project|projects|idea|ideas|it|back)\b/.test(t), () => DELETED],
+      ["export", /\b(export|exporting|download|downloading|transfer|transferring|sync|syncing|import|importing)\b|\b(phone|laptop|computer|tablet|ipad|pc|mac|device|devices|another browser|other browser)\b/, () => EXPORT],
+      ["finished", /\b(finish|finished|finishing|complete|completed|done with|all done)\b.*\b(steps?|it|project|plan|all)\b|\bevery step\b|\bafter (launch|the last step)\b/, () => FINISHED],
+      ["contactUs", CONTACT_US_ASK, () => CONTACT_US],
       // "Who owns my idea if I put it on Orbyt?": the showcase's promises.
       ["own", (t) => ORB.test(t) && OWN_ASK.test(t), () => OWN_IDEA],
       // "Will you steal my idea?", "Is it safe?": ownership, and where it's kept.
       ["genesisOwn", (t) => OWN_ASK.test(t) || /\b(safe|secure|private|privacy|see|read|look at)\b.*\b(idea|ideas|project|projects|it|this)\b|\b(idea|ideas|project|projects)\b.*\b(safe|secure|private)\b|\bis (it|this) (safe|private|secure)\b|^(safe|private)\b/.test(t), () => GENESIS_OWN],
       ["genesisSell", /\bsell\w*\b|\bmake money\b|\bearn (money )?from\b|\b(app ?store|marketplace)\b/, () => GENESIS_SELL],
       ["appvault", VAULT, () => APPVAULT_TEXT],
-      ["genesisShow", (t) => /\binvestors?\b|\bfunding\b|\bpartners?\b|\b(show|pitch|present|publish|post|list)\b.*\b(it|idea|project|world|people|everyone|public)\b.*\b(investors?|people|world|everyone|online|public|orbyt|orbit)?\b/.test(t)
+      ["genesisShow", (t) => /\binvestors?\b|\bfunding\b|\bpartners?\b|\bput (it|this|my (idea|project)) on (orbyt|orbit)\b|\b(show|pitch|present|publish|post|list)\b.*\b(it|idea|project|world|people|everyone|public)\b.*\b(investors?|people|world|everyone|online|public|orbyt|orbit)?\b/.test(t)
         && !/\b(my projects|saved|where)\b/.test(t), () => GENESIS_SHOW],
-      ["age", /\bhow old\b|\bold enough\b|\b(age|ages|aged)\b|\b(i'?m|i am|im)\s+\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b/, homeAgeAnswer],
+      ["age", /\bhow old\b|\bold enough\b|\b(age|ages|aged)\b|\b(i'?m|i am|im)\s+(only |just )?\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b/, homeAgeAnswer],
+      ["account", ACCOUNT_ASK, () => SITE_ACCOUNT],
       // "How do I start a project?", "Where do I begin?" (1.29.0).
       ["start", /\b(how|where) (do|can|should|would) (i|we|you) (start|begin)\b|\b(start|begin|create|make)( a| an| my| another)?( new)? (project|idea)\b|^(start|begin)\b/, () => START_IDEA],
       ["example", EXAMPLE_ASK, exampleIdea],
@@ -691,13 +824,18 @@
     "/orbyt": [
       ["greet", GREET, greeting],
       ["pilot", /\bpilot\b|^who are you\b/, () => PILOT_TEXT],
+      ["story", storyAsk, storyAnswer],
       ["versus", versus, () => APPVAULT_VS],
       ["appvaultFee", vaultFee, () => APPVAULT_FEE],
       ["appvault", (t) => VAULT.test(t) || /\bsell(ing)? (it|this|(my|an?|the|our) (app|game|project))\b/.test(t), () => APPVAULT_VS],
       ["equity", EQUITY_ASK, () => EQUITY],
-      ["orbytCut", (t) => orbytCut(false)(t) || (CUT.test(t) && !/\b(stripe|card)\b/.test(t)) || /\btakes? (a|any) cut\b/.test(t), () => ORBYT_CUT],
-      ["age", /\b(i'?m|i am|im|age|aged)\s+\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b|\b(how old|old enough|age|young|younger|teen|teenager|kids?|child|children|under ?1[38])\b/, ageAnswer],
-      ["email", EMAIL_ASK, () => ORBYT_EMAIL],
+      ["orbytCut", (t) => orbytCut(false)(t) || (CUT.test(t) && !/\b(stripe|card)\b/.test(t)) || /\btakes? (a|any) cut\b/.test(t), orbytCutAnswer],
+      ["age", (t) => AGE18.test(t) || /\b(i'?m|i am|im|age|aged)\s+(only |just )?\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b|\b(how old|old enough|age|young|younger|teen|teenager|kids?|child|children|under ?1[38])\b/.test(t), ageAnswer],
+      ["email", EMAIL_ASK, orbytEmailAnswer],
+      // "Can someone copy my idea?": the showcase's promises (1.35.0).
+      ["copy", /\b(steal|steals|stole|stolen|copy|copies|copied|nick|rip off|rips off)\b/, () => OWN_IDEA],
+      ["invest", INVEST_ASK, () => INVEST],
+      ["contactUs", (t) => CONTACT_US_ASK.test(t) && !/\b(builders?|investors?|me)\b/.test(t), () => CONTACT_US],
       ["contact", (t) => (/\bcontact\w*\b|\breach (me|us|the builder|builders?)\b|\bget in touch\b|\bmessage (me|us|the builder|builders?)\b|\b(investors?|partners?|people|buyers?)\b.*\b(find|message|email|reach|talk to|write to)\b/.test(t))
         && !/\b(contact|reach|email|write to|message) (you|mtrx|the company)\b/.test(t), () => ORBYT_CONTACT],
       ["edit", EDIT_ASK, () => ORBYT_EDIT],
@@ -721,22 +859,27 @@
     "/appvault": [
       ["greet", GREET, greeting],
       ["pilot", /\bpilot\b|^who are you\b/, () => PILOT_TEXT],
+      // 1.35.0: before the age rules, so "Why is there a kids app here?" is the story, not who may buy.
+      ["story", storyAsk, storyAnswer],
       ["account", (t) => /\bacc?ounts?\b|\bsign ?(up|in)\b|\blog ?in\b|\bregister\b|\bpassword\b/.test(t) && !/\b(stripe|bank)\b/.test(t), () => APPVAULT_ACCOUNT],
-      ["age", (t) => AGE18.test(t) || /\bhow old\b|\bold enough\b|\b(age|ages|aged|young|younger|teens?|teenagers?|kids?|child|children|parent|guardian|under ?18|minors?)\b|\b(i'?m|i am|im)\s+\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b/.test(t), () => APPVAULT_AGE],
+      ["age", (t) => AGE18.test(t) || /\bhow old\b|\bold enough\b|\b(age|ages|aged|young|younger|teens?|teenagers?|kids?|child|children|parent|guardian|under ?18|minors?)\b|\b(i'?m|i am|im)\s+(only |just )?\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b/.test(t), () => APPVAULT_AGE],
       ["refund", /\brefund(s|ed|ing)?\b|\bmoney back\b/, () => APPVAULT_REFUND],
       ["versus", (t) => ORB.test(t) || VERSUS.test(t), () => APPVAULT_VS],
       ["email", EMAIL_ASK, () => APPVAULT_EMAIL],
-      ["subscription", /\bsubscri\w*\b|\bmonthly\b|\brecurring\b|\b(per|a|every) month\b/, () => APPVAULT_SUBSCRIPTION],
+      ["subscription", /\bsubscri\w*\b|\bmonthly\b|\brecurring\b|\b(per|a|every) month\b/, subscriptionAnswer],
       ["own", OWN_ASK, () => APPVAULT_OWN],
       ["safe", SAFE_ASK, () => APPVAULT_SAFE],
-      ["keep", /\bhow much (do|will|would|can|does) (i|we|you|sellers?|builders?|the builder) (keep|get|make|earn)\b|\bwhat (do|will|does) (i|we|sellers?|builders?|the builder) (keep|get|earn|make)\b|\b(keep|earn|make) (per|from (a|each)) sale\b|\bmy share\b/, () => APPVAULT_KEEP],
+      ["keep", /\bhow much( money)? (do|will|would|can|does) (i|we|you|sellers?|builders?|the builder) (keep|get|make|earn)\b|\bwhat (do|will|does) (i|we|sellers?|builders?|the builder) (keep|get|earn|make)\b|\b(keep|earn|make) (per|from (a|each)) sale\b|\bmy share\b/, () => APPVAULT_KEEP],
       ["when", /\bwhen\b.*\b(paid|pay|payouts?|money|payments?)\b|\bhow (long|soon|fast|quickly)\b.*\b(paid|payouts?|money)\b|\bpayout (schedule|times?|dates?|days?)\b/, () => APPVAULT_WHEN],
       ["fee", (t) => vaultFee(t) || (CUT.test(t) && !/\b(stripe|card)\b/.test(t)) || /\bhow much (does|do) (you|mtrx( horizyn)?|it) (take|charge|keep)\b/.test(t), () => APPVAULT_FEE],
-      ["key", /\blicen[cs]e\b|\bkeys?\b|\bdownloads?\b|\bmy app ?vault\b/, () => APPVAULT_KEY],
+      ["key", /\blicen[cs]e\b|\bkeys?\b|\bdownloads?\b|\bmy app ?vault\b/, keyAnswer],
       ["paid", /\b(payouts?|paid out|payed|stripe|bank|earn|earnings|tax|taxes|vat)\b|\bget paid\b/, () => APPVAULT_PAID],
-      ["edit", EDIT_ASK, () => APPVAULT_EDIT],
+      // 1.35.0: "How do I upload a new version?" is the manage link's (it was the sell form's).
+      ["edit", (t) => EDIT_ASK.test(t) || /\b(new|next|latest|newer) version\b|\bupdate (my|the|an) (app|file|download)\b|\b(upload|replace)\b.*\b(version|update|file)\b/.test(t), () => APPVAULT_EDIT],
       ["approved", APPROVED_ASK, () => APPVAULT_APPROVED],
-      ["sell", /\b(how|where|can) (do |can |should |would )?(i|we)\b.*\b(sell|list|upload|publish|put)\b|\bsell(ing)? (my|an?|the|our) (app|game|software|tool)\b|^sell\b/, () => APPVAULT_SELL],
+      ["invest", INVEST_ASK, () => INVEST],
+      ["contactUs", (t) => CONTACT_US_ASK.test(t) && !/\b(builders?|sellers?|developers?)\b/.test(t), () => CONTACT_US],
+      ["sell", /\b(how|where|can) (do |can |should |would )?(i|we)\b.*\b(sell|list|upload|publish|put)\b|\bsell(ing)? (my|an?|the|our) (app|game|software|tool)\b|^sell\b/, sellAnswer],
       // What it is, what it costs and buying: "Is it free?", "How does AppVault work?", "Can I buy an app?".
       ["what", /\b(free|cost|costs|price|prices|how much|buy|buying|purchase)\b|\bhow does (it|this|app ?vault) work\b|\bwhat is (it|this|app ?vault)\b/, () => APPVAULT_TEXT],
     ],
@@ -749,13 +892,71 @@
   // null: none, or a button's own words.
   function topicFor(asked) {
     if (!asked || LABELS.has(plainLabel(asked))) return null;
-    const text = String(asked).toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, " ").trim();
+    const text = mended(String(asked).toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, " ").trim());
     return (TOPICS[path] || []).find(([, test]) => (typeof test === "function" ? test(text) : test.test(text))) || null;
   }
+
+  // Spelling slips (1.35.0): "hw do i shwo my projct" is "how do i show my
+  // project". A few short chat words are spelled out (SHORT). Then a word
+  // that isn't one we know is mended to the one word of MEND it is a single
+  // slip from: two letters side by side swapped ("shwo", "downlaod"); for a
+  // word of 6 letters or more, one letter missing or added ("projct",
+  // "aproved"); for one of 7 or more, one letter changed ("genisis"). None,
+  // or two such words, and it's left as typed, so real words ("protects",
+  // "sale", "pill") stay themselves. All in this browser.
+  const SHORT = { hw: "how", wat: "what", wht: "what", wut: "what", whta: "what", u: "you", ur: "your", r: "are", cn: "can",
+    wen: "when", whn: "when", y: "why", abt: "about", pls: "please", plz: "please", ppl: "people", lng: "long", ne1: "anyone",
+    dont: "don't", cant: "can't", wont: "won't", doesnt: "doesn't", isnt: "isn't", whats: "what's", hows: "how's", wats: "what's" };
+  const MEND = ("show sell free data safe copy edit cost idea ideas email steal money price phone spark steps build built "
+    + "project projects listing listings genesis orbyt appvault upload version download downloads refund refunds licence license "
+    + "subscription subscriptions stripe investor investors investment approved approval approve review pitch export delete deleted "
+    + "privacy private account accounts contact company difference different laptop rankup cyberlogix omniarmor business showcase "
+    + "children chores family payout payouts address virus malware cancel monthly publish someone website change remove create "
+    + "finish finished backup restore import password invest shares equity percent percentage commission charge kids").split(" ");
+  // Real words a slip from one of those, never mended.
+  const KNOWN = new Set(("protects protect projector prospect objects subject reject inject listen listens listened lifting "
+    + "listing changes charged changer chance chances charges hinge orbit orbits pitches bitch ditch witch itch patch match catch "
+    + "watch prices pricey prince prized spice slice choose chose chore close those whose shoe shoes shot shop show shown shows "
+    + "sells shell spell cell bell tell fell well yell sale safe save same sane cafe free tree three freed fees feed data date "
+    + "copy cops edit exit cost post most host lost idea ideal ideas email emails steel steal stale money monkey phone phones "
+    + "prone spark spare sparks stark shark steps stems stamps build guild built guilt deleted related relates delegate "
+    + "deflect select review reviews preview reviewed approve approves approver improved removed moved remover removes create "
+    + "creates created credit finish finest finishes fishing backup back backed import importer impart support export expert "
+    + "exports experts invest invests invent invents events share shares shared sharer strip strips shapes shades shave equity equality percent "
+    + "present prevent parent percents patent charge change charges kids kits kid kind bids lids").split(" "));
+  function oneSlip(a, b) {
+    if (a === b || Math.abs(a.length - b.length) > 1) return false;
+    if (a.length === b.length) {
+      const diff = [];
+      for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) diff.push(i);
+      if (diff.length === 2 && diff[1] === diff[0] + 1 && a[diff[0]] === b[diff[1]] && a[diff[1]] === b[diff[0]]) return true;
+      return diff.length === 1 && b.length >= 7;
+    }
+    if (b.length < 6) return false;
+    const [long, short] = a.length > b.length ? [a, b] : [b, a];
+    for (let i = 0; i < long.length; i += 1) if (long.slice(0, i) + long.slice(i + 1) === short) return true;
+    return false;
+  }
+  const mendCache = new Map();
+  function mendWord(w) {
+    if (SHORT[w]) return SHORT[w];
+    if (w.length < 4 || !/^[a-z]+$/.test(w) || KNOWN.has(w) || MEND.includes(w)) return w;
+    // A form of one of them ("uploads", "changed") is a word too.
+    if ([w.replace(/(es|s|ed|d)$/, ""), w.replace(/(s|d)$/, "")].some((x) => MEND.includes(x))) return w;
+    if (mendCache.has(w)) return mendCache.get(w);
+    const near = MEND.filter((v) => oneSlip(w, v));
+    const got = near.length === 1 ? near[0] : w;
+    mendCache.set(w, got);
+    return got;
+  }
+  const mended = (text) => text.replace(/[a-z0-9']+/g, (w) => mendWord(w));
+  // The answer sees the typed words with their slips mended (1.35.0), so
+  // "is genisis free" is about Genesis.
+  const mendedCtx = (ctx) => ({ ...ctx, label: mended(String(ctx.label).toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, " ").trim()) });
   function topical(answer) {
     return (ctx) => {
       const hit = topicFor(ctx && typeof ctx.label === "string" ? ctx.label : "");
-      if (hit) return hit[2](ctx);
+      if (hit) return hit[2](mendedCtx(ctx));
       return typeof answer === "function" ? answer(ctx) : answer;
     };
   }
@@ -1071,6 +1272,10 @@
     // 1.34.0: which topic typed words get here (an id such as "orbytCut"),
     // or null. Only tests/js/site_pilot_answers.test.js reads it.
     topicOf: (text) => { const hit = topicFor(String(text || "")); return hit ? hit[0] : null; },
+    // 1.35.0 (core 1.4.3, opt-in): typed words that no single button fits (a
+    // tie, too few of the words, a long question) still reach this page's
+    // topics; null when none is about them, and the core goes on as before.
+    typedAnswer: (text) => { const hit = topicFor(String(text || "")); return hit ? answered((ctx) => hit[2](mendedCtx({ ...ctx, label: String((ctx && ctx.label) || text || "") }))) : null; },
     // A suggestion is an AI prompt (words), or an answer given at once (core 1.4.0).
     chips: () => pageChips,
     taskPrompt: () => TASKS[path] || "Help me get started on this page.",

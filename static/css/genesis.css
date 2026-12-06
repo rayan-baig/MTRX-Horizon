@@ -560,11 +560,17 @@
 .g-next small { color: var(--muted); font-size: 13px; }
 .g-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
 .g-head-actions .g-vortex, .g-head-actions .g-plan { margin: 0; }
+/* 1.35.0: a button like "Show it on Orbyt" beside it, in AppVault's gold
+   (it was a bare link, and a flex item drops a leading space, so the arrow
+   sat right against the words: the gap keeps them apart now). */
 .g-appvault {
-  display: inline-flex; align-items: center; min-height: 40px; padding: 0 4px; font-size: 14px; font-weight: 600;
-  color: #f5c84b; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 7px 14px 7px 8px;
+  border-radius: 999px; font: 600 13.5px var(--body); color: var(--text); text-decoration: none;
+  border: 1px solid rgba(245, 200, 75, 0.55); background: rgba(8, 16, 42, 0.6);
 }
-.g-appvault:hover span:first-child { text-decoration: underline; }
+.g-appvault:hover { border-color: #f5c84b; box-shadow: 0 0 18px rgba(245, 200, 75, 0.28); }
+.g-appvault-mark { width: 20px; height: 20px; flex: none; border-radius: 6px; }
+.g-head-actions .g-appvault { margin: 0; }
 .g-card-btn { padding: 8px 16px; }
 .g-ask .g-upgrade {
   margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: var(--muted);

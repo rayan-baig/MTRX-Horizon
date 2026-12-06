@@ -176,6 +176,11 @@ MONEY_SELLER = ("You're the seller: your name is on the buyer's receipt, and you
                 "your taxes are yours to look after.")
 ORBYT_DIFF = (f"Orbyt is different: it's free and only for showing a project to investors and partners. AppVault "
               f"is where you sell a finished app, and it takes {FEE_PERCENT}% of sales.")
+# The page adds what still works to these (main._appvault_context), so it
+# never offers free apps that aren't there.
+CLOSED_SAYS = ("Listing apps is closed for now: the site's email isn't set up yet, and every builder needs email "
+               "to manage their listing.")
+SELLING_CLOSED_SAYS = "Selling is closed for now, because the site's payments aren't set up yet."
 CLOSED = ("Listing apps is closed for now: the site's email isn't set up yet, and every builder needs email to "
           "manage their listing. You can still browse and get free apps.")
 SELLING_CLOSED = ("Selling is closed for now, because the site's payments aren't set up yet. You can still browse "

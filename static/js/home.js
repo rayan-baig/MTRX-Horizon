@@ -40,7 +40,7 @@
   ] : []).concat([
     ["About", "What MTRX Horizyn is and the apps it makes", "#company", "about company parent apps values team contact business"],
     ["What's new", "Latest updates", "#updates", "news updates notifications new"],
-    ["Quick tour", "A quick tour of the three apps", "#tour", "video tour watch"],
+    ["Quick tour", "Plan it, show it, sell it, then the apps in development", "#tour", "video tour watch"],
     ["Calm mode", "Less motion on this page", "#settings", "settings calm motion display animation"],
   ]).concat(document.querySelector('a[href="/privacy"]') ? [
     ["Privacy", "What this site keeps, and what it doesn't", "/privacy", "privacy data cookies logs"],

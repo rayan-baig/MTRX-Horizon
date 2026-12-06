@@ -250,6 +250,22 @@ is off) is answered at once instead of being an AI prompt. One limit is the core
 on Home and on Orbyt can't be told apart from "Is Genesis free?" or the price answer and "What is
 Orbyt?" (each has one of its two words), so it gets the no-key reply there.
 
+**MTRX site 1.35.0.** That limit is gone: the config gives the core's opt-in `typedAnswer(text)`
+(below), so typed words that no single button fits (a tie such as "Is Orbyt free?", too few of the
+words, or a question of more than 12 words) still reach the page's topics; when no topic is about them
+it returns null and the core's no-key reply follows as before. New topics: `invest`, `contactUs`,
+`appAbout`, `appWhen` and `account` (Home), `askLimit`, `export`, `deleted` and `finished` (Genesis),
+`copy` (Orbyt), and `story` on every page (on AppVault before the age rules, so "Why is there a kids
+app here?" is the company's story). Some answers now open to fit the question: "Will people see my
+email?" gets "No: your email is never shown", "Is my email private?" gets "Yes"; "Is Orbyt free?"
+gets "Yes", "Does Orbyt take a cut?" gets "No"; "Do you sell my data?" and "Do you track me?" get
+"No". Spelling slips: before the topics are checked, a few chat words are spelled out ("hw", "u",
+"lng") and a word we don't know is mended to the one topic word (`MEND`) it is a single slip from:
+two letters swapped ("shwo", "downlaod"), for a word of 6 letters or more one letter missing or added
+("projct", "aproved"), for 7 or more one letter changed ("genisis"). Real words near a topic word
+(`KNOWN`: "protects", "sale", "movie") are never mended. The R13 reviewer's questions and 60 more
+wordings are a table in tests/js/site_pilot_answers.test.js.
+
 ### Moving an app to core 1.4.3 (from 1.4.2)
 
 A small patch: typed questions, the row under an answer, the no-key reply, the phone's side gutter, a
@@ -374,6 +390,14 @@ gets "What does it cost?"); and two items with the same answer, link or label ar
 Anything else goes on as before: the words wait in the box, and (core 1.4.3, `noKeyReply`) Pilot says
 in the chat that it needs a key for that one, with what it can do now under it; before 1.4.3, or with
 `noKeyReply: false`, key settings open.
+**Opt-in: `typedAnswer(text)`** (still core 1.4.3; added with MTRX site 1.35.0). When `matchTyped`
+finds no single item (nothing fits, two tie, or more than 12 words were typed), an app that gives
+`config.typedAnswer` gets the typed words and may answer them itself: it returns the answer (words, or
+a function of `ctx` like an item's `answer`), shown as the app's own under the same "Here's what I can
+tell you without an AI key:" line; anything else (null, "") and the no-key flow goes on as before. An
+app that doesn't set it behaves exactly as it did, and `matchTyped: false` turns this off too. The
+app's answer should be careful in the same way: the MTRX config answers only when one of the page's
+topics is about the words.
 The answer is shown as the app's own (marked `local`): nothing is sent, and it is never sent to the AI
 later. A link is shown as a link to tap, not followed at once. Examples (CyberLogix's pills): "Is my
 walk-in fridge OK?" gets "Which fridges need me?" (with `match: ["fridge", "warm", "ok"]`); "Write me a

@@ -2385,3 +2385,18 @@ test("placement 1.4.3: near the page's end, dense words under the tucked robot m
   const mascot = fs.readFileSync(core("pilot-mascot.js"), "utf8");
   assert.ok(mascot.includes("nearEnd: nearEnd(o.win, o.doc) });"));
 });
+
+test("typedAnswer (core 1.4.3, opt-in): only when matchTyped finds no item, and only for an app that gives it", () => {
+  const panel = fs.readFileSync(path.join(__dirname, "..", "..", "static", "pilot", "pilot-panel.js"), "utf8");
+  const here = panel.slice(panel.indexOf("function typedHere(words)"), panel.indexOf("function shareScreen("));
+  // matchTyped first; the app's hook only when it found nothing.
+  assert.ok(here.includes("if (!hit) return typedOwn(words);"));
+  assert.ok(here.indexOf("matchTyped(words, items)") < here.indexOf("typedOwn(words)"));
+  const own = here.slice(here.indexOf("function typedOwn(words)"));
+  // No typedAnswer: false at once, so the no-key flow is exactly as before.
+  assert.ok(own.includes('if (typeof config.typedAnswer !== "function") return false;'));
+  // Nothing usable back (null, "", a number): false too; an answer goes through answerWith, as the app's own.
+  assert.ok(own.includes('if (!(typeof got === "function" || (typeof got === "string" && got.trim()))) return false;'));
+  assert.ok(own.includes("answerWith(words, got, MATCH_LEAD);"));
+  assert.ok(own.includes("try { got = config.typedAnswer(words); } catch (_) { got = null; }"));
+});

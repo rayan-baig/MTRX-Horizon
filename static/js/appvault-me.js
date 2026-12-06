@@ -91,6 +91,28 @@
     $("av-resend").hidden = false;
   }
 
+  // 1.35.0: copy the new key. The button says "Copied" and the line under
+  // it tells a screen reader; where the browser won't copy, the key is
+  // selected so it can be copied by hand.
+  const copyButton = $("av-me-key-copy");
+  if (copyButton) {
+    copyButton.addEventListener("click", async () => {
+      const key = $("av-me-key-text").textContent;
+      let ok = false;
+      try { await navigator.clipboard.writeText(key); ok = true; } catch (_) { ok = false; }
+      if (!ok) {
+        try {
+          const range = document.createRange();
+          range.selectNodeContents($("av-me-key-text"));
+          const sel = window.getSelection();
+          sel.removeAllRanges(); sel.addRange(range);
+        } catch (_) { /* nothing more to do */ }
+      }
+      copyButton.textContent = ok ? "Copied" : "Copy";
+      $("av-me-key-copied").textContent = ok ? "Copied. The key is on your clipboard." : "Your browser wouldn't copy it: the key is selected, so copy it by hand.";
+    });
+  }
+
   async function act(action, purchase) {
     if (busy) return;
     busy = true;
@@ -100,8 +122,14 @@
     busy = false;
     if (res && res.ok && data.ok) {
       draw(data.purchases || []);
-      $("av-me-done").textContent = data.message || "";
-      if (data.key) { $("av-me-key-text").textContent = data.key; $("av-me-key").hidden = false; }
+      // A new key: the panel says it all (the message said the same again).
+      $("av-me-done").textContent = data.key ? "" : data.message || "";
+      if (data.key) {
+        $("av-me-key-text").textContent = data.key;
+        $("av-me-key-copy").textContent = "Copy";
+        $("av-me-key-copied").textContent = "";
+        $("av-me-key").hidden = false;
+      }
       return data;
     }
     if (res && res.status === 404 && !purchase) gone(data.error || "That link isn't right.");

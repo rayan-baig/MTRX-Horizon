@@ -85,10 +85,28 @@
   }
 
   for (const input of Object.values(filters)) input.addEventListener("input", filter);
+  // 1.35.0: the phone's Filters button opens Category, Platform and Price,
+  // and says how many are set ("Filters (2)") while they're tucked away.
+  const toggle = $("av-filter-toggle");
+  const more = $("av-more-filters");
+  function filtersLabel() {
+    if (!toggle) return;
+    const set = [filters.category, filters.platform, filters.price].filter((f) => f && f.value).length;
+    toggle.textContent = set ? `Filters (${set})` : "Filters";
+  }
+  if (toggle && more) {
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      more.classList.toggle("open", open);
+    });
+    for (const f of [filters.category, filters.platform, filters.price]) if (f) f.addEventListener("input", filtersLabel);
+  }
   const reset = $("av-reset");
   if (reset) reset.addEventListener("click", () => {
     filters.q.value = ""; filters.category.value = ""; filters.platform.value = ""; filters.price.value = "";
     filter();
+    filtersLabel();
   });
   filter();
 
@@ -165,6 +183,7 @@
     $("av-free-download").href = free && a.file ? `${home.replace(/\/$/, "")}/get/${a.id}` : "#";
     $("av-buy-go").textContent = a.price_type === "monthly" ? `Subscribe: ${a.price}` : `Buy: ${a.price}`;
     $("av-buy-error").textContent = "";
+    $("av-buy-adult").removeAttribute("aria-invalid");
     const freeForm = $("av-free");
     clear(freeForm);
     freeForm.querySelector("[data-sent]").textContent = "";
@@ -206,11 +225,22 @@
   });
   route();
 
+  $("av-buy-adult").addEventListener("change", (e) => {
+    if (e.target.checked) { $("av-buy-error").textContent = ""; e.target.removeAttribute("aria-invalid"); }
+  });
   $("av-buy-go").addEventListener("click", async () => {
     if (!current) return;
     const error = $("av-buy-error");
     error.textContent = "";
-    if (!$("av-buy-adult").checked) { error.textContent = F.BUYER_ADULT; return; }
+    // 1.35.0: the tick gets the focus, and the error is tied to it.
+    const tick = $("av-buy-adult");
+    if (!tick.checked) {
+      error.textContent = F.BUYER_ADULT;
+      tick.setAttribute("aria-invalid", "true");
+      tick.focus();
+      return;
+    }
+    tick.removeAttribute("aria-invalid");
     const button = $("av-buy-go");
     button.disabled = true;
     const { res, data } = await post("/api/appvault/checkout", { app: current.id, adult: true });

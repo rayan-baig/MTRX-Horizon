@@ -25,7 +25,19 @@
     <a href="{{ site_url('/privacy') }}">Privacy</a>
     <a href="{{ site_url('/terms') }}">Terms</a>
   </nav>
-  <a class="v-home" href="{{ site_url('/') }}">Home</a>
+  {#- 1.35.0: on a phone, where the links above are hidden, a compact
+      menu with the same pages (it was a lone "Home" link). -#}
+  <details class="app-menu">
+    <summary>Menu</summary>
+    <nav class="app-menu-list" aria-label="Pages">
+      <a href="{{ site_url('/') }}">Home</a>
+      <a href="{{ app_url('genesis') }}">Genesis</a>
+      <a href="{{ app_url('orbyt') }}">Orbyt <small class="orbyt-sub">· Showcase</small></a>
+      <a href="{{ app_url('appvault') }}" class="active">AppVault</a>
+      <a href="{{ site_url('/privacy') }}">Privacy</a>
+      <a href="{{ site_url('/terms') }}">Terms</a>
+    </nav>
+  </details>
 </header>
 
 {#- A builder's own page for one AppVault listing (horizon/appvault.py).
@@ -46,7 +58,6 @@
       <p class="sc-sent" id="av-m-done" role="status"></p>
       <div class="cta-row sc-m-actions">
         <button class="btn btn-ghost btn-small" type="button" id="av-m-hide"></button>
-        <button class="btn btn-ghost btn-small sc-m-delete" type="button" id="av-m-delete">Delete the listing</button>
       </div>
 
       <h2 class="v-paths-title">Getting paid</h2>
@@ -65,7 +76,8 @@
       <h2 class="v-paths-title">Your app's file</h2>
       <p class="av-note">Allowed: {{ extensions | join(', ') }}. Up to {{ max_mb }} MB. Each new version waits for a
         quick check before buyers can download it; the older one stays until then.</p>
-      <ul class="av-versions" id="av-m-versions"></ul>
+      <p class="av-m-nofile" id="av-m-nofile" hidden>No file uploaded yet. Upload your app below, or add a web-app link under Edit.</p>
+      <ul class="av-versions" id="av-m-versions" hidden></ul>
       <form class="v-form av-upload" id="av-upload" novalidate>
         <div class="v-grid">
           <label class="v-field"><span class="v-label">Version</span>
@@ -146,6 +158,14 @@
           <p class="v-private">Your email isn't shown here or on AppVault.</p>
         </div>
       </form>
+
+      {#- 1.35.0: deleting has its own place at the end, with a warning, in
+          red (it sat beside "Hide it", looking just like it). -#}
+      <div class="sc-m-danger">
+        <h2 class="v-paths-title">Delete the listing</h2>
+        <p class="av-note">It comes off AppVault for good: nobody new can get it, buyers can still download it for {{ deleted_days }} days, and monthly subscriptions end when the time already paid for runs out. This can't be undone. To take it down for a while instead, use Hide it.</p>
+        <button class="btn btn-small btn-danger sc-m-delete" type="button" id="av-m-delete">Delete the listing</button>
+      </div>
     </div>
     <div class="cta-row">
       <a class="btn btn-ghost btn-small" href="{{ app_url('appvault') }}">Back to AppVault</a>
@@ -161,5 +181,7 @@
 <script src="{{ asset('js/appvault-form.js') }}" defer></script>
 <script src="{{ asset('js/appvault-manage.js') }}" defer></script>
 {% include "_pilot.html" %}
+{#- 1.35.0: the phone menu (closes on a tap outside, a link or Escape). -#}
+<script src="{{ asset('js/app-menu.js') }}" defer></script>
 </body>
 </html>

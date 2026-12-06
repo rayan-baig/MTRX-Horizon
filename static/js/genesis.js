@@ -88,16 +88,63 @@
   function toast(text, bad = false) {
     const t = $("g-toast");
     t.textContent = text;
+    t.classList.toggle("bad", bad);
+    t.classList.remove("cheer");
+    t.classList.add("show");
+    placeToast();
+    // The page often scrolls just after (a new project, the next stage), so
+    // the toast checks its place again once that has settled, and while
+    // the visitor scrolls.
+    clearTimeout(placeTimer);
+    placeTimer = setTimeout(placeToast, 450);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+  }
+  let placeTimer = null;
+  let placeFrame = 0;
+  function placeToast() {
+    const t = $("g-toast");
+    if (!t || !t.classList.contains("show")) return;
     // 1.34.0: just under the top bar while it's on screen ("On to Launch!"
     // covered the logo), else at the top of the screen (genesis.css).
     const bar = document.querySelector("body > .topbar");
     const below = bar ? Math.round(bar.getBoundingClientRect().bottom) : 0;
     t.style.top = below > 0 ? `${below + 10}px` : "";
-    t.classList.toggle("bad", bad);
-    t.classList.remove("cheer");
-    t.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+    clearOfControls(t, below);
+  }
+  window.addEventListener("scroll", () => {
+    if (placeFrame || !$("g-toast") || !$("g-toast").classList.contains("show")) return;
+    placeFrame = window.requestAnimationFrame(() => { placeFrame = 0; placeToast(); });
+  }, { passive: true });
+
+  // 1.35.0: the toast covers nothing a visitor can press. On a phone, just
+  // under the top bar it sat on "← All projects"; so if any link, button or
+  // field is under it there, it moves down a step at a time (to the lower
+  // part of the screen at most) to the first place where none is. The
+  // toast itself takes no taps (pointer-events: none), so the page's own
+  // elements are what elementsFromPoint finds.
+  const PRESSABLE = "a, button, input, select, textarea, summary, label, [role=button], [tabindex]:not([tabindex='-1'])";
+  function coversControl(t, top) {
+    const w = t.offsetWidth || 200;
+    const h = t.offsetHeight || 40;
+    const left = (window.innerWidth - w) / 2;
+    for (let y = top + 4; y <= top + h - 4; y += Math.max(8, (h - 8) / 2)) {
+      for (let x = left + 6; x <= left + w - 6; x += Math.max(12, (w - 12) / 6)) {
+        for (const node of document.elementsFromPoint(x, y)) {
+          if (node === t || t.contains(node)) continue;
+          if (node.closest && node.closest(PRESSABLE)) return true;
+        }
+      }
+    }
+    return false;
+  }
+  function clearOfControls(t, below) {
+    if (typeof document.elementsFromPoint !== "function") return;
+    const first = below > 0 ? below + 10 : 12;
+    const most = Math.max(first, window.innerHeight * 0.7);
+    for (let top = first; top <= most; top += 24) {
+      if (!coversControl(t, top)) { if (top !== first) t.style.top = `${Math.round(top)}px`; return; }
+    }
   }
 
   // A small reward (1.17.0): the toast with a burst of sparkles when a step
@@ -1021,7 +1068,8 @@
 
   function appvaultLink(p) {
     const link = el("a", { class: "g-appvault", href: appvaultHref },
-      el("span", { text: "Built it? Sell it on AppVault" }), el("span", { "aria-hidden": "true", text: " →" }));
+      el("img", { class: "g-appvault-mark", src: "/static/img/appvault-icon.svg", alt: "", width: "20", height: "20" }),
+      el("span", { text: "Built it? Sell it on AppVault" }), el("span", { "aria-hidden": "true", text: "→" }));
     link.addEventListener("click", (event) => {
       flushNotes();
       let session = null;
@@ -1035,7 +1083,7 @@
   function vortexLink(p) {
     const link = el("a", { class: "g-vortex", href: orbytAt ? orbytAt.href : "/orbyt#show" },
       el("span", { class: "g-vortex-swirl", "aria-hidden": "true" }),
-      el("span", { text: "Show it on Orbyt" }), el("span", { "aria-hidden": "true", text: " →" }));
+      el("span", { text: "Show it on Orbyt" }), el("span", { "aria-hidden": "true", text: "→" }));
     link.addEventListener("click", (event) => {
       flushNotes();
       let session = null;

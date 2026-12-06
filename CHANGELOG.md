@@ -4,6 +4,45 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.35.0 (6 December 2026)
+
+**Pilot answers what people type.** With no AI key, a typed question that matches no button, or
+matches two equally, now goes to the page's own topic answers, long questions included, and small
+spelling slips are mended. The home page's quick tour starts with the three tools ready today, and
+Genesis, Orbyt and AppVault get a round of layout fixes.
+
+- **Pilot:** the panel has a new, opt-in `typedAnswer(text)` setting (the core stays 1.4.3 and works
+  as before without it; see docs/PILOT.md). The site uses it, so questions such as "Is Orbyt free?",
+  "Will people see my email?", "I deleted my project, can I get it back?", "How many free AI questions
+  do I get?", "Can I sell a game?", "Can I cancel my subscription?", "Who owns this?" and "How do I
+  contact you?" get their own answers on the right page, and the first line fits the question (a
+  "No" to "Will people see my email?", a "Yes" to "Is it private?"). "Do you track me?" now starts
+  with "No". One swapped, missing or extra letter in a topic word ("genisis", "subscribtion",
+  "shwo") is understood; real words are never changed into others. "What's My AppVault?" gets its own
+  answer.
+- **Home:** the quick tour opens with "Plan it. Show it. Sell it." (Genesis, Orbyt and AppVault),
+  then the apps in development: CyberLogix AI and OmniArmor.ai for businesses, RankUp for families.
+  RankUp is described as household chores and routines everywhere, never as a game with points or
+  levels, and its demo shows chores done today. On a phone the tour is taller and its words keep
+  clear of the close button.
+- **Genesis:** on a phone the top bar has a **Menu** with every page (it showed only Home); the same
+  menu is on Orbyt, AppVault and their manage, thanks and My AppVault pages. "Built it? Sell it on
+  AppVault" is a proper button beside "Show it on Orbyt". A message never covers "All projects" or
+  any other button: it moves down to a clear spot, and checks again after the page scrolls.
+- **Orbyt:** on a laptop the first row of projects is on the first screen: the hero is shorter, the
+  long heading over the projects is now just "Projects" beside the filters, and the three promises
+  sit under the projects (the hero names them in one line). The empty showcase only asks you to be
+  first while publishing is open. The manage page has clear spacing and dividers, and **Delete** has
+  its own red section at the end, with a warning.
+- **AppVault:** a long app name wraps between words on a narrow phone, with the price under it. On a
+  phone Category, Platform and Price wait behind a **Filters** button. The desktop hero shows an
+  example app card, marked "Example app". Buying without the 18+ tick puts the focus on the tick,
+  and the message is linked to it. The new-key panel in My AppVault says "shown only now" once and
+  has a **Copy** button that says "Copied". The thanks page no longer says "Thank you" twice. The
+  manage page matches Orbyt's (spacing, dividers, a red Delete section) and no longer lists "No file
+  yet" as if it were a file. The closed and empty notices only promise what's there: free apps to
+  get only while one is listed, and "Be the first to sell it here" only while listing is open.
+
 ## 1.34.0 (6 December 2026)
 
 **Plan it. Show it. Sell it.** The home page's headline now covers all three tools that are ready
