@@ -1054,7 +1054,11 @@ def test_genesis_toasts_sit_under_the_top_bar_not_over_the_logo(site, browser, s
     page.goto(f"{site}/genesis", wait_until="load")
     page.click("text=Save my spark")
     page.wait_for_function("() => document.getElementById('g-toast').classList.contains('show')")
-    page.wait_for_timeout(400)  # its slide-in
+    # Its slide-in (a transform) and the re-check after the page's own scroll
+    # must have finished, or a busy machine measures it mid-slide.
+    page.wait_for_function("() => document.getElementById('g-toast').getAnimations().length === 0")
+    page.wait_for_timeout(500)
+    page.wait_for_function("() => document.getElementById('g-toast').getAnimations().length === 0")
     toast, bar, logo = (page.eval_on_selector(sel, "e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }")
                         for sel in ("#g-toast", "body > .topbar", "body > .topbar .brand"))
     assert toast[0] >= bar[1] and toast[0] > logo[1], (toast, bar, logo)
