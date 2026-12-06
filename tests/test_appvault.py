@@ -897,6 +897,25 @@ def test_the_appvault_page_explains_the_money_and_the_orbyt_difference(client, s
     assert "<script>" not in page and 'style="' not in page
 
 
+def test_appvault_promises_say_their_headings_once(client, stripe, mail):
+    """1.41.0 (round-19 review): the promise box repeated itself ("You keep
+    95%. You keep 95% of each sale", "You're the seller. You're the
+    seller:"). Like Orbyt's in 1.40.0, each heading is its promise's own
+    opening words, said once; the fee and the share are unchanged."""
+    page = flat(client.get("/appvault").text)
+    box = page.split('class="sc-promises av-promises"', 1)[1].split("</ul>", 1)[0]
+    assert "<b>You keep 95% of each sale,</b> minus Stripe's own card fees, which Stripe charges you." in box
+    assert "<b>MTRX Horizyn takes 5% of each sale and nothing else:</b> no ownership, no equity and no claim" in box
+    assert "<b>You're the seller:</b> your name is on the buyer's receipt" in box
+    words = re.sub(r"</?b>", "", box)
+    for opening in ("You keep 95%", "takes 5%", "You're the seller", "We take"):
+        assert words.count(opening) <= 1, (opening, words)
+    assert box.count("<li") == 3 and box.count("<b>") == 3
+    # The bold opening runs on into its sentence (not a heading on a line of its own).
+    css = (Path(__file__).resolve().parent.parent / "static" / "css" / "appvault.css").read_text()
+    assert ".av-promises b { display: inline;" in css
+
+
 def test_orbyt_stays_free_and_points_sellers_to_appvault(client, mail):
     page = flat(client.get("/orbyt").text)
     # 1.40.0: the promises' headings are their own first sentences.

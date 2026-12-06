@@ -4,6 +4,40 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.41.0 (6 December 2026)
+
+**Pilot asks when a question pulls two ways, and the phone pages read as one.**
+
+- **Pilot, how sure it is:** an answer is given outright when one topic clearly fits; when the
+  question's meaning pulls two ways (sharing one plan privately vs showing it on Orbyt, a seller's
+  payout vs checkout or the account, cancelling vs sharing, a lost or deleted email vs Delete or
+  Edit, two people at the same time vs many projects, "X or Y?"), Pilot says "I'm not sure which
+  you mean:" with two or three buttons, the likeliest first; with nothing that fits, the page's
+  topic buttons, as before.
+- **Pilot, must and may:** a question about whether something is required gets a "No" when the
+  answer says it isn't (finishing every step, joining early access, paying to browse Orbyt), and a
+  "Yes" lead is dropped from any other answer that doesn't say it's required.
+- **Pilot, the round-19 wrong answers:** a deleted manage-link email is "search your inbox", not
+  Delete; sharing a plan with one person is Download and send the file (on Orbyt: there's no
+  private sharing, listings are public); two people editing one plan at the same time is "Genesis
+  has no live sync", not "many projects".
+- **Pilot, new answers and new words:** Genesis Pro's yearly price as the page shows it; showing
+  on Orbyt and selling on AppVault (you can do both); AppVault is for finished apps; the Kitchen
+  Safety Bundle's terms (not set yet); early access is free; Orbyt's Looking for filter; moving on
+  before every step is ticked; which phones the apps come to (none is out yet); a new computer on
+  AppVault (My AppVault); browsing Orbyt is free for investors; who can see a listing; where plans
+  are saved; how long until a listing is up; how to write a one-line pitch; and more wordings for
+  "is this legit?", "what can I use now?", the person behind a listing and an angel investor.
+  A fridge at home, SEO, a password vault and a bank's app get no built-in answer.
+- **Home page on a phone:** the hero keeps "an idea, a fridge, a deadline, the chores", so "what
+  matters" leads into the apps.
+- **Genesis:** with no clear place near the top (a 320px phone), a toast goes to the bottom of the
+  screen, above the safe area and clear of Pilot's robot; its check for headings no longer misses
+  short ones.
+- **AppVault:** each promise's heading is its own opening words, said once.
+- **Tests:** a fifth held-out set (counted three times, never looked at) and five new tuning sets;
+  browser tests for the toast at 320x568, 320x640 and 375x812, and for the phone hero.
+
 ## 1.40.0 (6 December 2026)
 
 **Pilot would rather ask than guess.**

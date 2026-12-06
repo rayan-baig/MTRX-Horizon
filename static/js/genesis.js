@@ -110,7 +110,10 @@
     const bar = document.querySelector("body > .topbar");
     const below = bar ? Math.round(bar.getBoundingClientRect().bottom) : 0;
     t.style.top = below > 0 ? `${below + 10}px` : "";
+    t.style.bottom = "";
+    t.classList.remove("low");
     clearOfControls(t, below);
+    t.dataset.placed = String(Number(t.dataset.placed || 0) + 1); // tests wait for the second placing
   }
   window.addEventListener("scroll", () => {
     if (placeFrame || !$("g-toast") || !$("g-toast").classList.contains("show")) return;
@@ -140,7 +143,9 @@
     const h = t.offsetHeight || 40;
     const left = (window.innerWidth - w) / 2;
     if (coversEdge(t, top, left, w, h)) return true;
-    for (let y = top + 4; y <= top + h - 4; y += Math.max(8, (h - 8) / 2)) {
+    // 1.41.0: every 8px down (it was three rows, which a short heading
+    // could sit between).
+    for (let y = top + 2; y <= top + h - 2; y += 8) {
       for (let x = left + 6; x <= left + w - 6; x += Math.max(12, (w - 12) / 6)) {
         for (const node of document.elementsFromPoint(x, y)) {
           if (node === t || t.contains(node)) continue;
@@ -157,6 +162,35 @@
     for (let top = first; top <= most; top += 12) {
       if (!coversControl(t, top)) { if (top !== first) t.style.top = `${Math.round(top)}px`; return; }
     }
+    toBottom(t);
+  }
+  // 1.41.0: no clear place in the top part of the screen (a 320px phone,
+  // where every row has a button or a heading): the toast goes to the
+  // bottom of the screen, above the safe area and clear of Pilot's robot,
+  // at the lowest place there that covers nothing (the very bottom if
+  // every place does: the toast takes no taps, and it's gone in 3 s).
+  function toBottom(t) {
+    let gap = 12;
+    const h = t.offsetHeight || 40;
+    const w = t.offsetWidth || 200;
+    const left = (window.innerWidth - w) / 2;
+    const robot = document.querySelector(".pilot-launcher");
+    if (robot) {
+      const r = robot.getBoundingClientRect();
+      const shown = r.width && r.height && getComputedStyle(robot).visibility !== "hidden";
+      // 28px to spare at each side, for a cheer's sparkles (genesis.css).
+      if (shown && r.right > left - 28 && r.left < left + w + 28 && r.bottom > window.innerHeight / 2) {
+        gap = Math.max(gap, Math.round(window.innerHeight - r.top + 10));
+      }
+    }
+    const lowest = window.innerHeight - h - gap;
+    const most = window.innerHeight * 0.45;
+    for (let top = lowest; top >= most; top -= 12) {
+      if (!coversControl(t, top)) { gap = Math.round(window.innerHeight - h - top); break; }
+    }
+    t.style.top = "auto";
+    t.style.bottom = `calc(${gap}px + env(safe-area-inset-bottom, 0px))`;
+    t.classList.add("low");
   }
 
   // A small reward (1.17.0): the toast with a burst of sparkles when a step

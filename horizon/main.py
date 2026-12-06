@@ -167,12 +167,18 @@ def pilot_facts() -> dict:
     the site does another. Nothing here is secret or about a visitor."""
     settings = config.get()
     review = orbyt_review.offer()
+    pro_offer = genesis_pro.offer()
     return {
         "ai": genesis_ai.enabled(),
         "free_day": settings.genesis_ai_per_day,
         "free_hour": settings.genesis_ai_per_hour,
         "pro": genesis_pro.ready(),
         "pro_price": settings.genesis_pro_price_text,
+        # 1.41.0: Pro's yearly plan as the Genesis page shows it (genesis_pro.
+        # offer(): Stripe's figure from its cache, no request; "" while unread).
+        "pro_yearly": bool(pro_offer and pro_offer["yearly"]),
+        "pro_year": (pro_offer["year"] or {}).get("label", "") if pro_offer else "",
+        "pro_months_free": (pro_offer["months_free"] or "") if pro_offer else "",
         # Orbyt Pitch Review: only while it is offered, so Pilot never
         # mentions it otherwise.
         "review": orbyt_review.ready(),
@@ -967,6 +973,8 @@ def _appvault_context(request: Request) -> dict:
         "extensions": appvault.EXTENSIONS,
         "max_mb": config.get().appvault_max_upload_mb,
         "deleted_days": appvault.DELETED_DAYS,
+        "promise_parts": {"keep": appvault.lead_parts(appvault.MONEY_KEEP), "cut": appvault.lead_parts(appvault.MONEY_CUT),
+                          "seller": appvault.lead_parts(appvault.MONEY_SELLER)},
         "words": {"keep": appvault.MONEY_KEEP, "cut": appvault.MONEY_CUT, "seller": appvault.MONEY_SELLER,
                   "orbyt": appvault.ORBYT_DIFF, "closed": appvault.CLOSED_SAYS + still,
                   "selling_closed": appvault.SELLING_CLOSED_SAYS + selling_still,

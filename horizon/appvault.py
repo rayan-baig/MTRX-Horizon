@@ -176,6 +176,19 @@ MONEY_SELLER = ("You're the seller: your name is on the buyer's receipt, and you
                 "your taxes are yours to look after.")
 ORBYT_DIFF = (f"Orbyt is different: it's free and only for showing a project to investors and partners. AppVault "
               f"is where you sell a finished app, and it takes {FEE_PERCENT}% of sales.")
+
+
+def lead_parts(text: str) -> tuple[str, str]:
+    """1.41.0: a promise's heading is its own opening words, so the page
+    says them once ("You keep N%. You keep N% of each sale" echoed
+    itself): the words up to the first full stop, colon or comma, then the
+    rest."""
+    cut = min((i for i in (text.find(". "), text.find(": "), text.find(", ")) if i > 0), default=-1)
+    if cut < 0:
+        return text, ""
+    return text[:cut + 1], text[cut + 2:]
+
+
 # The page adds what still works to these (main._appvault_context), so it
 # never offers free apps that aren't there. 1.36.0: the public words say
 # what's open, not why; the owner's console keeps the reason (problems()).

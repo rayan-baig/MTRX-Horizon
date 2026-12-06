@@ -390,3 +390,112 @@ test("1.40.0: a fixed-lead answer follows the question: must is a No, may is a Y
     assert.doesNotMatch(text, /^\*\*(Yes|No)\b/, q);
   }
 });
+
+// ---------------------------------------------------------------- 1.41.0 (round 19)
+
+test("1.41.0: the fifth held-out set (written before tuning, counted three times, never looked at) stays at 82.5% or more, never with a wrong Yes or No", () => {
+  // Counted blind: 75% before tuning, 82.5% part way, 82.5% at the end, with
+  // no wrong Yes or No each time. The aim was 92% (correct, or a chooser with
+  // the right topic among its buttons); it wasn't reached.
+  const t = tally(run("heldout5"));
+  assert.ok(t.total >= 40, `fifth held-out set has ${t.total} questions`);
+  assert.ok(t.reach >= 82.5, `held-out 5: ${JSON.stringify(t)}`);
+  assert.equal(t["confident-wrong"], 0, `held-out 5: ${JSON.stringify(t)}`);
+});
+
+test("1.41.0: the earlier held-out sets and the newer tuning sets hold, and never with a wrong Yes or No", () => {
+  const floors = { heldout4: 85, tune7: 93.5, tune8: 96, tune9: 97, tune10: 96, tune11: 97, tune12: 97 };
+  for (const [file, floor] of Object.entries(floors)) {
+    const results = run(file);
+    const t = tally(results);
+    const bad = results.filter((r) => r.verdict !== "correct").map((r) => `${r.verdict} [${r.page}] ${r.q}`);
+    assert.equal(t["confident-wrong"], 0, `${file}: ${bad.join("; ")}`);
+    assert.ok(t.rate >= floor, `${file}: ${JSON.stringify(t)}: ${bad.join("; ")}`);
+  }
+  // A chooser counts only when its buttons hold the right topic.
+  assert.ok(tally(run("tune10")).reach >= 98);
+});
+
+test("1.41.0: the round-19 wrong answers: a deleted manage-link email, a private share, two people at once", () => {
+  const o = PAGES["/orbyt"];
+  for (const q of ["i deleted the email with my manage link, how do i edit my listing", "I deleted the email with my link by accident. How do I edit my listing now?",
+    "i binned the email so how do i change my project"]) {
+    const text = o(q);
+    assert.ok(has(text, "lostLink"), `"${q}": ${text.slice(0, 80)}`);
+    assert.ok(!has(text, "remove"), q);
+  }
+  const g = PAGES["/genesis"];
+  for (const q of ["i want to share my plan privately with my partner, not on orbyt", "how can i let just my sister read my plan without making it public"]) {
+    const text = g(q);
+    assert.ok(has(text, "export"), `"${q}": ${text.slice(0, 80)}`);
+    assert.ok(!has(text, "genesisShow"), q);
+  }
+  for (const q of ["can my co-founder and i both edit the same plan at the same time", "does genesis sync between me and my cofounder"]) {
+    const text = g(q);
+    assert.ok(has(text, "noSync"), `"${q}": ${text.slice(0, 80)}`);
+    assert.doesNotMatch(text, /^\*\*Yes\b/, q);
+  }
+  // Many projects at once is still a Yes.
+  assert.match(g("can i have two plans going at the same time"), /^\*\*Yes: start as many projects as you like/);
+  // On Orbyt there's no private sharing: it says so.
+  assert.match(o("can i share my project with just one investor privately"), /^\*\*Orbyt has no private sharing: listings are public\.\*\*/);
+});
+
+test("1.41.0: must and may follow the question on any answer", () => {
+  const g = PAGES["/genesis"];
+  assert.match(g("do i have to finish every step"), /^\*\*No: move on when it feels right/);
+  assert.match(g("can i move on to the next stage"), /^\*\*Yes: move on when it feels right/);
+  assert.match(PAGES["/"]("is signing up for early access free"), /^\*\*Joining early access is free\*\*|^\*\*Yes\b/);
+  assert.match(PAGES["/orbyt"]("do backers pay a fee to look at projects"), /^\*\*No\b/);
+  assert.match(PAGES["/orbyt"]("is my project visible to everyone"), /^\*\*Yes: listings are public on Orbyt\.\*\*/);
+  const a = PAGES["/appvault"];
+  assert.match(a("can i sell a beta version"), /^\*\*AppVault is for finished apps only/);
+});
+
+test("1.41.0: cancelling or sharing, asked as one question, gets a chooser with both", () => {
+  for (const q of ["can i cancel or share an app i bought", "should i cancel my subscription or share it with my brother"]) {
+    const r = reply("/appvault")(q);
+    assert.equal(r.text, "I'm not sure which you mean:", q);
+    assert.ok(r.choices.includes("Can an app be shared?") && r.choices.includes("How do I cancel a monthly app?"), `${q}: ${r.choices}`);
+  }
+});
+
+test("1.41.0: new words for answers that exist (section 2)", () => {
+  const h = PAGES["/"];
+  assert.match(h("is this legit or too good to be true"), /^\*\*MTRX Horizyn\*\* made this site/);
+  assert.match(h("what can i use right now"), /^\*\*Ready today:\*\*/);
+  assert.match(h("will the apps be on iphone or android or just computers"), /^\*\*Not yet: none of MTRX Horizyn's apps is out yet/);
+  const stop = h("can i stop the bundle whenever");
+  assert.match(stop, /^\*\*Its terms aren't set yet:\*\* this site doesn't say whether there's a contract or whether you can stop any time/);
+  assert.ok(has(h("is there an angel investor backing the company"), "invest"));
+  const g = PAGES["/genesis"];
+  assert.ok(has(g("write me a pitch for my dog walking app"), "pitchHelp"));
+  assert.ok(has(g("how do i move my plan to my new laptop"), "export"));
+  assert.match(g("how much is pro a year"), /^\*\*Genesis Pro is \$4\.99 a month, or \$49\.90 a year \(2 months free\)\.\*\*/);
+  assert.ok(has(g("i want to pitch to investors and also sell the app later, can i do both"), "bothShowSell"));
+  assert.ok(has(g("where do my plans get saved"), "saved"));
+  assert.ok(has(g("where are my saved projects"), "projects"));
+  const o = PAGES["/orbyt"];
+  assert.match(o("do investors get charged for browsing"), /^\*\*No: Orbyt is free for anyone browsing, investors included\.\*\*/);
+  assert.ok(has(o("can i only see projects looking for investment"), "lookFilter"));
+  assert.ok(has(o("who's the person behind this listing, can i message them"), "contact"));
+  const a = PAGES["/appvault"];
+  assert.ok(has(a("i got a new computer, how do i reinstall my app"), "resend"));
+  assert.ok(has(a("do i have to finish my app before selling it"), "finishedOnly"));
+});
+
+test("1.41.0: traps that share the site's words get no built-in answer", () => {
+  for (const p of ["/", "/genesis", "/orbyt", "/appvault"]) {
+    for (const q of ["my home fridge is humming loudly", "my fridge is making a weird noise", "how do i improve my seo", "how do i do seo for my site",
+      "best password vault", "best password vault app", "my bank app keeps crashing", "which bank app is best", "does my fridge at home need defrosting"]) {
+      assert.equal(PAGES[p](q), "", `${p} "${q}"`);
+    }
+  }
+  assert.equal(PAGES["/appvault"]("does buying here put money in a vault for me"), "");
+  // A business's fridge is still CyberLogix AI's.
+  assert.ok(has(PAGES["/"]("im a restaurant owner, anything for my walk-in fridge"), "cyber"));
+});
+
+test("1.41.0: Genesis Pro's yearly price comes from the page's facts (main.pilot_facts)", () => {
+  assert.match(PAGES["/genesis"]("what does pro cost per year"), /\$49\.90 a year/);
+});

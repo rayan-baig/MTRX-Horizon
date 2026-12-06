@@ -381,6 +381,8 @@
 }
 .g-toast.show { opacity: 1; transform: translate(-50%, 0); }
 .g-toast.bad { border-color: var(--red); }
+/* 1.41.0: at the bottom of the screen when the top part has no clear place (genesis.js). */
+.g-toast.low:not(.show) { transform: translate(-50%, 20px); }
 
 /* ---------- Genesis Pro: the paid upgrade, in a deeper dawn ---------- */
 .g-pro {

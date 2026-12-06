@@ -282,6 +282,20 @@ def test_the_offer_shows_stripes_prices_and_says_a_grown_up_pays(client, pro):
         assert word not in page.lower()
 
 
+def test_pilot_is_told_pros_yearly_price_as_the_page_shows_it(client, pro, monkeypatch):
+    """1.41.0: "how much is Pro for a year?" gets the yearly price the page
+    shows (Stripe's figure, from the same cache; none while it's unread),
+    and no yearly price when there's no yearly plan."""
+    from horizon import genesis_pro
+    page = client.get("/genesis").text
+    assert 'data-pro="on"' in page and 'data-pro-yearly="on" data-pro-year="" data-pro-months-free=""' in page
+    genesis_pro.refresh_prices()
+    page = client.get("/genesis").text
+    assert 'data-pro-yearly="on" data-pro-year="$49.90" data-pro-months-free="2"' in page
+    monkeypatch.delenv("GENESIS_PRO_YEARLY_STRIPE_PRICE")
+    assert 'data-pro-yearly="off" data-pro-year="" data-pro-months-free=""' in client.get("/genesis").text
+
+
 def test_prices_are_read_from_stripe_at_most_once_an_hour(client, pro):
     from horizon import genesis_pro
     genesis_pro.refresh_prices()

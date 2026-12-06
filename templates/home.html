@@ -147,7 +147,12 @@
       {#- 1.34.0: on a phone the asides (in .hero-aside) are left out, so the
           paragraph is about four lines instead of seven; the cards just
           below say each app's status. -#}
-      <p class="lede">MTRX Horizyn makes software that keeps people on top of what matters<span class="hero-aside">: an idea, a fridge, a deadline, the chores</span>.
+      {#- 1.41.0: the bridge (an idea, a fridge, a deadline, the chores) is
+          shown on a phone too: it's what ties "what matters" to the apps
+          named after it. On a phone it's the shorter "ideas, fridges,
+          deadlines, chores" (one line, not two, so Genesis's card still
+          starts on a 320x568 screen's first view). -#}
+      <p class="lede">MTRX Horizyn makes software that keeps people on top of what matters<span class="hero-bridge">: an idea, a fridge, a deadline, the chores</span><span class="hero-bridge-short">: ideas, fridges, deadlines, chores</span>.
         {%- if not demo %} Builders can use <a href="/apps/genesis">Genesis</a>, <a href="/apps/orbyt">Orbyt</a> and <a href="/apps/appvault">AppVault</a> here today.{% endif %}
         For businesses and families,<span class="hero-aside"> MTRX Horizyn is the parent company of {{ how_many }} apps, {{ apps_words }}{% if more %}, including{% else %}:{% endif %}</span><span class="hero-join"> there's</span>
         <a href="#learn-cyberlogix">CyberLogix AI</a>, <a href="#learn-omniarmor">OmniArmor.ai</a> and <a href="#learn-rankup">RankUp</a>.</p>

@@ -1262,11 +1262,19 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
 }
 
 /* 1.34.0: the hero's line is shorter on a phone (templates/home.html): the
-   asides are left out there, and a word joins the two halves. */
-.page .hero-join { display: none; }
+   asides are left out there, and a word joins the two halves. 1.41.0: the
+   bridge (an idea, a fridge, a deadline, the chores) is not an aside: a
+   phone shows its shorter form (.hero-bridge-short), a computer the whole. */
+.page .hero-join, .page .hero-bridge-short { display: none; }
 @media (max-width: 720px) {
-  .page .hero-aside { display: none; }
-  .page .hero-join { display: inline; }
+  .page .hero-aside, .page .hero-bridge { display: none; }
+  .page .hero-join, .page .hero-bridge-short { display: inline; }
+}
+/* 1.41.0: a little less under the hero on the narrowest phones, so the
+   first app card's name stays on a 320x568 screen with the bridge shown
+   (the space above the cards, kept for Pilot's handle, is unchanged). */
+@media (max-width: 340px) {
+  .page .hero { padding-bottom: 8px; }
 }
 
 /* ---------- 1.36.0 ---------- */

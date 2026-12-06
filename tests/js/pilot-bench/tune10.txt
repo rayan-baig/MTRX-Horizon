@@ -1,0 +1,60 @@
+# Pilot paraphrase benchmark: a tenth tuning set (1.41.0), written after tune8.txt's first tuning to try each
+# concept group in other words (never from heldout5.txt): private sharing, a seller's payout, lost links,
+# two people at once, either-or questions, must/may, the new answers, and the traps.
+# page | question | want | polarity
+/genesis | how can i let just my sister read my plan without making it public | export |
+/genesis | only want my teacher to see it, nobody else | export |
+/genesis | can i share it with one person only | export |
+/genesis | i'd like to show investors my plan | genesisShow |
+/genesis | can me and my mate work on the plan at once from different houses | noSync | No
+/genesis | does genesis sync between me and my cofounder | noSync | No
+/genesis | can i have three plans going at the same time | many |
+/genesis | annual pro price? | proYear |
+/genesis | what does pro cost per year | proYear |
+/genesis | do i have to complete all the steps | moveOn|skip | No
+/genesis | can i move on before i finish the plan stage | moveOn|skip | Yes
+/genesis | should i do every task before going to the next stage | moveOn|skip |
+/genesis | can it go on orbyt and appvault both | bothShowSell |
+/genesis | do i need to pay for pro to use genesis | genesisFree|proVs|pro | No
+/genesis | does my fridge at home need defrosting | - |
+/orbyt | the mail with my link is gone, what now | lostLink |
+/orbyt | i binned the email so how do i change my project | lostLink |
+/orbyt | is browsing free for investors | browseFree|cost|noPay |
+/orbyt | do backers pay a fee to look at projects | cost|noPay | No
+/orbyt | show me only projects that need a cofounder | lookFilter |
+/orbyt | can i sort projects by what they're looking for | lookFilter |
+/orbyt | i want to contact the team behind green loop | contact |
+/orbyt | how to get hold of the founder of a project | contact |
+/orbyt | can you write my pitch | tips |
+/orbyt | draft a pitch for my bakery app please | tips |
+/orbyt | take my listing offline for a week, possible? | hide |
+/orbyt | i want to send my pitch privately to one investor, not public | public|contact|export |
+/orbyt | best seo tips for my listing | - |
+/appvault | when does money from my sales reach me | when |
+/appvault | someone bought my game, when do i see the cash | when |
+/appvault | i lost the email with my apps link | resend |
+/appvault | my app is still in beta, can i list it | finishedOnly |
+/appvault | does it have to be a finished app | finishedOnly |
+/appvault | new macbook, how to reinstall what i bought | key|resend |
+/appvault | if they release version 3 am i charged again | updates | No
+/appvault | must i pay for updates | updates | No
+/appvault | can i give my key to my brother or should i cancel the monthly one | keyShare & cancelSub |
+/appvault | my cut after mtrx's fee | keep |
+/appvault | is the vault safe for storing my photos | - |
+/appvault | my banking app keeps logging me out | - |
+/appvault | do you pay out to paypal or bank | paid|when|payWith |
+/ | is there a catch with early access | eaFree |
+/ | does early access cost money | eaFree | No
+/ | will you spam me or sell my email if i sign up | privacy | No
+/ | are you a legit company | made |
+/ | seems too good to be true tbh | made |
+/ | what can i actually use today | ready |
+/ | which parts work right now | ready |
+/ | will rankup be on android | notOut |
+/ | are your apps on the app store | notOut |
+/ | can i pay you to build my startup's app | build |
+/ | can i quit the kitchen bundle any time | bundleTerms |
+/ | is the bundle a rolling monthly contract | bundleTerms|bundle |
+/ | my freezer at home is making a buzzing noise | - |
+/ | seo services? | - |
+/ | i'm a cafe owner, my fridges keep going warm, can anything warn me | cyber|fit |

@@ -1,0 +1,85 @@
+# Pilot paraphrase benchmark: the eighth tuning set (1.41.0). 120 questions were written together
+# before 1.41.0's tuning, in voices unlike the earlier sets (blunt, sarcastic, second-language English,
+# two-to-four-word questions, very long ones, and traps), then split at random (seed 20) into this set (80)
+# and heldout5.txt (40), ten held out from each page.
+# page | question | want | polarity
+/ | give me the lottery numbers | - |
+/ | price? | costHome|appPrice |
+/ | kitchen bundle, can i cancel it whenever i want or am i locked in | bundleTerms |
+/ | oh great another startup that "keeps people on top of what matters". what do you actually make | story|app|ready |
+/ | is the fridge one for normal people or only restaurants | cyber|fit |
+/ | yo does the chore app work on android phones or what | notOut |
+/ | wtf is this site even | summary|story |
+/ | sorry for my english, the fridge alarm product, it work already or not? | cyber|notOut |
+/ | hello, i am a single dad with two kids aged 7 and 10 and honestly getting them to do anything around the house is a nightmare, i saw something on your site about chores, is that out yet and how much would it be for both of them | notOut & rankupPrice |
+/ | contact? | reach|contactUs |
+/ | apps out yet | ready|notOut|app |
+/ | u gonna sell my email to spammers | privacy | No
+/ | Who's behind MTRX? | made |
+/ | best seo agency in manchester | - |
+/ | me want know if rankup app is free for my two childs | rankupPrice|appPrice |
+/ | i'm a pharmacist, is omniarmor ok for pharmacies or just restaurants | omni|bundle|fit |
+/ | is genesis free, and do the apps work on iphone | genesisFree|costHome & notOut |
+/ | can I use anything here today or is it all just coming soon hype | ready |
+/ | how old must I be to use this site? | homeAge |
+/ | does the bank app on here let me check my balance | - |
+/genesis | is pro worth the money honestly | proVs|pro |
+/genesis | cancel pro how | proCancel |
+/genesis | what's the meaning of life | - |
+/genesis | switching laptops next week, plan comes with me how | export |
+/genesis | can two people edit one plan live | noSync | No
+/genesis | is my 10 year old allowed to use genesis | homeAge |
+/genesis | pro refund? | proRefund |
+/genesis | me and my business partner want work on same plan together from two laptops at same time, possible? | noSync | No
+/genesis | can i email the plan to my accountant | export |
+/genesis | how much pro per year | proYear |
+/genesis | must I do the steps in order | moveOn|skip | No
+/genesis | can anyone at mtrx read what i type in here | genesisOwn | No
+/genesis | do i really have to tick off every single step or is that just for show | moveOn|skip | No
+/genesis | Does Pro renew automatically or do I need to pay manually each month? | proRenew |
+/genesis | can i plan an idea here and later both put it on orbyt for investors and sell it on appvault | bothShowSell |
+/genesis | I accidentally deleted my whole project, please tell me there's a way back | deleted |
+/genesis | genesis chapter 1 verse 1 | - |
+/genesis | spark = ? | sparkWhat |
+/genesis | so i've been sitting on this idea for a subscription box for dog treats for about two years and my wife finally said just do it, i've never planned anything like this, i don't know where to begin and i'm worried i'll get overwhelmed, what do i do first | startIdea|idea|next |
+/genesis | yearly price for pro plz | proYear |
+/orbyt | where is the vault on orbyt to keep my files safe | - |
+/orbyt | backers get to see my mail addy or nah | email | No
+/orbyt | lost link | lostLink |
+/orbyt | pitch review worth it? | review |
+/orbyt | filter by funding | lookFilter |
+/orbyt | posted it 2 hours ago still not visible, normal? | approved|time |
+/orbyt | latest bitcoin price | - |
+/orbyt | how do I rent out my spare room here | - |
+/orbyt | can i put up 2 projects | many | Yes
+/orbyt | how do i stop investors messaging me | contact|edit |
+/orbyt | Oh sure, and I suppose you'll take 20% of my company for the privilege? | orbytCut|equity | No
+/orbyt | only half built, too early for orbyt? | stage |
+/orbyt | Do investors have to pay anything to look around? | cost|noPay | No
+/orbyt | can i hide it for a bit instead of deleting | hide | Yes
+/orbyt | write me a pitch for my app that helps students find study buddies | tips |
+/orbyt | I've built a little prototype for a booking app for dog groomers, nothing fancy, it works on my phone, and I'd like to find a co-founder who knows marketing, is Orbyt the right place for that and does it cost me anything to put it up | howPitch|pitchIt|stage|orbytText & cost |
+/orbyt | pseudonym allowed on listing | nickname | Yes
+/orbyt | what stops a big company nicking my idea off orbyt | ownIdea|public |
+/orbyt | orbyt costs what | cost |
+/orbyt | i invest money, how to see only projects who want investor | lookFilter |
+/appvault | I made a small budgeting app for students in my spare time, it's finished and works on Windows and Mac, I'd like to sell it for about five dollars, what do I need to do, and how much do you take | sell|sellSteps & appvaultFee|keep |
+/appvault | I want to cancel my monthly app, how? | cancelSub |
+/appvault | only finished apps? | finishedOnly |
+/appvault | can i sell a beta version or must it be finished | finishedOnly |
+/appvault | Refund policy? | refund |
+/appvault | stripe mandatory for sellers? | paid|sell | Yes
+/appvault | bought app, new computer, how to download again | key|resend |
+/appvault | app broken, who fix? | support |
+/appvault | can my friend use my licence key | keyShare |
+/appvault | my bank app won't open, help | - |
+/appvault | is there a monthly fee just to list | listingFee | No
+/appvault | paypal accepted? | payWith |
+/appvault | fee? | appvaultFee|listingFee|keep |
+/appvault | my cut per sale | keep |
+/appvault | if a new version comes out do i pay twice | updates | No
+/appvault | got a new pc, where do i get my purchased apps | key|resend |
+/appvault | selling here means mtrx gets rights to my app? | avOwn | No
+/appvault | price of my app is set by me or by mtrx | setPrice |
+/appvault | when do i get my money after a sale | when |
+/appvault | vault boy fallout wallpaper | - |

@@ -1,0 +1,56 @@
+# Pilot paraphrase benchmark: an eleventh tuning set (1.41.0), written before heldout5.txt's last count
+# (never from it), to try the everyday topics in other casual, typo-laden and roundabout words, and the
+# round-19 concept groups once more.
+# page | question | want | polarity
+/ | so what does this company actually do | story |
+/ | whats ready to use right now on here | ready |
+/ | is any of it legit or too good to be true | legit|story|summary|ready |
+/ | can i get the apps on my android phone | notOut | No
+/ | do the apps work on iphone yet | notOut | No
+/ | how much will cyberlogix cost | appPrice|notOut |
+/ | will you sell my email to anyone | privacy | No
+/ | is signing up for early access free | eaFree | Yes
+/ | how do i get in touch with you lot | contactUs |
+/ | can i stop the kitchen bundle whenever i like | bundleTerms |
+/ | whats rankup | rankupAbout |
+/ | my fridge is making a weird noise | - |
+/ | how do i improve my seo | - |
+/ | which bank app is best | - |
+/genesis | does it cost anything to use genesis | genesisFree | No
+/genesis | where do my plans get saved | saved |
+/genesis | will i lose my stuff if i clear my browser | saved|export |
+/genesis | how do i move my plan to my new laptop | export |
+/genesis | can my business partner and me edit it simultaneously | noSync | No
+/genesis | how much is pro a year | proYear |
+/genesis | can i cancel pro anytime | proCancel | Yes
+/genesis | is genesis finished or still a beta | notOut|ready|finished|genesisFree |
+/genesis | i want to pitch to investors and also sell the app later, can i do both | bothShowSell |
+/genesis | do i have to tick every single step before moving on | moveOn|skip | No
+/genesis | can genesis write the code for my app | notGenesis | No
+/genesis | does it work offline | offline |
+/genesis | i dont have an idea yet, help | example|spark|startIdea|idea |
+/genesis | write me a pitch for my dog walking app | pitchHelp|tips |
+/orbyt | does it cost money to put my project up | cost | No
+/orbyt | how do i put my idea on here | howPitch |
+/orbyt | i deleted the email with my link, how do i edit my listing | lostLink |
+/orbyt | can i share my project with just one investor privately | public |
+/orbyt | is my project visible to everyone | public | Yes
+/orbyt | can i only see projects looking for investment | lookFilter |
+/orbyt | as an investor do i get charged for browsing | browseFree|cost|noPay | No
+/orbyt | who's the person behind this listing, can i message them | contact |
+/orbyt | does mtrx take equity in my project | orbytCut|ownIdea|equity | No
+/orbyt | someone wants money upfront to feature my project | scamWarn |
+/orbyt | how long till my listing shows up | approved|review|reviewTime |
+/orbyt | is there an angel investor backing mtrx horizyn | invest |
+/appvault | whats your cut of each sale | appvaultFee |
+/appvault | when do i get my money from sales | when |
+/appvault | do i have to finish my app before selling it | finishedOnly | Yes
+/appvault | can i sell a beta version | finishedOnly | No
+/appvault | i got a new computer, how do i reinstall my app | resend |
+/appvault | can i get a refund | refund |
+/appvault | what file types can i upload | fileTypes |
+/appvault | can i charge monthly for my app | monthly|setPrice |
+/appvault | how do i cancel an app subscription | cancelSub |
+/appvault | do i need an account to buy | avAccount | No
+/appvault | how old do i have to be to sell | avAge |
+/appvault | does buying here put money in a vault for me | - |

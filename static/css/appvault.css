@@ -105,6 +105,11 @@
 
 /* 1.34.0: the three promises, once, under the apps. */
 .av-how { display: grid; gap: 10px; min-width: 0; scroll-margin-top: 96px; }
+/* 1.41.0: each promise is one sentence whose opening words are in bold
+   (appvault.lead_parts), so the bold runs on into the rest of it rather
+   than standing as a heading of its own: "You keep 95% of each sale," then
+   "minus Stripe's own card fees" on the next line read as two broken halves. */
+.av-promises b { display: inline; font: inherit; font-weight: 700; margin: 0; }
 
 /* 1.34.0: on a computer the first row of apps is on the first screen
    (1280 x 800): a slimmer hero, a little less space above it. */

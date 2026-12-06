@@ -1,0 +1,43 @@
+# Pilot paraphrase benchmark: a twelfth tuning set (1.41.0), written after tune11.txt's tuning as a fresh
+# check before heldout5.txt's last count (never from it): everyday questions in new words on each page.
+# page | question | want | polarity
+/ | who runs this site | story|legit |
+/ | r any of ur apps out yet | ready|notOut |
+/ | can my mum use any of this | homeAge|ready |
+/ | im a restaurant owner, anything for my walk-in fridge | cyber |
+/ | will there be an android version of rankup | notOut | No
+/ | what do i get if i sign up early | early|eaFree |
+/ | is there an email address to contact you | contactUs |
+/ | do you share data with advertisers | privacy | No
+/ | can i invest in mtrx horizyn | invest |
+/ | my freezer at home keeps icing up | - |
+/genesis | is genesis really free or is there a catch | genesisFree |
+/genesis | can i make more than one project | many |
+/genesis | i accidentally ticked a step, how do i undo it | untick |
+/genesis | how do i get my plan onto my phone | export |
+/genesis | can my co-founder and i both work on it live | noSync | No
+/genesis | whats the yearly price of genesis pro | proYear |
+/genesis | can i skip steps that dont apply | skip|moveOn |
+/genesis | i want to put it on orbyt and sell it on appvault too | bothShowSell |
+/genesis | can genesis make the app for me | notGenesis | No
+/genesis | do i need wifi to use it | offline |
+/genesis | help me write a pitch | pitchHelp|tips |
+/genesis | where is everything stored | saved |
+/orbyt | is it free to list my project | cost | No
+/orbyt | how do i take my project down | remove|hide |
+/orbyt | i lost my edit link | lostLink |
+/orbyt | can investors see my email | email | No
+/orbyt | can i show my plan to only one person | public |
+/orbyt | do investors pay to use orbyt | browseFree|cost|noPay | No
+/orbyt | filter by projects that want funding | lookFilter |
+/orbyt | how can i reach the founder of a listing | contact |
+/orbyt | can someone steal my idea | ownIdea|public |
+/orbyt | someone asked for a fee to boost my listing | scamWarn |
+/appvault | how much do you take from sales | appvaultFee |
+/appvault | how long does it take for payouts to arrive | when |
+/appvault | can i list a half finished app | finishedOnly | No
+/appvault | moving to a new laptop, how do i get my apps back | resend |
+/appvault | can buyers get their money back | refund |
+/appvault | is there a fee to list an app | listingFee | No
+/appvault | can i sell an app if im 15 | avAge | No
+/appvault | best password vault app | - |

@@ -1,0 +1,44 @@
+# Pilot paraphrase benchmark: the fifth held-out set (1.41.0). Written with tune8.txt before 1.41.0's
+# tuning and split from it at random (seed 20). Counted, never read for its misses (at most three counts).
+# Its three counts: 75% before tuning, 82.5% part way and 82.5% at the end, with no wrong Yes or No; it is used up.
+# page | question | want | polarity
+/ | forecast for paris tmrw | - |
+/ | can you lot make me an app for my plumbing firm, i'll pay | build |
+/ | so ur telling me a fridge company also does kids apps lol make it make sense | story |
+/ | rankup on app store? | notOut |
+/ | who do i talk to about investing money into mtrx horizyn as a company | invest |
+/ | compose a limerick about cheese | - |
+/ | Do I have to pay to join the early access list? | eaFree | No
+/ | i run a care home with loads of medicines in fridges, which of your things would help | cyber|fit |
+/ | Not trying to be rude but how do I know you're a real company and not some scam | made |
+/ | my fridge at home keeps icing up at the back, how do i defrost it | - |
+/genesis | does it save by itself or do i press something | saved |
+/genesis | sega genesis games list | - |
+/genesis | i want to show my plan only to my dad, not to the whole internet | export |
+/genesis | So Genesis codes the whole thing for me, yes? | notGenesis|build | No
+/genesis | signup needed? | account |
+/genesis | Great, another 'free' tool. What's the catch? | genesisFree |
+/genesis | genesis free? | genesisFree |
+/genesis | ask genesis daily quota?? | askLimit |
+/genesis | can i get money from investors through genesis | genesisShow |
+/genesis | where my project go, i close browser and now nothing | saved|projects |
+/orbyt | Must I be 18 to post? | age |
+/orbyt | how do i talk to the guy behind kettle club | contact |
+/orbyt | who won eurovision | - |
+/orbyt | how do i take my listing down for good | remove |
+/orbyt | Is pitch review written by real human or computer? | reviewWho |
+/orbyt | 15yo here, list my game myself? | age |
+/orbyt | is there a donate button so backers can pay me on orbyt | noPay | No
+/orbyt | I deleted the email with my link by accident. How do I edit my listing now? | lostLink |
+/orbyt | Someone says they're from Orbyt and want 50 quid to boost my listing. Real? | scamWarn |
+/orbyt | are the investors on here checked or could anyone pretend | investorCheck |
+/appvault | Let me guess, you take half of every sale? | appvaultFee|keep | No
+/appvault | do i have to buy again for updates | updates | No
+/appvault | upload formats allowed | fileTypes |
+/appvault | store my passwords in your vault thing | - |
+/appvault | Is this legit or will I get scammed buying here? | avSafe |
+/appvault | sold my first app!! when does the cash show up in my bank | when |
+/appvault | what currencies | currencies |
+/appvault | buying needs registration? | avAccount | No
+/appvault | can kids buy apps | avAge |
+/appvault | is it safe to download apps from here, could they have a virus | avSafe |

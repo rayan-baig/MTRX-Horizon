@@ -163,10 +163,13 @@
       first row of apps off a computer's first screen; the sell form keeps a
       one-line reminder). -#}
   <section class="av-how" id="how" aria-label="How AppVault works">
+    {#- 1.41.0: each promise's opening words are its bold lead, said once
+        (like Orbyt's in 1.40.0: "You keep N%. You keep N% of each sale"
+        and "You're the seller. You're the seller:" echoed themselves). -#}
     <ul class="sc-promises av-promises">
-      <li class="sc-keep"><b>You keep {{ keep }}%.</b> {{ words.keep }}</li>
-      <li class="sc-money"><b>We take {{ fee }}%.</b> {{ words.cut }}</li>
-      <li class="sc-public"><b>You're the seller.</b> {{ words.seller }}</li>
+      <li class="sc-keep"><b>{{ promise_parts.keep[0] }}</b> {{ promise_parts.keep[1] }}</li>
+      <li class="sc-money"><b>{{ promise_parts.cut[0] }}</b> {{ promise_parts.cut[1] }}</li>
+      <li class="sc-public"><b>{{ promise_parts.seller[0] }}</b> {{ promise_parts.seller[1] }}</li>
     </ul>
     <p class="av-orbyt" id="av-orbyt">{{ words.orbyt }} <a href="{{ app_url('orbyt') }}">Go to Orbyt</a></p>
   </section>

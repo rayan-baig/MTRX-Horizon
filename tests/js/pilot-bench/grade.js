@@ -44,7 +44,9 @@ const FACTS = { apps: APPS, early: "on", appvaultFee: "5", ai: "on", freeDay: "5
   // 1.38.0: the address the home page shows, RankUp's plans line (app_pages.WORDS), and what AppVault takes.
   reach: "help@mtrxhorizyn.com", appvaultFiles: "zip dmg pkg exe msi apk appimage deb rpm tar.gz", appvaultMaxMb: "200",
   appvaultMin: "1.00", appvaultMax: "1,000.00", appvaultCurrencies: "US dollars, Pounds, Euros, Canadian dollars, Australian dollars",
-  showHour: "3", showDay: "6", bundlePrice: "29" };
+  showHour: "3", showDay: "6", bundlePrice: "29",
+  // 1.41.0: Genesis Pro's yearly price as the page shows it (Stripe's figure), and the months it saves.
+  proYearly: "on", proYear: "$49.90", proMonthsFree: "2" };
 
 // What each answer tag looks like: a phrase only that answer has.
 const TAGS = {
@@ -65,7 +67,7 @@ const TAGS = {
   early: /Join early access|Early access isn't open/,
   invest: /To talk about investing in MTRX Horizyn/,
   sharePrice: /share price/,
-  shares: /nothing on Orbyt is an offer of shares/,
+  shares: /[Nn]othing on Orbyt is an offer of shares/,
   equity: /never takes equity, shares or ownership/,
   ownIdea: /\*\*Who owns my idea\?\*\* You do/,
   appvaultText: /\*\*AppVault\*\* is where builders sell/,
@@ -86,7 +88,7 @@ const TAGS = {
   spark: /Today's spark:/,
   sparkWhat: /A spark is Genesis's small question/,
   steps: /\d+ small steps, in \d stages/,
-  skip: /hide any step|add your own steps/,
+  skip: /[Hh]ide any step|[Aa]dd your own steps/,
   export: /Download under Your projects/,
   deleted: /deleted project can't be brought back/,
   saved: /Your projects are saved in this browser/,
@@ -159,7 +161,10 @@ const TAGS = {
   untick: /[Uu]ntick/,
   giveIdea: /[Tt]ry an example|[Tt]oday's spark/,
   offline: /offline|without (an? |the )?internet|no internet/i,
-  public: /Listings are public/,
+  public: /[Ll]istings are public/,
+  // 1.41.0: "is this legit?" (who made the site), and how to write a one-line pitch.
+  legit: /^\*\*MTRX Horizyn\*\* made this site/,
+  pitchHelp: /A good one-line pitch says what it does/,
   fileSize: /up to 200 MB/,
   freeApp: /nothing from a free app|[Aa] free app costs you nothing|list it (as )?free/,
   currencies: /US dollars, Pounds, Euros/,
@@ -174,6 +179,17 @@ const TAGS = {
   lostLink: /[Ss]earch your (inbox|email)|every email about (it|your listing)/,
   updates: /newest approved version|latest approved version/,
   keyShare: /[Ee]ach purchase (gets|has) its own (licence )?key/,
+  // 1.41.0 (tune8.txt, heldout5.txt, tune9.txt), written before the answers they look for.
+  eaFree: /[Jj]oining (early access )?is free|[Ee]arly access is free|free to join/,
+  bundleTerms: /terms (aren't|are not|haven't been) set/,
+  noSync: /\bno live (sync|editing)\b/,
+  moveOn: /move on when it feels right|(don't|do not) have to (finish|do|tick( off)?) every step/,
+  proYear: /\$49\.90 a year/,
+  bothShowSell: /\b(do|can do) both\b/,
+  lookFilter: /\*{0,2}Looking for\*{0,2} filter/,
+  finishedOnly: /AppVault is for finished apps|only finished apps|finished apps only/,
+  // (tune10.txt)
+  browseFree: /Orbyt is free for anyone browsing/,
 };
 
 // One line of a benchmark file: {page, q, want, pol}.

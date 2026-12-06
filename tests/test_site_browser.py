@@ -129,6 +129,14 @@ def _box(page, selector):
     return page.eval_on_selector(selector, "e => e.getBoundingClientRect().toJSON()")
 
 
+def _settled(page):
+    """1.41.0: as a visitor sees the page: Pilot is on (it may reserve a
+    gutter at the side, which narrows the text) and the web fonts are in."""
+    page.wait_for_function("() => document.documentElement.classList.contains('pilot-on')")
+    page.wait_for_function("""() => ['Inter', 'Montserrat'].every((f) =>
+      [...document.fonts].some((face) => face.family.replace(/"/g, '') === f && face.status === 'loaded'))""")
+
+
 def test_home_phone_leads_with_what_is_ready_and_the_picture_runs_edge_to_edge(site, browser):
     """375x667, 375x812 and 320x568: what works today leads (1.33.0: the
     builders' cards, Genesis first, its name on the first screen, above the
@@ -138,7 +146,7 @@ def test_home_phone_leads_with_what_is_ready_and_the_picture_runs_edge_to_edge(s
         context = browser.new_context(viewport={"width": width, "height": height}, is_mobile=True, has_touch=True)
         page = context.new_page()
         page.goto(f"{site}/", wait_until="load")
-        page.evaluate("document.fonts.ready")
+        _settled(page)  # 1.41.0: measured before Pilot's gutter, it passed on a narrower layout's luck
         first = _box(page, '.app-card[data-app="genesis"] .app-title')
         assert first["bottom"] <= height, (width, height, first)
         assert _box(page, '[data-group="builders"]')["bottom"] < _box(page, '.app-card[data-status="dev"]')["top"], (width, height)
@@ -844,4 +852,108 @@ def test_genesis_on_to_the_next_stage_toast_sits_clear_of_the_stage_card(site, b
           return out;
         }""")
         assert bad == [], (page.inner_text("#g-toast"), bad)
+    context.close()
+
+
+TOAST_CHECK = """() => {
+  const t = document.getElementById('g-toast');
+  const r = t.getBoundingClientRect();
+  const out = [];
+  if (r.top < 0 || r.bottom > window.innerHeight || r.left < 0 || r.right > window.innerWidth) out.push('off screen');
+  const robot = document.querySelector('.pilot-launcher');
+  if (robot && getComputedStyle(robot).visibility !== 'hidden') {
+    const b = robot.getBoundingClientRect();
+    if (b.width && b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom) out.push('robot');
+  }
+  const sel = "a, button, input, select, textarea, summary, label, h1, h2, h3";
+  for (const n of document.querySelectorAll(sel)) {
+    if (n.closest('.pilot-root') || !n.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+    const b = n.getBoundingClientRect();
+    if (b.width && b.height && b.right > r.left + 4 && b.left < r.right - 4 && b.bottom > r.top + 4 && b.top < r.bottom - 4) out.push(n.tagName + ' ' + n.textContent.trim().slice(0, 30));
+  }
+  return out;
+}"""
+
+
+def _toast_after(page, act):
+    """Does `act`, then waits for the toast to show, be placed again once
+    the page has settled (genesis.js: at once and 450 ms later) and stop
+    moving; returns where it is and what it covers."""
+    placed = page.evaluate("() => Number(document.getElementById('g-toast').dataset.placed || 0)")
+    act()
+    page.wait_for_selector("#g-toast.show")
+    page.wait_for_function(f"() => Number(document.getElementById('g-toast').dataset.placed || 0) >= {placed + 2}")
+    page.wait_for_function("() => document.getElementById('g-toast').getAnimations().length === 0")
+    where = page.evaluate("""() => { const t = document.getElementById('g-toast'); const r = t.getBoundingClientRect();
+      return { text: t.textContent, top: r.top, bottom: r.bottom, low: t.classList.contains('low'), height: innerHeight }; }""")
+    return where, page.evaluate(TOAST_CHECK)
+
+
+@pytest.mark.parametrize("size", [(320, 568), (320, 640), (375, 812)])
+def test_genesis_toast_finds_a_clear_place_on_small_phones(site, browser, size):
+    """1.41.0 (round-19 review): at 320px every row near the top of a
+    project had a button, a field or a heading, so a toast stayed on one.
+    It now looks further (every 8px, so a short heading can't slip between
+    its checks) and, with no clear place in the top part of the screen,
+    goes to the bottom: above the safe area, clear of Pilot's robot, at the
+    lowest place there that covers nothing. Up top it never covers a
+    control or a heading; it's always on screen and never on the robot."""
+    context = browser.new_context(viewport={"width": size[0], "height": size[1]}, is_mobile=True, has_touch=True)
+    page = context.new_page()
+    page.goto(f"{site}/genesis", wait_until="load")
+    page.evaluate(SEED)
+    page.reload(wait_until="load")
+    # Pilot's robot is on the page before anything is checked against it.
+    page.wait_for_function("() => document.documentElement.classList.contains('pilot-on')")
+    page.wait_for_selector('.g-continue a[href^="#p/"]')
+    page.click('.g-continue a[href^="#p/"]')
+    page.wait_for_selector(".g-checklist label.g-item")
+    seen = []
+    for _ in range(3):  # ticking steps in the checklist, where the rows are dense
+        seen.append(_toast_after(page, lambda: page.locator(".g-checklist label.g-item:has(input:not(:checked))").first.click()))
+    seen.append(_toast_after(page, lambda: page.click('.g-moves button:has-text("Move to")')))
+    for where, bad in seen:
+        assert where["top"] >= 0 and where["bottom"] <= where["height"], where
+        assert "robot" not in bad, (size, where, bad)
+        if where["low"]:
+            # At the bottom: in the lower part of the screen, 12px or more above its edge.
+            assert where["top"] >= where["height"] * 0.45 and where["bottom"] <= where["height"] - 11.5, (size, where)
+        else:
+            assert bad == [], (size, where, bad)
+    if size == (320, 568):
+        assert any(where["low"] for where, _ in seen), seen  # the fallback is what's tested here
+    context.close()
+
+
+@pytest.mark.parametrize("size", [(320, 568), (375, 812)])
+def test_home_phone_hero_keeps_the_bridge_between_what_matters_and_the_apps(site, browser, size):
+    """1.41.0 (round-19 review): on a phone the hero said "keeps people on
+    top of what matters." and went straight to the apps, so nothing tied the
+    two. The bridge shows on a phone too, in the same sentence, in its
+    shorter form ("ideas, fridges, deadlines, chores"; a computer shows "an
+    idea, a fridge, a deadline, the chores"); the longer asides stay out,
+    Genesis's card is still on the first screen and nothing scrolls
+    sideways."""
+    context = browser.new_context(viewport={"width": size[0], "height": size[1]}, is_mobile=True, has_touch=True)
+    page = context.new_page()
+    page.goto(f"{site}/", wait_until="load")
+    _settled(page)
+    lede = page.inner_text(".lede")
+    # The shorter form on a phone: one line, not two.
+    assert "keeps people on top of what matters: ideas, fridges, deadlines, chores." in lede, lede
+    assert page.is_visible(".lede .hero-bridge-short") and page.is_hidden(".lede .hero-bridge") and page.is_hidden(".lede .hero-aside")
+    assert "parent company" not in lede and "there's" in lede, lede
+    assert _box(page, '.app-card[data-app="genesis"] .app-title')["bottom"] <= size[1]
+    assert page.evaluate("() => document.documentElement.scrollWidth") <= size[0]
+    context.close()
+
+
+def test_home_computer_hero_says_the_whole_bridge(site, browser):
+    """1.41.0: a computer shows the bridge whole, once."""
+    context = _computer(browser)
+    page = context.new_page()
+    page.goto(f"{site}/", wait_until="load")
+    lede = page.inner_text(".lede")
+    assert "what matters: an idea, a fridge, a deadline, the chores." in lede, lede
+    assert "ideas, fridges" not in lede and lede.count("fridge") == 1
     context.close()
