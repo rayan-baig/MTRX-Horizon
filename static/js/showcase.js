@@ -297,6 +297,12 @@
         // Only "Received." stays: the 18+ note, the reminder and the lede go.
         $("v-show").classList.add("sc-sent-state");
         $("sc-received-line").textContent = data.message || "Received.";
+        // 1.42.1: the same project was already waiting (sent twice): said so,
+        // and no new email was sent, so the spam-folder line isn't shown.
+        const title = document.querySelector("#sc-received .v-sent-title");
+        if (title) title.textContent = data.duplicate ? "Already waiting." : "Received.";
+        const small = document.querySelector("#sc-received .v-sent-small");
+        if (small) small.hidden = !!data.duplicate;
         $("sc-received").hidden = false;
         $("sc-received").scrollIntoView({ block: "center", behavior: "instant" });
         return;

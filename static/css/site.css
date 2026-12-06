@@ -810,7 +810,10 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
   .page .topbar { gap: 10px; padding-inline: 12px; }
   .page .brand-mark { width: 40px; height: 31px; }
   .tools { gap: 4px; }
-  .search, .bell { width: 40px; height: 40px; }
+  .search { width: 40px; height: 40px; }
+  /* 1.42.1: What's new and Menu are full 44px tap targets on a phone. */
+  .bell { width: 44px; height: 44px; }
+  .menu-btn { height: 44px; }
   /* Folded, the search box is all tap area, edge to edge. */
   .search:not(:focus-within) { border-width: 0; }
   .menu-btn { padding: 0 10px 0 8px; gap: 6px; font-size: 13px; }
@@ -866,13 +869,13 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
   .home-contact a { color: var(--cyan); overflow-wrap: anywhere; display: inline-flex; align-items: center; min-height: 40px; }
 }
 /* Small phones: the bar closes up so the name and its line stay whole
-   beside the three 40px buttons. */
+   beside the three buttons (search 40px, What's new and Menu 44px). */
 @media (max-width: 380px) {
   .page .topbar { gap: 6px; }
   .tools { gap: 0; }
   /* The three lines alone; the button is still called Menu. */
   .menu-word { display: none; }
-  .menu-btn { width: 40px; padding: 0; justify-content: center; border-color: transparent; background: none; }
+  .menu-btn { width: 44px; padding: 0; justify-content: center; border-color: transparent; background: none; }
 }
 /* The smallest phones: the line under the name would be too small to read. */
 @media (max-width: 340px) {

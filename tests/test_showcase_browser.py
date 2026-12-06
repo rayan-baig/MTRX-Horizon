@@ -248,6 +248,40 @@ def test_the_publish_form_checks_everything_then_sends(showcase_site, browser): 
     context.close()
 
 
+def test_the_same_project_sent_again_says_already_waiting(showcase_site, browser):  # noqa: F811
+    """1.42.1: the server says the project is already waiting (sent twice):
+    the form says "Already waiting." with no spam-folder line (no new email)."""
+    context = browser.new_context(viewport={"width": 375, "height": 667}, is_mobile=True, has_touch=True)
+    page = context.new_page()
+    errors = _watch(page)
+
+    def publish(route):
+        route.fulfill(status=200, content_type="application/json", body=json.dumps(
+            {"ok": True, "duplicate": True, "message": "That project is already waiting for a check, sent from this "
+                                                       "email, so nothing new was listed."}))
+    page.route("**/api/showcase/publish", publish)
+    page.goto(f"{showcase_site}/orbyt#show", wait_until="load")
+    page.wait_for_selector("#sc-publish", state="visible")
+    page.fill('#sc-publish [name="name"]', "Bike Club")
+    page.fill('#sc-publish [name="line"]', "Saturday rides for beginners")
+    page.fill('#sc-publish [name="audience"]', "New riders")
+    page.fill('#sc-publish [name="description"]', "Two rides so far.")
+    page.check('#sc-publish input[name="stage"][value="prototype"]', force=True)
+    page.check('#sc-publish input[name="looking"][value="partners"]', force=True)
+    page.fill('#sc-publish [name="builder"]', "Jo")
+    page.fill('#sc-publish [name="email"]', "jo@example.com")
+    for tick in ("adult", "rights", "public_ok"):
+        page.check(f'#sc-publish input[name="{tick}"]')
+    page.click('#sc-publish button[type="submit"]')
+    page.wait_for_selector("#sc-received", state="visible")
+    assert page.inner_text("#sc-received .v-sent-title") == "Already waiting."
+    assert "already waiting" in page.inner_text("#sc-received-line")
+    assert not page.is_visible("#sc-received .v-sent-small")
+    _fits(page, 375)
+    assert errors == [], errors
+    context.close()
+
+
 @pytest.mark.parametrize("size", WIDTHS, ids=[f"{w}px" for w, _ in WIDTHS])
 def test_without_email_publishing_says_it_is_closed(site, browser, size):  # noqa: F811
     width, height = size

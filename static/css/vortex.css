@@ -425,8 +425,17 @@
 .v-app-actions { align-items: center; }
 .v-catalog-empty { padding: clamp(20px, 3.5vw, 30px); }
 .v-catalog-empty .v-lede { margin: 0; }
-/* The apps are below the fold: a phone draws them only when they come near. */
-.v-catalog { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+/* The apps are below the fold: a phone draws them only when they come near.
+   1.42.1: the space kept for them before they're drawn is about their real
+   height at each width (the list is folded up to 720px and open above), so
+   the page doesn't shrink while scrolling (900px was about 660px too tall on
+   a phone). Measured with three apps. */
+.v-catalog { content-visibility: auto; contain-intrinsic-size: auto 380px; }
+@media screen and (max-width: 1060px) { .v-catalog { contain-intrinsic-size: auto 450px; } }
+@media screen and (max-width: 959px) { .v-catalog { contain-intrinsic-size: auto 560px; } }
+@media screen and (max-width: 720px) { .v-catalog { contain-intrinsic-size: auto 170px; } }
+@media screen and (max-width: 499px) { .v-catalog { contain-intrinsic-size: auto 200px; } }
+@media screen and (max-width: 399px) { .v-catalog { contain-intrinsic-size: auto 240px; } }
 
 /* ---------- narrower screens ---------- */
 @media (max-width: 1060px) {

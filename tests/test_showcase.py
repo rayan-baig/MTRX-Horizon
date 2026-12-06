@@ -233,10 +233,48 @@ def test_the_honeypot_is_answered_kindly_and_kept_nowhere(client, mail):
 
 
 def test_publishing_is_limited_per_address(client, mail):
-    for _ in range(3):
-        assert publish(client).status_code == 200
-    assert publish(client).status_code == 429
+    # 1.42.1: three different projects (the same one again is "already waiting").
+    for n in range(3):
+        assert publish(client, name=f"Kettle Club {n}").status_code == 200
+    assert publish(client, name="Kettle Club 3").status_code == 429
     assert len(listings()) == 3
+
+
+def test_the_same_project_sent_twice_from_the_same_email_is_one_listing(client, mail):
+    """1.42.1 (round-21 review): the same body published twice made two
+    pending listings and two manage-link emails. While the first is
+    waiting, the same name from the same email (any case, any spaces around
+    it) is said to be waiting already: no second listing and no second
+    email. Another name, or the same name from someone else, is a listing of
+    its own, and once the first is approved the name can be sent again."""
+    first = publish(client)
+    assert first.status_code == 200 and not first.json().get("duplicate"), first.text
+    emails = len(mail)
+    again = publish(client)
+    assert again.status_code == 200, again.text
+    assert again.json()["duplicate"] is True and "already waiting" in again.json()["message"], again.json()
+    assert len(listings()) == 1 and len(mail) == emails
+    spaced = publish(client, name="  kettle CLUB ", email="  " + BUILDER.upper())
+    assert spaced.status_code == 200 and spaced.json()["duplicate"] is True, spaced.text
+    assert BUILDER not in spaced.text and BUILDER.upper() not in spaced.text
+    assert len(listings()) == 1 and len(mail) == emails
+    # Someone else, or another project: listings of their own (3 a visitor an hour, so the count starts again).
+    from horizon import db
+
+    def fresh(**change):
+        with db.connect() as conn:
+            conn.execute("DELETE FROM attempts WHERE kind LIKE 'showcase_publish%'")
+        answer = publish(client, **change)
+        assert answer.status_code == 200, answer.text
+        return answer.json()
+    assert not fresh(email="someone.else@example.com").get("duplicate")
+    assert not fresh(name="Kettle Club Two").get("duplicate")
+    assert len(listings()) == 3
+    # Approved, the first isn't waiting any more: the same name again is a new listing (the check decides).
+    mine = [r for r in listings() if r["email"] == BUILDER and r["name"] == "Kettle Club"][0]
+    approve(mine["id"])
+    assert not fresh().get("duplicate")
+    assert len(listings()) == 4
 
 
 def test_if_the_manage_link_cant_be_emailed_nothing_is_published(client, mail, monkeypatch):

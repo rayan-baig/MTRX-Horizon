@@ -4,6 +4,35 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.42.1 (6 December 2026)
+
+**A few fixes: Orbyt duplicates, some wrong Pilot answers, and two layout details.**
+
+- **Orbyt:** the same project sent twice from the same email (case and spaces ignored) while the first is
+  still waiting makes no second listing and no second email, as on AppVault. The form says "Already
+  waiting." and leaves out the spam-folder line, because no new email was sent.
+- **Pilot, what MTRX Horizyn does:** on Home, a broad "what do you do", "what is this company" or
+  "what's all this" (in many wordings, such as a grandparent's "what is it you lot actually do") gets
+  the company as a whole: its one idea and its three groups, not a single app.
+- **Pilot, stopping emails:** "I keep getting your launch updates and want them gone" and other ways
+  of stopping, unsubscribing or turning off the emails get the unsubscribe answer, never "MTRX never
+  takes equity". ("I keep getting" no longer reads as keeping money.)
+- **Pilot, any idea:** an idea that isn't software (sourdough at a farmers market, a stall, a service)
+  planned with Genesis gets "any idea, not only apps", never "sell it on AppVault".
+- **Pilot, must I finish one stage before another:** "No: move on when it feels right", never "Every
+  step done? Well done!".
+- **Pilot, Genesis privacy:** Orbyt's "it's public, share only what you're happy for anyone to see" is
+  no longer added to Genesis's answer that MTRX Horizyn never sees your idea.
+- **Pilot, two apps compared:** "the difference between CyberLogix and OmniArmor" describes both.
+- **Pilot, AppVault buyers:** sharing a key is answered to the buyer (each purchase has its own key,
+  so don't share yours), and "does the 5% get added on top?" is "No: you pay the listed price."
+  "I'm a buyer" and "I'm a seller" now say whose side a question is on.
+- **Orbyt:** the room kept for the apps list before it's drawn matches its height at each width
+  (it was 900px; folded on a phone the list is about 240px, so the page shrank while scrolling).
+- **Home:** the What's new and Menu buttons are 44 x 44 on phones (they were 40 x 40).
+- **Tests:** the duplicate Orbyt listing, the "Already waiting." form, the header buttons, the apps
+  list's height, and the round-21 Pilot questions in several wordings each.
+
 ## 1.42.0 (6 December 2026)
 
 **Pilot reads more wordings it was never shown, and knows whose side a money question is on.**

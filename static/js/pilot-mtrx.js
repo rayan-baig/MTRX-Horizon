@@ -367,11 +367,12 @@
     + "- **Buyers:** we use it only to send your licence key and My AppVault link. The seller doesn't get your email from us: "
     + "they see their sales as totals.\n\nCard details go to Stripe, never to us. [Privacy](/privacy#appvault)";
   // Genesis (1.34.0): "Will you steal my idea?", "How do I sell it?" and "Show it to investors".
+  // 1.42.1: no "share only what you're happy for anyone to see" here (Orbyt's
+  // words for a public listing): in Genesis nobody sees it, so it said the opposite.
   const GENESIS_OWN = "**No. Your idea is 100% yours, and MTRX Horizyn never sees it.** Genesis keeps your projects in this browser "
     + "only, with no account. The only words that ever leave it are the few you choose to send with Ask Genesis (the name, "
     + "one line, who it's for, the stage and your question), to write the answer, and they aren't stored.\n\n"
-    + "MTRX Horizyn takes no cut, equity or ownership. If you later show it on Orbyt, the listing is public, so share only what "
-    + "you're happy for anyone to see.";
+    + "MTRX Horizyn takes no cut, equity or ownership. Nothing goes public unless you choose to show it on Orbyt yourself.";
   const GENESIS_SELL = "**When it's finished, sell it on AppVault.** In your project, **Built it? Sell it on AppVault** fills in the sell "
     + "form from it (its name, one line and who it's for). After a quick check it's public, buyers pay you through Stripe, "
     + `and MTRX Horizyn takes ${fee} of each sale, and nothing else. Sellers must be 18 or over.\n\n[Sell your app](/appvault#sell)`;
@@ -739,12 +740,25 @@
         + `doesn't say which it will come to first.${early ? " [Get early access](/#early-access) to hear the day it opens." : ""}\n\n`
         + `${stop(words(a.line))} [See all the apps](/#apps)`;
     }
-    const state = a.open ? "It's open now." : "It's still in development.";
     if (availabilityAsk(null, ctx)) return appsAnswer(ctx);
-    const more = LEARN[a.key] ? ` [What ${words(a.name)} does](${LEARN[a.key]})` : "";
+    const one = (x) => {
+      const state = x.open ? "It's open now." : "It's still in development.";
+      const more = LEARN[x.key] ? ` [What ${words(x.name)} does](${LEARN[x.key]})` : "";
+      const short = /\b(one line|in a line|short|shortly|brief|briefly|quick|quickly|in a nutshell)\b/.test(asked(ctx));
+      const long = x.long && !short ? `${stop(words(x.long))} ` : "";
+      return `**${words(x.name)}:** ${stop(words(x.line))} ${long}${state}${more}`;
+    };
+    // 1.42.1 (round-21 review): two apps named ("the difference between
+    // CyberLogix and OmniArmor"): each one, in the order asked, not the first alone.
+    const key = nameKey(asked(ctx));
+    const both = APPS.map((x) => ({ x, at: key.indexOf(nameKey(String(x.name).split(/[\s.]/)[0])) }))
+      .filter(({ x, at }) => at >= 0 && nameKey(String(x.name).split(/[\s.]/)[0]).length > 2).sort((p, q) => p.at - q.at).map(({ x }) => x);
+    if (both.length > 1) {
+      const hear = both.some((x) => !x.open) && early ? "[Get early access](/#early-access) to hear the day each one opens. " : "";
+      return `${both.map(one).join("\n\n")}\n\n${hear}They're MTRX Horizyn's apps for businesses and families. [See all the apps](/#apps)`;
+    }
     const hear = a.open ? "" : early ? " [Get early access](/#early-access) to hear the day it opens." : "";
-    const long = a.long ? `${stop(words(a.long))} ` : "";
-    return `**${words(a.name)}:** ${stop(words(a.line))} ${long}${state}${more}${hear}\n\n`
+    return `${one(a)}${hear}\n\n`
       + "It's one of MTRX Horizyn's apps for businesses and families. [See all the apps](/#apps)";
   }
   const INVEST = "**To talk about investing in MTRX Horizyn, use Investors on Orbyt.** It only starts a conversation, and a real "
@@ -878,8 +892,7 @@
   const GENESIS_OWN_REST = " Genesis keeps your projects in this browser "
     + "only, with no account. The only words that ever leave it are the few you choose to send with Ask Genesis (the name, "
     + "one line, who it's for, the stage and your question), to write the answer, and they aren't stored.\n\n"
-    + "MTRX Horizyn takes no cut, equity or ownership. If you later show it on Orbyt, the listing is public, so share only what "
-    + "you're happy for anyone to see.";
+    + "MTRX Horizyn takes no cut, equity or ownership. Nothing goes public unless you choose to show it on Orbyt yourself.";
   function genesisOwnAnswer(ctx) {
     // 1.37.0: "Can other people see what I write?": No, nobody else can.
     if (polarity(asked(ctx)) === "No" && /\b(other people|others|anyone( else)?|anybody|strangers|people|everyone|friends?)\b.*\b(see|sees|read|reads|look at|view|access)\b/.test(asked(ctx))) {
@@ -1099,6 +1112,46 @@
   const RULE_WHY = /\b(can'?t|cannot|can i|allowed|need|have to|must|old|age|18|post|posting|publish|sell|buy|pay|refund|approved|rejected|hidden|removed)\b/;
   const WHAT_CO = /^(so )?(what|who)('s| is| are) (mtrx|mtrx horizyn|this company|the company|you guys)\b|\bwhat (kind of|sort of) company\b|\bwhat (exactly )?(is|does|do) (mtrx( horizyn)?|you guys|this company|the company|your company)( exactly)? (do|make|about)\b/;
   const storyAsk = (t) => STORY_ASK.test(t) && !RULE_WHY.test(t) || (STORY_WHY.test(t) && !RULE_WHY.test(t)) || WHAT_CO.test(t);
+  // 1.42.1 (round-21 review): on Home, a broad "what do you do / what is this
+  // company / what's all this" is the company as a whole (storyAnswer: the one
+  // idea and its three groups), never one app because a grandson or a fridge
+  // is mentioned beside it. Not "what do you do with my data" (WHAT_CO_NOT).
+  const WHO_YOU = "(you|you lot|you guys|you people|you folks|y'all|u|ya|yous|youse|mtrx( horizyn)?|horizyn|the company|this company|your company|this lot|this outfit|this firm)";
+  const WHAT_CO_WIDE = new RegExp([
+    `\\bwhat (is it|is that|exactly is it|it is|is it exactly|is it that) (that )?${WHO_YOU}( \\w+){0,2} (do|make|build|offer|sell|are about)\\b`,
+    `\\bwhat (do|does|did) ${WHO_YOU}( (actually|really|exactly|even|all|lot|guys|people|folks|ever|basically|mainly|then|here|do))* (do|make|build|offer|sell|create|work on)\\b`,
+    `\\bwhat('s| is| are) (all )?(this|these|that)( (all|really|actually|exactly))*( about)?\\s*[?.!]*$`,
+    `\\bwhat('s| is) (this|the|your) (company|business|outfit|firm|lot|lot here|site|website|web site|place)( (all|really|actually|exactly|then))*( about| for)?\\s*[?.!]*$`,
+    `\\bwhat (kind|sort|type) of (company|business|firm|outfit|thing) (is|are) (this|it|you|mtrx)\\b`,
+    `\\bwhat('s| is| are) (mtrx( horizyn)?|horizyn|you guys|you lot|this mtrx( thing)?|the mtrx( thing)?)( (all|really|actually|exactly|then))*( about)?\\s*[?.!]*$`,
+    `\\b(tell me|explain) (about )?(what )?${WHO_YOU}( \\w+){0,2} (do|make|are)\\b`,
+    `\\b(know|tell (me|us|her|him)|explain|wondering|wonder|understand|get|figure out|work out) what ${WHO_YOU}( (actually|really|exactly|even))? (is|are|does|do)( (all )?about)?\\s*[?.!]*$`,
+  ].join("|"));
+  const WHAT_CO_NOT = /\b(do|does|did|make|build|offer|sell)( \w+)? (with|about|if|when|for (me|my)|to (me|my)|on (my|the)|in (my|the))\b|\b(data|e-?mails?|info\w*|ideas?|money|cut|fees?|charge|cost|price|takes?)\b/;
+  // 1.42.1 (round-21 review): an idea that isn't software (things you make
+  // and sell in person, a market stall, a service), planned with Genesis, is
+  // "any idea, not only apps" (ANY_IDEA), never "sell it on AppVault" (an
+  // app store). The kinds of idea anyIdeaAsk names, and goods and services like them.
+  const OFFLINE_IDEA = new RegExp("\\b(cake|cakes|club|charity|fundraiser|stall|band|book|podcast|garden|gardening|youth|community|hustle|"
+    + "wedding|party|scouts?|guides|bakery|event|events|service|small business|"
+    + "bak(e|es|ed|ing|er|ers)|bread|sourdough|loaves|cupcakes|cookies|biscuits|brownies|jams?|chutneys?|candles?|soaps?|jewell?ery|crafts?|"
+    + "knit\\w*|pottery|ceramics|clothes|clothing|t-?shirts|paintings|plants|flowers|eggs|honey|veg|vegetables|street food|"
+    + "(farmers'?|street|christmas|craft|flea|night|village|local) (market|fair)s?|markets?|craft fairs?|car boot\\w*|food (truck|van)s?|"
+    + "catering|cleaning business|dog walk\\w*|pet sitting|babysitting|tutoring|landscaping|plumbing|hairdress\\w*|salon|cafe|caf\u00e9|"
+    + "food stall|coffee (cart|van|stall))\\b");
+  const SOFTWARE_IDEA = /\b(apps?|software|games?|websites?|web ?sites?|programs?|programmes?|code|coding|online (shop|store)|digital|saas|plugins?|extensions?|bots?|web ?(services?|apps?|tools?))\b/;
+  const IDEA_PLAN = /\b(sell\w*|plan (it|that|this|out|for|a|an|the)|planning|help (me |us )?(plan|with|start|grow|launch|organi[sz]e|set)|start(ing)? (a|an|my|our|up)|launch\w*|set(ting)? (it |that )?up|grow\w*|business|side hustle)\b/;
+  // 1.42.1 (round-21 review): "must I finish Spark before I can open Plan?"
+  // asks whether a stage is locked (No: move on when it feels right), never
+  // "Every step done? Well done!".
+  const FINISH_BEFORE = new RegExp("\\b(must|have to|has to|need to|needs to|got to|gotta|required to|should|supposed to|compulsory to|mandatory to|obliged to)"
+    + "( \\w+){0,2} (finish|complete|do|tick( off)?|get through|be done with|wrap up)\\w*( \\w+){0,5} before\\b"
+    + "|\\b(can|could|may) (i|we) (open|start|go to|go on to|move (on )?to|get to|skip to|jump to|look at|work on|begin)( the)? (spark|plan|build|launch|next|later|another)( stage| step)?\\b.*\\bbefore\\b"
+    + "|\\b(spark|plan|build|launch|stages?|steps?|next stage|next step)( stage| step)? (stays? |is |are )?locked\\b|\\blocked (until|till|unless)\\b");
+  const offlineIdea = (t) => OFFLINE_IDEA.test(t) && !SOFTWARE_IDEA.test(t) && IDEA_PLAN.test(t)
+    && (/\bgenesis\b/.test(t) || (path === "/genesis" && /\b(help\w*|plan|planning|use|organi[sz]\w*)\b/.test(t)));
+  const companyWhat = (t) => path === "/" && WHAT_CO_WIDE.test(t) && !WHAT_CO_NOT.test(t)
+    && !/\b(genesis|orbyt|orbit|appvault|app vault|pilot|rankup|rank up|cyberlogix|cyber logix|omniarmor|omni armor|early access|bundle)\b/.test(t);
   // Questions about one of the founding apps ("What does CyberLogix actually do?", "when will rankup come out").
   const APP_NAME = /\b(rankup|rank up|cyberlogix|cyber logix|omniarmor|omni armor)\b/;
   const APP_WHEN = /\bwhen\b|\bcome out\b|\b(launch|launches|launching|release|released|open|opens|opening|ready|available|out yet|date)\b/;
@@ -1416,11 +1469,14 @@
   const BUYER_SIDE = [/\b(when|if|after|once|before) (i|we) (pay|buy|purchase|order)\b/, /\b(i|we)('ve| have)? (just |recently |already )?(bought|purchased|paid for|ordered)\b/,
     /\b(i'?m|i am|we'?re|we are) (buying|purchasing|paying for)\b/, /\bas a (buyer|customer|purchaser)\b/, /\bwhat (i|we) (pay|paid|spend|spent)\b/,
     /\bmy (purchases?|orders?|receipts?)\b/, /\b(apps?|games?|ones?|things?) (i|we) (bought|got|paid for|purchased|downloaded)\b/, /\bwho (gets|receives|takes|ends up with) my money\b/,
-    /\b(where|who) does my money go\b/, /^(bought|purchased|paid for)\b/];
+    /\b(where|who) does my money go\b/, /^(bought|purchased|paid for)\b/,
+    // 1.42.1: "I'm a buyer, does the 5% get added on top?"
+    /\b(i'?m|im|i am|we'?re|we are) (a |the |just a )?(buyer|customer|purchaser)s?\b/];
   const SELLER_SIDE = [/\b(when|if|after|once) (some|any|every)(one|body) (buys|bought|pays? for|purchases?|downloads?|gets) (my|our)\b/,
     /\b(people|buyers?|customers?|users?|someone|somebody) (buy|buys|bought|pay for|pays for|purchase|purchases|purchased) (my|our)\b/,
     /\b(i|we)('m| am|'re| are)? (sell|sold|selling)\b/, /\bas a (seller|builder|developer|dev|creator)\b/, /\bmy (sales?|earnings|payouts?|buyers|customers)\b/,
-    /\b(sell|selling|list|listing|upload\w*) (my|our) (own )?(app|game|software|tool|program)s?\b/, /\b(i|we) get paid\b/];
+    /\b(sell|selling|list|listing|upload\w*) (my|our) (own )?(app|game|software|tool|program)s?\b/, /\b(i|we) get paid\b/,
+    /\b(i'?m|im|i am|we'?re|we are) (a |the )?(seller|builder|developer|dev|creator)s?\b/];
   // The whole question's side, while its parts are read one by one (resolve):
   // "when I buy an app here, who gets my money?" is a buyer's second part too.
   let wholeSide = "";
@@ -1557,7 +1613,8 @@
     key: /\b(licen[cs]e|lisence|keys?|serial|activation)\b/,
     payout: /\b(get paid|paid out|payouts?|my money|earnings|bank|stripe|when (do|will) i get|(the )?money (get|gets|come|comes|go|goes) to|money (arrive|arrives|land|lands)|get the money|receive (the )?money)\b/,
     sharesBuy: /\b(buy|sell|selling|offer|issue|get|invest in) (some |any )?(shares|stock|equity)\b|\b(get|raise|find) (some |any )?(funding|investment|capital)\b|\b(shares|stock) (in|of) (my|our|a|the|someone'?s) (project|startup|company|idea|app)\b/,
-    fee: /\b(fees?|cut|commission|percent\w*|take|takes|keep|keeps|profits?)\b|%/,
+    // 1.42.1: "I keep getting your updates" is going on, not keeping money.
+    fee: /\b(fees?|cut|commission|percent\w*|take|takes|profits?)\b|\bkeeps?\b(?! (on )?(getting|receiving|coming|sending|seeing|having|going|trying|asking|forgetting|losing|being|popping|showing|happening)\b)|%/,
     // "my own copy" isn't about who owns it.
     // (1.40.0: and "salon owner", "a shop owner", "as a business owner" is who's asking.)
     own: (t) => /\b(own|owns|owner\w*|rights|copyright|claim|belongs?)\b/.test(t.replace(/\b(my|our|your|their|his|her|its|each) own\b/g, "")
@@ -1595,7 +1652,8 @@
     legit: /\b(legit\w*|scam\w*|real (company|business|site|website|thing)|genuine|trustworthy|trust (you|this|the site|mtrx)|dodgy|fake|fraud\w*|con artists?|too good to be true|for real|(are|r) (you|u)( lot| guys| people)? (real|legit|for real)\b(?! (person|human|people|bot))|actual company)\b/,
     collab: /\b((two|2|three|3|several|multiple) (of us|people|users)|both of us|together|collaborat\w*|same (plan|project)( \w+){0,2} (on|from) (two|2|different|separate))\b/,
     pitchWrite: /\b(what (should|do|shall|to) (i |we )?(write|put|say|include|mention)|how (do i|to|should i|can i) (write|word|phrase)|(write|writing|draft\w*|word|phrase|come up with|help (me )?with|improve|polish)\b( \w+){0,4} (pitch|listing|description|one[- ]liner|one line|blurb|tagline|summary)|pitch (for|about) (my|our|an?|the)\b)\b/,
-    stopMail: /\b(unsubscri\w*|opt(ing)? out|(stop|stopping|end|cancel\w*|turn off|get off|come off|leave|quit) (\w+ ){0,3}(e-?mails?|list|newsletters?|wait ?list|updates)|(remove|take) me (off|from)|(off|from) (the|your) (list|e-?mails?|wait ?list|mailing list))\b/,
+    // 1.42.1: and wanting the emails or updates gone ("I keep getting your launch updates and want them gone, where's the off switch").
+    stopMail: /\b(unsubscri\w*|opt(ing)? out|(stop|stopping|end|cancel\w*|turn off|switch off|get off|come off|leave|quit|no more) (\w+ ){0,3}(e-?mails?|list|newsletters?|wait ?list|updates)|(remove|take) me (off|from)|(off|from) (the|your) (list|e-?mails?|wait ?list|mailing list)|(e-?mails?|updates|newsletters?|mailing list)\b.*\b(off switch|(want|need|like|get) (them|it|these|those|that) (gone|stopped|to stop|to go away|off)|make (them|it) stop|(switch|turn) (them|it) off|get rid of (them|it)|go away|stop (coming|sending|arriving))|(off switch|get rid of|sick of|fed up with|too many)\b.*\b(e-?mails?|updates|newsletters?))\b/,
     bundle: /\b(kitchen safety bundle|bundle|bundles|bundled)\b/,
     kidsOk: /\b(kids?|children|child|son|daughter|grand\w+|teens?|teenagers?|\d{1,2}[- ]years?[- ]olds?|she|he)\b.*\b(ok|okay|safe|alright|all right|suitable|appropriate|allowed|fine)\b.*\b(site|website|here|this|on (it|here)|around|poke|browse|alone|without me|by (him|her|them)sel\w+|unsupervised)\b|\b(ok|okay|safe|alright|fine|let)\b.*\b(kids?|children|child|son|daughter|grand\w+)\b.*\b(use|poke|browse|go on|on this|on the|around|alone|unsupervised|by (him|her|them)sel\w+|without me)\b/,
     tooOld: /\btoo old\b|\btoo late (for me|to start|at my age)\b|\b(never|ever) too (old|late)\b/,
@@ -2524,6 +2582,42 @@
     + `page; the builder, who's the seller, gets the money in their own Stripe account, and MTRX Horizyn takes ${fee} of the sale. `
     + "Your card details never reach MTRX Horizyn. You get the app, its licence key and your private My AppVault link."
     + "\n\n[Browse apps](/appvault#browse)";
+  // 1.42.1 (round-21 review): is the 5% added on top of the price? No: it
+  // comes out of the price (appvault.py: the application fee is taken from
+  // the sale), so a buyer pays the price shown.
+  const FEE_WORD = "(\\b5 ?%|\\b(5 ?percent|five ?percent|5 per ?cent|five per ?cent|fees?|cut|commission|percent\\w*|charges?)\\b)";
+  const ON_TOP = "\\b(on top|added|add(ed)? (on|to)|extra|more than (the )?(listed |shown |advertised )?price|plus|in addition|surcharge|at (the )?checkout)\\b";
+  const FEE_ON_TOP_ASK = new RegExp(`${FEE_WORD}.*${ON_TOP}|${ON_TOP}.*${FEE_WORD}`);
+  function feeOnTopAnswer(ctx) {
+    const t = asked(ctx);
+    const seller = perspectiveOf(t) === "seller";
+    const lead = seller ? "**No: buyers pay the price you set.**" : "**No: you pay the listed price.**";
+    // Asked as a choice ("taken from it or added on top?"): no No in front.
+    const said = eitherOr(t) ? unled(lead) : lead;
+    return seller
+      ? `${said} MTRX Horizyn's ${fee} comes out of that price, never on top of it, and you keep the rest, minus Stripe's card fees.`
+        + "\n\n[Sell your app](/appvault#sell)"
+      : `${said} MTRX Horizyn's ${fee} comes out of that price, from the builder's share, never on top of it; Stripe's card fees `
+        + "come out of the builder's share too. You pay by card on Stripe's own checkout page, and the rest goes to the builder."
+        + "\n\n[Browse apps](/appvault#browse)";
+  }
+  // 1.42.1 (round-21 review): sharing a key, for a buyer: written to the
+  // buyer (each purchase has its own key; keep yours to yourself). The
+  // builder's side (KEY_SHARE) for a seller.
+  const KEY_SELLER = /\b(my (app|game|software|program|tool)s?|my buyers|my customers|(stop|stops|prevent\w*) (people|someone|anyone|buyers?|them|customers?)|licen[cs]e check|check (the |a )?keys?)\b/;
+  function keyShareAnswer(ctx) {
+    const t = asked(ctx);
+    if (perspectiveOf(t) === "seller" || KEY_SELLER.test(t)) return KEY_SHARE;
+    const must = /\b(have to|has to|need to|needs to|must|got to|do (we|i) need)\b/.test(t);
+    // ("I'm a buyer, can I share my key?": the question after who's asking.)
+    const yesno = conceptsOf(t.replace(/^((as|i'?m|im|i am) (a |the |just a )?\w+),? /, "")).has("yesno") && !must;
+    const lead = must ? "**Yes: each purchase has its own licence key, so each person needs their own copy.**"
+      : yesno ? "**No: each purchase has its own licence key, so please don't share yours.**"
+        : "**Each purchase has its own licence key, so please don't share yours.**";
+    return `${lead} Your key is for your copy. Someone else who wants the app gets their own (bought, or free if the app is free), `
+      + "and it comes with its own key. The builder's app can check whether a key is good. If your key has got out, make a new one in "
+      + "My AppVault: the old one stops working.\n\n[Send me my link again](/appvault#mine)";
+  }
   const MY_VAULT = "**Open your private My AppVault link:** My AppVault is your private link to everything you got here. It lists every "
     + "app you bought or got free, each with its download or link and its licence key, and your monthly ones to cancel. We email it with "
     + "each purchase. Can't find it? Use Send me my link again with the email you bought with.\n\n[Send me my link again](/appvault#mine)";
@@ -2543,6 +2637,7 @@
     threeTools: () => THREE_TOOLS,
     avPlatforms: () => AV_PLATFORMS,
     checkout: () => CHECKOUT,
+    feeOnTop: feeOnTopAnswer,
     myVault: () => MY_VAULT,
     figures: () => FIGURES,
     remove: removeAnswer,
@@ -2584,7 +2679,8 @@
     // 1.40.0
     eaConfirm: () => EA_CONFIRM,
     build: () => BUILD,
-    unsub: () => UNSUB,
+    // 1.42.1: its Yes only for a yes-or-no question ("where's the off switch" gets none).
+    unsub: (ctx) => (conceptsOf(asked(ctx)).has("yesno") ? UNSUB : unled(UNSUB)),
     bundle: bundleAnswer,
     // 1.40.0: "should I be worried?", "is it a scam?" aren't a No.
     scam: (ctx) => (/\b(worr\w*|concern\w*|careful|suspicious|scam\w*|dodgy|fishy|red flags?|warning signs?|fake|sus|shady)\b/.test(asked(ctx))
@@ -2592,7 +2688,7 @@
     nickname: nicknameAnswer,
     lostLink: () => LOST_LINK,
     updates: updatesAnswer,
-    keyShare: () => KEY_SHARE,
+    keyShare: keyShareAnswer,
     tooOld: tooOldAnswer,
     // 1.41.0
     noSync: noSyncAnswer,
@@ -2602,7 +2698,8 @@
     bundleTerms: bundleTermsAnswer,
     eaFree: () => EA_FREE,
     lookFilter: () => LOOK_FILTER,
-    moveOn: () => MOVE_ON,
+    // 1.42.1: "am I supposed to finish Spark before Plan?" and "is Build locked?" are asked as a requirement too.
+    moveOn: (ctx) => (/\b(supposed|meant|expected) to\b|^(is|are|does|do|will)\b.*\b(locked|lock)\b/.test(asked(ctx)) ? `**No: m${MOVE_ON.slice(3)}` : MOVE_ON),
     platforms: platformsAnswer,
     reinstall: () => REINSTALL,
     browseFree: () => BROWSE_FREE,
@@ -2884,6 +2981,19 @@
     // apps is the visitor's question about the company (Investors), never
     // "MTRX never takes equity of your idea", which answers the reverse.
     if (INVEST_IN(t) && answerFor("invest")) return { rule: ["invest", answerFor("invest")] };
+    // 1.42.1: the 5% added on top of the price: No, you pay the listed price.
+    if (FEE_ON_TOP_ASK.test(t) && /\b5 ?%|\b(5 ?percent|five|appvault|app vault|buy\w*|buyers?|pay|paying|price|checkout|purchase\w*)\b/.test(t)
+      && !/\b(stripe|card fees?|tax|vat|gst)\b/.test(t) && (path === "/appvault" || /\b(appvault|app vault)\b/.test(t)) && answerFor("feeOnTop")) return { rule: ["feeOnTop", answerFor("feeOnTop")] };
+    // 1.42.1: a stage before another (FINISH_BEFORE): nothing is locked.
+    if (path === "/genesis" && FINISH_BEFORE.test(t) && !WH_Q.test(t) && /\b(spark|plan|build|launch|stages?|steps?|tasks?|next|everything|all)\b/.test(t) && answerFor("moveOn")) return { rule: ["moveOn", answerFor("moveOn")] };
+    // 1.42.1: a sourdough stall planned with Genesis: any idea, not AppVault (offlineIdea).
+    if (offlineIdea(t) && answerFor("anyIdea")) return { rule: ["anyIdea", answerFor("anyIdea")] };
+    // 1.42.1: stopping the emails or updates is the unsubscribe link, never
+    // "MTRX never takes equity" ("I keep getting your launch updates and want
+    // them gone"). Messages from people on Orbyt and a monthly app aren't these emails.
+    if (CONCEPTS.stopMail.test(t) && answerFor("unsub") && !/\b(investors?|builders?|buyers?|people|someone|strangers|contact|messages?|listing|subscriptions?|monthly|pro|apps?|games?|purchases?)\b/.test(t)) return { rule: ["unsub", answerFor("unsub")] };
+    // 1.42.1: "what is it you lot actually do": the company overview (companyWhat).
+    if (companyWhat(t) && answerFor("story")) return { rule: ["story", answerFor("story")] };
     // 1.42.0: Genesis with Orbyt or AppVault, asked which does what: all three in one answer
     // (Orbyt against AppVault alone keeps its own answer).
     const tools = ["genesisName", "orbytName", "vaultName"].filter((c) => CONCEPTS[c].test(t));
@@ -3241,6 +3351,8 @@
     if (!typed || LABELS.has(plainLabel(typed))) return false;
     const t = readText(typed);
     if (trap(t)) return true;
+    // 1.42.1: a stall or a service planned with Genesis is about this site (offlineIdea), whatever its goods.
+    if (offlineIdea(t)) return false;
     // 1.42.0: one of the apps or projects on this page, named ("bought invoice snap and it crashes"): about this site.
     if (namedHere(typed)) return false;
     const named = new RegExp(`\\b${NAME}\\b`).test(t);
@@ -3344,7 +3456,7 @@
       // 1.42.0
       pocket: "Does RankUp keep a pocket money record?", anyIdea: "Is Genesis only for apps?", noInstall: "Do I need to install anything?",
       classUse: "Can a class use Genesis?", sparkStage: "What's the Spark stage for?", threeTools: "Genesis, Orbyt, AppVault: which does what?",
-      avPlatforms: "Will an app run on my device?", checkout: "Where does my money go when I buy?", myVault: "Where are the apps I bought?",
+      avPlatforms: "Will an app run on my device?", checkout: "Where does my money go when I buy?", feeOnTop: "Is the fee added to what I pay?", myVault: "Where are the apps I bought?",
       figures: "Do you share your figures?", noJoin: "Do I have to join anything?",
     },
     "/genesis": {
@@ -3438,6 +3550,13 @@
           const body = briefOf(String(whole[1]({ label: text }) || "")).body.replace(/^\*\*(Yes|No)[:.,] +/, "**");
           if (!found.some((f) => f.body === body)) found.unshift({ id: whole[0], answer: whole[1], words: text, base, body });
         }
+      }
+      // 1.42.1 (round-21 review): in Genesis, "does the AI read my idea and
+      // could someone steal it" is one privacy answer (nobody sees it), not
+      // that plus Orbyt's "it's public, share only what you're happy for
+      // anyone to see", which says the opposite, unless Orbyt is asked about.
+      if (path === "/genesis" && found.some((f) => f.id === "genesisOwn") && !/\b(orbyt|orbit|showcase|publish\w*|listings?|public)\b/.test(text)) {
+        for (let i = found.length - 1; i >= 0; i -= 1) if (found[i].id === "risky") found.splice(i, 1);
       }
       if (found.length > 1) {
         return {
@@ -3567,134 +3686,135 @@
   // <pilot-words> Written by tools/pilot_words.js (node tools/pilot_words.js): don't edit by hand.
   // Each answer: [words of two or more questions written for it, other telling words of its questions and its own text].
   const WORDS = {
-    account: ["login freebi password sign need account requir purchas buy mak download business someth befor use genesis anyth fre","creat profil usernam using register around buyer look sell email upload anywher connect edit lose licenc subscription manag key through browser privat sal strip start sit builder send link appvault see own"],
-    age: ["lov shouldnt old year age daughter allow gam click son around kid websit use buy saf sell post sit card genesis put list own anyth plan see orbyt idea","adult alon alright fifteen granddaughter hover invention minimum young internet school startup without join charg access ups permission either younger guardian"],
+    account: ["login freebi password sign need account requir purchas buy mak download business someth befor use genesis anyth fre","creat profil usernam using register around buyer look email sell upload anywher connect edit lose licenc subscription manag key through browser privat sal start strip sit builder send link appvault see own"],
+    age: ["lov shouldnt old year age daughter allow gam click son around kid websit use buy saf sell post sit genesis card put list own anyth plan see orbyt idea","adult alon alright fifteen granddaughter hover invention minimum young internet school startup without join charg access ups permission either younger guardian"],
     anyIdea: ["genesis","garden organis retir club littl business help plan idea event stall decid job servic fit talk pick hid launch small anyon pric someth step day start work own person fre"],
     appAbout: ["availabl play rankup cyberlogix restaurant launch exact freezer omniarmor kid stor chor mak","simpl boss ipad actual argu break dish great bakery releas call android explain count daughter ready household non routin deadlin checklist development safety alarm hear join fridg access early day open horizyn mtrx"],
     appPrice: ["android iphon computer chor run rankup phon work sit","aged english nightmar product sorry everywher hous singl soon wonder basical becaus around honest stor alarm theyr set arent development hear cant access giv pric early day cost open"],
     appWhen: ["availabl play rankup cyberlogix restaurant launch exact freezer omniarmor kid stor chor mak","simpl boss ipad actual argu break dish great bakery releas call android explain count daughter ready household non routin deadlin checklist development safety alarm hear join fridg access early day open horizyn mtrx"],
-    approved: ["ago till long approval hour liv approv befor list tak show","reject submit normal visibl listing isnt post someon after check send person project wait text set connect edit web fil goe onc until chang public manag buyer account sal strip link sell email see horizyn pay mtrx"],
+    approved: ["ago till long approval hour liv approv befor list tak show","reject submit normal visibl listing isnt post someon after check send person project wait text set connect edit web fil goe onc until chang public manag buyer account sal strip link email sell see horizyn pay mtrx"],
     apps: ["today soon use com","exist salon owner part everywher click wonder basical becaus beta ready download finish anyth work plan pilot extra hear question optional answer review cyberlogix access pro rankup omniarmor pitch early turn partner day open builder appvault sell investor pay fre show idea orbyt genesis project"],
-    appvault: ["gam sell appvault person orbyt","orbit differenc between stor copy charg build through differ plus claim web minus ownership equity els fee licenc make mov run pric brows cut card download key buyer finish month never partner sal strip tim money sit builder buy link noth investor own use tak"],
-    appvaultFee: ["tak","profit appvault sell mtrx genesis claim minus ownership equity els fee cut card sal cost strip open builder noth own horizyn keep fre show list orbyt project"],
+    appvault: ["gam sell appvault person orbyt","orbit differenc between stor copy charg build through differ plus claim web minus ownership equity els fee licenc make mov run cut pric brows card download key buyer finish month never partner sal tim strip money sit builder buy link noth investor own use tak"],
+    appvaultFee: ["tak","profit appvault sell mtrx genesis claim minus ownership equity els fee cut card sal cost open strip builder noth own horizyn keep fre show list orbyt project"],
     askLimit: ["reset leave limit question ask box day answer genesis stop tim fre","dayly unlimit helper break used honest reply someth befor daily longer setting few arent hour choos word grown stor giv pro key month help need send anyth own"],
     avPlatforms: ["","galaxy samsung linux abov mac mark window ipad platform devic android filter iphon web run brows card phon browser see use list"],
     both: ["later both today pick sell finish put appvault investor orbyt start show genesis","pitch plan idea project either whil fill form feedback onc stay partner build sal tak horizyn fre mtrx"],
     browseFree: ["","charg brows someon anyth investor using includ between deal feedback optional publish review anyon mov pitch account look through contact cost befor money builder noth see pay fre show orbyt project"],
     build: ["groom guy build dog business writ mak genesis pay","websit help person mtrx futur yourself direct founder doesnt never partner shar contact plan investor tak horizyn keep fre show idea orbyt project"],
-    bundle: ["bundl kitchen per safety","shop checklist together alarm payment fridg business pric omniarmor cost trial inspection location pharmacy temperatur caf restaurant soon includ whil development fill freezer school cyberlogix pro month check day open see fre"],
-    bundleTerms: ["bundl tie kitchen whenever per safety stop contact","quit roll lock shop checklist together alarm cancel payment fridg business pric omniarmor month cost term location set arent whether sign isnt cyberlogix doesnt ask open tim befor sit anyth see orbyt"],
-    checkout: ["","buyer money checkout detail reach goe licenc make pag seller brows card key account never privat sal strip builder buy link appvault own tak horizyn pay mtrx"],
-    classUse: ["project","youth class teacher whol club year genesis view student younger import devic parent computer under fil press publish cant stay download account shar browser open start send plan see own use fre show idea orbyt"],
+    bundle: ["bundl kitchen per safety","shop checklist together alarm payment fridg business omniarmor pric cost trial inspection location pharmacy temperatur caf restaurant soon includ whil development fill freezer school cyberlogix pro month check day open see fre"],
+    bundleTerms: ["bundl tie kitchen whenever per safety stop contact","quit roll lock shop checklist together alarm cancel payment fridg business omniarmor pric month cost term location set arent whether sign isnt cyberlogix doesnt ask tim open befor sit anyth see orbyt"],
+    checkout: ["","buyer money detail checkout reach goe licenc make seller pag brows card key account never privat sal strip builder buy link appvault own tak horizyn pay mtrx"],
+    classUse: ["project","youth class teacher whol club year genesis view student younger import devic parent computer fil under press publish cant stay download account shar browser open start send plan see own use fre show idea orbyt"],
     contact: ["lik behind hold messag happen founder reach contact investor without delet stop person someon list through project orbyt","green loop ring angel kettl team touch club invest talk next public pitch turn privat send sender direct deal reply address join answer brows manag writ doesnt never partner com tim builder"],
-    contactUs: ["speak human partnership support actual touch somebody reach company someon talk email contact person mtrx","arrang customer media offic responsibl social telephon sensor best hold team mail problem number address real quickest mtrxhorizyn hom within invest form reply question pag writ help partner day com builder buy investor use horizyn"],
+    contactUs: ["speak human partnership support actual touch somebody reach company talk email someon contact person mtrx","arrang customer media offic responsibl social telephon sensor hold team best mail problem number address real quickest mtrxhorizyn hom within invest form reply question pag writ help partner day com builder buy investor use horizyn"],
     copy: ["nick steal someon company copy idea put list project","dangerous copi stranger trust onlin somebody honest isnt equity post after stop person keep mtrx show confidential display happy includ remov ownership deal listing join until anyon public cut doesnt shar mak anyth see own tak horizyn orbyt"],
-    cost: ["wonder brother different review fre pitch long put cost investor brows two messag charg pay list orbyt money anyth look project tak builder see show idea","candl skat catch approval backer shop around founder listing feedback refund post business pric someon check lat strong usual write fix full hour within"],
+    cost: ["wonder brother different review pitch fre long put cost investor brows two messag charg pay list orbyt money anyth look project tak builder see show idea","candl skat catch approval backer shop around founder listing refund feedback post business pric someon check lat strong usual write fix full hour within"],
     currency: ["euro","currency charg convert australian canadian pound whatever dollar checkout bank pick pric brows card buyer sal strip builder appvault use tak horizyn pay mtrx list"],
-    deleted: ["accidental history accident delet mistak clear back project plan","forever whol press lose after help browser idea brought restor latest backup bring cloud import anywher choos saf under fil next copy cant pro download com tim send noth use genesis"],
-    eaConfirm: ["cam sign through email","confirmation waitlist confirm access early turn never noth list junk didnt folder spam address press isnt delet until after finish check day com open send link"],
-    eaFree: ["access early later sign join charg cost fre list","mind newsletter catch unsubscrib whenever chang stop money anyth email commit decid click leav pick never day open link pay"],
+    deleted: ["accidental history accident delet mistak clear back project plan","forever whol press lose after help browser idea brought restor latest backup bring cloud import anywher choos fil saf under next cant copy pro download com tim send noth use genesis"],
+    eaConfirm: ["cam sign through email","confirmation waitlist confirm access early turn never noth list junk didnt folder spam address press isnt until delet after finish check day com open send link"],
+    eaFree: ["early access later sign join charg cost fre list","catch money anyth commit decid unsubscrib click leav pick never day open link email pay"],
     early: ["early access sign rankup launch join omniarmor list","tester releas everyth beta daughter hear find youd leav pick cyberlogix day open email"],
-    easy: ["clu walk cod school dog genesis use someon help need anyth idea","complicat tech chrom young chromebook install requir daughter year phon browser email plan project easy begin few thre exampl word computer typ question try lin small tick answer turn writ nam account step first start tim mak noth"],
+    easy: ["clu walk cod school dog genesis use someon help need anyth idea","complicat tech chrom young chromebook install requir daughter year phon browser email plan project easy begin few thre exampl word computer typ question try lin small tick answer turn writ nam account step first tim start mak noth"],
     edit: ["spot typo fix updat chang remov after post later messag hid list pric turn stop nam sal project","spell ther take mistak description spam upload edit down websit version delet send link investor person hidden text quick yourself connect fil until anyon public manag buyer check privat strip befor email"],
-    email: ["number everyon stor email card address saf typ see investor seller sit privat show person keep list project","addy nervous personal random info visitor mail visibl backer public phon look partner shar idea orbyt privacy text total detail becaus reply licenc messag manag someon writ key buyer doesnt never contact"],
+    email: ["number everyon stor email card address saf typ see investor seller sit privat show person keep list project","addy nervous personal random info visitor mail visibl backer public phon look partner shar idea orbyt privacy text total detail becaus reply licenc messag manag writ key someon buyer doesnt never contact"],
     equity: ["land slic startup investment company shar equity tak money mtrx orbyt own idea use","privileg suppos youll percentag owed backer rais someth investor keep list genesis project whatever ownership els mov stay cut never through browser sal mak appvault noth horizyn fre"],
     example: ["idea","suggest stuck school someth help need genesis project annoy easier pal remind houseplant forget week exampl later try small giv start mak plan see own person keep"],
     export: ["print teacher laptop everyon mum bring read week plan brother phon computer mov two without next post send business look shar privat project see partner work genesis use email person","accountant across sister swap switch export cooky forget tablet write devic onlin clear everyth together nobody carry themselv tidy backup"],
     feature: ["featur top pay project","homepag choos person show favourit category search platform description clear filter newest approv nobody pick lin stag find pric buyer nam doesnt help look partner first builder appvault sell investor horizyn mtrx list orbyt"],
-    fee: ["seller tak fee sal buyer appvault pay keep","compar appl besid percentag away cancel charg sell claim minus ownership equity els cut card cost strip open builder noth own horizyn fre mtrx show list orbyt project"],
-    figures: ["look person put use mak money sell investor genesis project orbyt","definit grandad visit revenu wifi chromebook school last nobody websit whether listing without year fridg chang valuation figur profit user invest talk publish doesnt shar sit horizyn mtrx"],
-    fileTypes: ["upload fil big typ","biggest format allow appimag archiv deb dmg exe installer msi pkg refus rpm tar zip apk whatever instead web onc els giv manag buyer check privat befor anyth link sell email own list"],
-    finished: ["happen step last finish after","beta genesis world fill ready button form reach both next buyer partner build through contact sal strip start builder appvault sell investor tak horizyn pay keep fre mtrx show idea orbyt project"],
-    finishedOnly: ["beta half finish prototyp post version need build sell list idea project","literal enough make early someth befor noth work orbyt welcom fil onc stag buyer check appvault see fre show"],
+    fee: ["seller tak fee sal buyer appvault pay keep","compar appl besid percentag away cancel charg sell claim minus ownership equity els cut card cost open strip builder noth own horizyn fre mtrx show list orbyt project"],
+    feeOnTop: ["","best checkout top goe fee pag pric brows card never shar com strip builder own horizyn pay mtrx list"],
+    figures: ["look person put use money mak sell investor genesis project orbyt","definit grandad visit revenu wifi chromebook school last nobody websit whether listing without year chang fridg valuation figur profit user invest talk publish doesnt shar sit horizyn mtrx"],
+    fileTypes: ["upload fil big typ","biggest format allow appimag archiv deb dmg exe installer msi pkg refus rpm tar zip apk whatever instead web onc els giv manag buyer check privat befor anyth link email sell own list"],
+    finished: ["happen step last finish after","beta genesis world fill ready button form reach both next buyer partner build through contact sal start strip builder appvault sell investor tak horizyn pay keep fre mtrx show idea orbyt project"],
+    finishedOnly: ["beta half finish prototyp post version need build sell list idea project","literal enough make early someth befor work noth orbyt welcom fil onc stag buyer check appvault see fre show"],
     firstStep: ["sav next first project idea plan","yesterday final overwhelm task treat begin said worri somewher half down year lose chang subscription writ exampl try step browser start work see"],
-    fit: ["paperwork restaurant temperatur bakery track safety top kid chor freezer anyth fridg run help small check keep need","calibrat canteen childminder died electrician food health holiday mess nursery pharmacist roofer rung staff useful warm sound fami household routin deadlin call fit checklist count development instead alarm hear cyberlogix business access"],
-    form: ["orbyt mtrx","crowdfund fancy groomer market plac littl prototyp form founder talk find someon phon look partner build recommend resell sound conversation offer showcas connect invest investment pick try join lin company back mov business run access brows early someth shar day through contact first open start need money builder"],
+    fit: ["paperwork restaurant temperatur bakery track safety kid top chor freezer anyth fridg run help small check keep need","calibrat canteen childminder died electrician food health holiday mess nursery pharmacist roofer rung staff useful warm sound fami household routin deadlin call fit checklist count development instead alarm hear cyberlogix business access"],
+    form: ["orbyt mtrx","crowdfund fancy groomer market plac littl prototyp form founder talk find phon someon look partner build recommend resell sound conversation offer showcas connect invest investment pick try join lin company back mov business run access brows early someth shar day through contact first open start need money builder"],
     free: ["catch somewher cost anyth genesis use pro fre need pay","export register trust beta sign phon finish first pilot extra grown feedback onc optional publish answer review stay pitch month account help browser ask start befor noth person show idea orbyt project"],
     genesis: ["start mak genesis","daughter idea easy thre exampl try launch spark lin small tick stay turn writ nam account step browser tim need plan fre"],
-    genesisOwn: ["read typ anyon see idea writ mtrx plan own genesis project","automatical steal stranger brother laptop stor charg shar privat investor keep ever few happy leav arent choos ownership word later question equity lin answer stag public cut nam account never browser ask send tak horizyn show list orbyt"],
+    genesisOwn: ["read typ anyon see idea writ plan mtrx own genesis project","automatical steal stranger brother laptop stor charg shar privat investor keep ever unless few leav yourself arent choos ownership word question equity goe lin answer stag public cut nam account never browser ask send noth tak horizyn show orbyt"],
     genesisSell: ["onc sell stag mak build money finish idea genesis","ready quick fill form lin els public seller after buyer nam check through sal strip appvault noth tak horizyn pay mtrx project"],
-    genesisShow: ["investor show plan idea project","front load find finish money person younger guardian quick fill parent reach publish public after never check partner contact builder email keep fre list orbyt"],
+    genesisShow: ["investor show plan idea project","front load find finish money person younger guardian quick fill parent reach publish public after check never partner contact builder email keep fre list orbyt"],
     greet: ["","below fit pilot form typ try without next seller key step help appvault own pay fre show idea genesis project"],
-    hide: ["paus hid week whil down delet tak list project orbyt","invisibl summer forever offlin possibl instead later keep leave hidden press year lose until messag manag turn privat com send link noth email use show"],
-    howMany: ["look person put use mak money sell investor genesis project orbyt","definit grandad visit revenu wifi chromebook school last nobody websit whether listing without year fridg chang figur visitor track newest straight arent count pilot approv today goe sign anyon messag brows manag account doesnt shar contact privat sal first"],
-    howPitch: ["websit put pitch list link idea project","skat submit fancy groomer market approval bakery wher shop plac fill littl prototyp form long founder http guardian short confidential display description box thre parent button under press optional publish lin tick stag pag nam never look ask noth email own use show"],
-    idea: ["walk clu dog cod help idea someon start mak genesis","cool garden organis retir final overwhelm treat begin said worri basical club daughter year subscription never futur easy great direct thre founder launch spark lin small tick stay turn writ nam step partner build browser contact tim plan investor keep"],
+    hide: ["paus hid week whil down delet tak list project orbyt","invisibl summer forever offlin possibl instead later keep leave hidden press year lose until messag manag turn privat com send link email noth use show"],
+    howMany: ["look person put use money mak sell investor genesis project orbyt","definit grandad visit revenu wifi chromebook school last nobody websit whether listing without year chang fridg figur visitor track newest straight arent count pilot approv today sign goe anyon messag brows manag account doesnt shar contact privat sal first"],
+    howPitch: ["websit put pitch list link idea project","skat submit fancy groomer market approval bakery wher shop plac fill littl prototyp form long founder http guardian short confidential display description box thre parent button under press optional publish lin tick stag pag nam look never ask email noth own use show"],
+    idea: ["walk clu dog cod help idea start someon mak genesis","cool garden organis retir final overwhelm treat begin said worri basical club daughter year subscription never futur easy great direct thre founder launch spark lin small tick stay turn writ nam step partner build browser contact tim plan investor keep"],
     invest: ["becom chat rout angel best itself invest company back investor mtrx horizyn put money buy","shareholder possibl launch cyberlogix look shar befor conversation offer instead within investment reply talk real brows day contact start sit builder noth use person orbyt project"],
-    investorCheck: ["investor check orbyt","verifi verify meet scam detail happen spam bank invest real stop contact send person idea introduc succ careful advic proper sender allow tru agre password theyr deal reply whether address goe isnt join els anyon messag public brows manag someth turn doesnt look partner ask com tim"],
+    investorCheck: ["investor check orbyt","verifi verify meet scam detail happen spam bank invest real stop contact send person idea introduc succ careful advic proper sender allow tru agre password theyr deal reply whether address isnt goe join anyon els messag public brows manag someth turn doesnt look partner ask com tim"],
     keep: ["fee cut sal tak sell keep","besid cancel seller after buyer cost appvault mtrx minus exampl payment els charg pric card month strip befor noth own horizyn fre"],
-    key: ["key licenc purchas lose computer download buy stop find pay work person","licens macbook pirat reinstall friend pass round fami mistak wher onlin laptop isnt without post buyer fail valid old end whether try onc payment until subscription month never privat ask com strip tim mak builder send link appvault"],
-    keyShare: ["friend pirat pass round brother key licenc stop giv without copy person use pay","flatmat split ladder fami purchas word both cancel month shar matter valid end around whether fil refund until cant check ask com tim builder appvault work own"],
-    listFee: ["dev solo fee seller month put list","charg someon download anyth els card sal cost strip noth sell own tak horizyn pay fre mtrx"],
+    key: ["key licenc purchas lose computer download buy stop find pay work person","licens macbook pass pirat reinstall friend round fami mistak wher onlin laptop isnt without post buyer fail valid end old whether try onc payment until subscription month never privat ask com tim strip mak builder send link appvault"],
+    keyShare: ["friend pass pirat round brother key licenc stop giv without copy person use pay","flatmat split ladder fami purchas word both cancel month shar old whether els someon check com mak builder buy send link appvault work own fre"],
+    listFee: ["dev solo fee seller month put list","charg download someon anyth els card sal cost strip sell noth own tak horizyn pay fre mtrx"],
     lookFilter: ["fund filter investor look project see money","cofounder sort theyr invest startup investment after need show further narrow abov choos founder feedback onc stag partner contact builder use list"],
-    lostLink: ["edit delet link lose email manag back cant chang find list","mail anywher updat messag after help privat need send project went inbox search mtrxhorizyn used yourself button address anyon public nam com keep orbyt"],
+    lostLink: ["edit delet link lose email manag cant chang back find list","mail anywher updat messag after help privat need send project went inbox search mtrxhorizyn used yourself button address anyon public nam com keep orbyt"],
     made: ["tru legit behind honest company run look","offenc seem team actual laptop real make business contact mtrx independent softwar parent pilot small cyberlogix rankup omniarmor writ sit appvault horizyn orbyt genesis"],
-    many: ["thre put project tim idea plan list","limit post business show spac switch progress plac hour between sav under press pag manag step check day browser privat open start link own use tak orbyt"],
-    moveOn: ["skip apply rid step order singl wher stag exact prototyp button post mov need finish hid spark build next tick befor idea list own project","ahead complet irrelevant jump literal enough task shop half away remov launch chang early someth doesnt feel best lock fit later back stay browser com"],
+    many: ["thre put tim project idea plan list","limit post business show spac switch progress plac hour between sav under press pag manag step check day browser privat open start link own use tak orbyt"],
+    moveOn: ["skip apply rid step order singl wher stag exact prototyp button post mov need finish hid spark build next tick befor idea list own project","ahead complet irrelevant jump literal enough task shop half away remov launch chang early someth doesnt feel lock best fit later back stay browser com"],
     myVault: ["","both find everyth purchas cancel cant licenc download key month privat open buy send link appvault email use fre list"],
     nickname: ["instead under real make nam put list project","pseudonym allow different investor nicknam display form reach typ doesnt never contact builder email use person show"],
-    noInstall: ["","chrom install requir browser need anyth genesis dat internet offlin tablet chromebook laptop sav phon account open start noth work keep fre idea project"],
+    noInstall: ["","chrom install requir browser need anyth genesis dat internet offlin tablet chromebook laptop sav phon account open start work noth keep fre idea project"],
     noJoin: ["login password sign need account mak use genesis anyth","using register requir around look befor email everyon hear join cyberlogix access rankup omniarmor early day open start appvault noth horizyn fre mtrx idea orbyt"],
-    noPay: ["fund through investor charg orbyt brows shar gam buy messag money pay sit someon sell anyth look person project","kickstarter stak kettl crowdfund backer rais basical club bank startup around founder listing copy cost send offer showcas investment between deal feedback optional publish review mov pitch buyer finish partner contact"],
-    noSync: ["edit hous possibl together founder both laptop liv two business plan partner work tim","simultaneous cofounder sync friend different whil between person genesis latest unless import yourself anywher newest under fil press back make turn download browser open send noth tak project"],
+    noPay: ["fund through investor charg orbyt brows shar gam buy messag money sit pay sell someon anyth look person project","kickstarter stak kettl crowdfund backer rais basical club around bank startup founder listing copy cost send offer showcas investment between deal feedback optional publish review mov pitch buyer finish partner contact"],
+    noSync: ["edit hous possibl together founder both laptop liv two business plan partner tim work","simultaneous cofounder sync friend different whil between person genesis latest unless import yourself anywher newest fil under press back make turn download browser open send noth tak project"],
     notGenesis: ["logo design cod websit genesis mak","brand draw program spit video pictur itself writ build work plan either setting word grown question launch spark small tick answer cant turn key doesnt step help through ask start own person horizyn mtrx idea project"],
     notGenesisOk: ["make genesis project","notion used somewher post need show bring yourself fill form public doesnt check shar com befor own person list idea"],
-    offline: ["internet wifi without use genesis work","offlin chromebook school phon need plan connection backup cloud install leav onlin whil sav lose tick answer pag pro writ key step browser ask open noth keep project"],
-    orbytCut: ["land slic percentag investment company shar tak orbyt money mtrx","privileg suppos youll fund owed backer rais startup equity investor keep list idea project different direct between deal feedback optional publish els review mov cut pitch finish partner through contact sal befor appvault noth sell horizyn pay fre show"],
-    orbytName: ["orbyt","crowdfund fancy groomer market plac littl prototyp founder find phon look build cost anyth noth work conversation showcas direct within reply real try company mov messag business access brows cut early partner day through contact first open start money builder buy investor own use person tak horizyn keep mtrx"],
-    orbytText: ["orbyt","crowdfund fancy groomer market plac littl prototyp founder find phon look build cost anyth noth work conversation showcas direct within reply real try company mov messag business access brows cut early partner day through contact first open start money builder buy investor own use person tak horizyn keep mtrx"],
-    own: ["own idea appvault sell use keep mtrx list","mean after shar genesis copi claim confidential display happy includ rul remov cod ownership deal listing hid equity join copy delet els until anyon stay public cut manag doesnt sal tim mak anyth link noth see person tak horizyn show orbyt project"],
-    paid: ["tax requir bank account strip sell sal need seller pay money start befor","mandatory besid paypal connect copy after first receipt vat apply dashboard theyr wrong straight gon minus goe refund fee charg card someth buyer look ask builder own tak horizyn keep mtrx"],
-    payWith: ["accept method paypal saf payment card pay","appl info number bank privat keep separat checkout detail offer reach pag brows never through strip appvault own horizyn mtrx"],
-    pilot: ["real pilot person","robot corner helper setting leav explain straight choos grown typ question answer company pag key never help browser sit send anyth noth own horizyn mtrx idea orbyt genesis"],
-    pitchHelp: ["pitch writ help","short character houseplant forget exact pilot exampl later under lin chang nam doesnt ask start tim plan person keep idea genesis"],
+    offline: ["internet wifi without use genesis work","offlin chromebook school phon need plan connection backup cloud install leav onlin whil sav lose tick answer pro pag writ key step browser ask open noth keep project"],
+    orbytCut: ["land slic percentag investment company shar tak orbyt money mtrx","privileg suppos youll fund owed backer rais startup equity investor keep list idea project different direct between deal feedback optional publish review els mov cut pitch finish partner through contact sal befor appvault sell noth horizyn pay fre show"],
+    orbytName: ["orbyt","crowdfund fancy groomer market plac littl prototyp founder find phon look build cost anyth work noth conversation showcas direct within reply real try company mov messag business access cut brows early partner day through contact first open start money builder buy investor own use person tak horizyn keep mtrx"],
+    orbytText: ["orbyt","crowdfund fancy groomer market plac littl prototyp founder find phon look build cost anyth work noth conversation showcas direct within reply real try company mov messag business access cut brows early partner day through contact first open start money builder buy investor own use person tak horizyn keep mtrx"],
+    own: ["own idea appvault sell use keep mtrx list","mean after shar genesis copi claim confidential display happy includ rul remov cod ownership deal listing hid equity join until copy delet anyon els stay public cut manag doesnt sal tim mak anyth link noth see person tak horizyn show orbyt project"],
+    paid: ["tax requir bank account strip sell sal need seller pay money start befor","mandatory besid paypal connect copy after first receipt vat apply dashboard theyr wrong straight gon minus refund goe fee charg someth card buyer look ask builder own tak horizyn keep mtrx"],
+    payWith: ["accept method paypal saf payment card pay","appl info number bank privat keep separat detail offer checkout reach pag brows never through strip appvault own horizyn mtrx"],
+    pilot: ["real pilot person","robot corner helper setting leav explain straight choos grown typ question answer company pag key help never browser sit send anyth noth own horizyn mtrx idea orbyt genesis"],
+    pitchHelp: ["pitch writ help","short character houseplant forget exact pilot exampl later under lin chang nam doesnt ask tim start plan person keep idea genesis"],
     platforms: ["android iphon computer chor run rankup phon work sit","aged english nightmar product sorry everywher hous singl soon wonder basical becaus around honest stor alarm theyll dat non tablet install arent development today hear access early doesnt day browser first com open appvault noth horizyn mtrx orbyt genesis"],
     pocket: ["chor android hous iphon rankup kid dad computer phon run anyth help work sit","earn grandson lazy teenager housework aged english nightmar pocket product round sorry wont argu dish everywher photo proof record screen child tap owed set development approv grown hear access early day open money keep show"],
-    privacy: ["advertiser flog information spammer data wait saf anyon join email sell shar sit list","personal ever cooky track legit spam address sign year company plan horizyn keep mtrx show ads privacy visitor read devic leav showcas straight littl pilot choos word reply goe answer messag stay pag public key account"],
-    proCancel: ["pro cancel end stop subscription genesis pay","anytim bail grab penalty unsubscrib button payment without next month plan part itself last under until chang stay pag manag turn key browser first strip open tim email own fre"],
+    privacy: ["advertiser flog information spammer data wait saf anyon join email sell shar sit list","personal ever cooky track legit spam address sign year company plan horizyn keep mtrx show ads privacy visitor read devic leav showcas straight littl pilot choos word reply goe answer messag stay public pag key account"],
+    proCancel: ["pro cancel end stop subscription genesis pay","anytim bail grab penalty unsubscrib button without payment next month plan part itself last under until chang stay pag manag turn key browser first tim open strip email own fre"],
     proPrice: ["year pro whol per pric","annual cheaper month cost genesis itself grown cancel optional tim see pay fre"],
-    proRefund: ["refund pro","back money genesis hand law mtrxhorizyn touch full happen straight away hom end button last address cancel payment next until make subscription pag manag stop help through com strip tim noth email tak pay"],
-    proRenew: ["renew automatical pro month","manual itself payment until subscription charg card stop cost need money keep genesis take end last cancel year stay pag manag strip open tim noth plan own pay fre"],
-    proVs: ["professional catch worth pro mean developer somewher fiv cost explain genesis fre month per anyth need use giv isnt money pay pric build","credit bail grab penalty differenc ever export register trust used everyth iphon beta exact down honest four longer plus tidy backup cloud import week websit word extra"],
+    proRefund: ["refund pro","back money genesis hand law mtrxhorizyn touch full happen straight away end hom button last address cancel payment next until make subscription pag manag stop help through com tim strip email noth tak pay"],
+    proRenew: ["renew automatical pro month","manual itself payment until subscription charg card stop cost need money keep genesis take end last cancel year stay pag manag tim open strip noth plan own pay fre"],
+    proVs: ["professional catch worth pro mean developer somewher fiv cost explain genesis month fre per anyth need use giv isnt money pay pric build","credit bail grab penalty differenc ever export register trust used everyth iphon beta exact down honest four longer plus tidy backup cloud import week websit word extra"],
     projects: ["sav next first project idea plan","yesterday final overwhelm task treat begin said worri somewher half down year lose chang subscription writ exampl try pag browser start work see keep show genesis"],
-    promise: ["use mak money sell genesis person project","guarante definit grandad revenu wifi chromebook school investment last websit whether without year fridg chang make push promis touch description clear newest nobody listing pick lin anyon cant brows nam doesnt help look partner first investor horizyn mtrx show orbyt"],
+    promise: ["use money mak sell genesis person project","guarante definit grandad revenu wifi chromebook school investment last websit whether without year chang fridg make push promis touch description clear newest nobody listing pick lin cant anyon brows nam doesnt help look partner first investor horizyn mtrx show orbyt"],
     public: ["nick steal someon company copy idea put list project","dangerous copi stranger trust onlin somebody honest isnt equity post after stop person keep mtrx show confidential display happy includ remov ownership deal listing join until anyon public cut doesnt shar mak anyth see own tak horizyn orbyt"],
-    refund: ["refund job mistak back order buy money doesnt someon buyer phon work","policy crash owed click problem said sort talk cancel open support dashboard wrong rul remov gon purchas answer licenc seller someth key stop first ask com strip builder link appvault horizyn mtrx"],
+    refund: ["refund job mistak back order buy money doesnt someon buyer phon work","policy crash owed click problem said sort talk cancel open support dashboard wrong rul remov gon purchas answer licenc seller someth key stop ask first com strip builder link appvault horizyn mtrx"],
     reinstall: ["developer updat bring version buy pay","twic releas extra both find charg after cost newest approv computer cant licenc download key privat open send link appvault email use fre list"],
-    remove: ["down tak project","forever delet list orbyt instead press hid lose until manag privat send link noth email show"],
-    resend: ["ladder reinstall laptop word anywher download find lose computer buy cant link key licenc email never pay","didnt macbook wher purchas back buyer help send appvault cam folder password used spam typ subscription account check privat need noth use"],
-    reviewAbout: ["reckon wast review pitch dollar mat long post money cost","worth till servic approval feedback refund pric befor need show list strong usual write agre fix full checkout hour ready within grown whether goe isnt optional payment publish without next cant subscription writ nam step day through privat first strip"],
-    reviewTime: ["review back pitch","fast long promis usual full hour within extra later feedback refund optional publish day first befor tak pay fre show project"],
-    reviewWho: ["human read review pitch real writ person","follow instruction automatic servic agre checkout rul instead extra grown goe feedback optional publish cant nam check first befor send email horizyn pay fre mtrx show idea project"],
-    risky: ["nick whol saf put someon idea privat plan show investor project","world dangerous copi visibl everyon steal stranger trust onlin somebody instead honest isnt company copy business risky confidential happy includ ownership listing reach hid equity delet anyon stay public cut manag never look shar contact tim builder anyth link"],
-    safe: ["virus scam saf steal check post card someon download idea","malwar wreck guarante info nick legit number somebody spam whol investment isnt business stop privat send calm fully sha inbox test promis take agre wrong checkout detail happy rul edit down gon choos purchas deal reply whether listing reach fil"],
-    sales: ["","payout dashboard minus payment fee card manag privat sal strip open link sell see keep show"],
-    saved: ["tab clos los history wip clear cooky everyth data forget write sav happen delet stor plan browser lose project genesis","incognito refresh remember shut tomorrow automatic accident automatical yesterday tablet somewher half laptop computer press next backup cloud devic anywher arent under copy until stay pro download account privat com"],
-    scam: ["featur normal number sort guy cod fee someon messag ask account through list pay orbyt","blok boost upfront meet card money investor project careful advic proper sender wont mtrxhorizyn agre password worri detail becaus bank address anyon mov manag turn doesnt never check help contact privat com tim befor builder"],
-    sell: ["mac requir sell beta strip finish account someth need start befor plan genesis","programm spar mandatory window student dollar offer iphon away make seller step work category platform quick description upload connect direct web lin giv pag pric public manag after buyer month nam never check privat sal tim link"],
+    remove: ["down tak project","forever delet list orbyt instead press hid lose until manag privat send link email noth show"],
+    resend: ["ladder reinstall laptop word anywher download find lose computer cant buy link key licenc email never pay","didnt macbook wher purchas back buyer help send appvault cam folder password used spam typ subscription account check privat need noth use"],
+    reviewAbout: ["reckon wast review pitch dollar mat long post money cost","worth till servic approval refund feedback pric befor need show list strong usual write agre fix full checkout hour ready within grown whether isnt without goe optional payment publish next cant subscription writ nam step day through privat first strip"],
+    reviewTime: ["review back pitch","fast long promis usual full hour within extra later refund feedback optional publish day first befor tak pay fre show project"],
+    reviewWho: ["human read review pitch real writ person","follow instruction automatic servic agre rul checkout instead extra grown feedback goe optional publish cant nam check first befor send email horizyn pay fre mtrx show idea project"],
+    risky: ["nick whol saf put someon idea privat plan show investor project","world dangerous copi visibl everyon steal stranger trust onlin somebody instead honest isnt company copy business risky confidential happy includ ownership listing reach hid equity delet anyon stay public cut manag look never shar contact tim builder anyth link"],
+    safe: ["virus scam saf steal check post card download someon idea","malwar wreck guarante info nick legit number somebody spam whol investment isnt business stop privat send calm fully sha inbox test promis take agre happy wrong detail rul checkout edit down gon choos purchas deal reply whether fil listing reach"],
+    sales: ["","payout dashboard minus payment fee manag card privat sal open strip link sell see keep show"],
+    saved: ["tab clos los history wip clear cooky everyth data forget write sav happen delet stor plan browser lose project genesis","incognito refresh remember shut tomorrow automatic accident automatical yesterday tablet somewher half laptop computer press next backup cloud devic anywher arent under until copy stay pro download account privat com"],
+    scam: ["featur normal number sort guy cod fee someon messag ask account through list pay orbyt","blok boost upfront meet card money investor project careful advic proper sender wont mtrxhorizyn agre password worri detail becaus bank address anyon mov manag turn doesnt check help never contact privat com tim befor builder"],
+    sell: ["mac requir sell beta strip finish account someth need start befor plan genesis","programm spar mandatory window student dollar offer iphon away make seller step work category platform quick description upload connect direct web lin giv public pag pric manag after buyer month nam check never privat sal tim link"],
     setPrice: ["currency euro set pric charg away month giv fre","cheapest giveaway maximum decid possibl choos later chang seller noth keep mtrx list australian canadian pound dollar pick manag check privat sal tim befor link sell own tak horizyn show"],
     shares: ["shar through buy sit orbyt project","fund rais startup money sell investor outsid advic part proper offer investment between deal isnt payment cant cut partner contact builder noth tak horizyn mtrx show"],
     skip: ["skip apply rid step order singl wher stag exact button mov hid spark next tick befor finish need own idea","ahead complet irrelevant jump task shop away remov launch chang doesnt build through first plan hidden fit under press back stay browser com tim project"],
     sparkStage: ["","point spark stag solv sentenc problem nobody talk pick question launch small els nam step check build day first start plan use person idea genesis project"],
     sparkWhat: ["spark today","daily mean streak question answer flow lin small stag writ nam day first keep idea genesis project"],
-    stage: ["prototyp post need build finish idea list project","literal enough half early someth noth work orbyt clear filter pick launch stag look partner first investor show"],
+    stage: ["prototyp post need build finish idea list project","literal enough half early someth work noth orbyt clear filter pick launch stag look partner first investor show"],
     start: ["walk clu begin dog cod help idea someon genesis","garden organis retir final overwhelm treat said worri basical club explain year subscription never first start easy thre exampl try launch spark lin small tick stay turn writ nam account step browser tim need plan fre project"],
     steps: ["step","total whol long back stag plan list job different fit order exampl hid try launch spark small tick build start own idea"],
-    story: ["chart confus seem child random sensor softwar restaurant chor company exact mak kid fridg business run sit horizyn mtrx","husband kind connection behind scam fami great sentenc legit explain plac startup websit between real cyberlogix important slip family matter household routin deadlin call checklist together count freezer hom top safety"],
-    subscription: ["cancel month subscription charg end card buy sell befor need keep","anymor cancell shift swap tidy whenever away sign after buyer stop plan subscriber subscrib last whether payment until licenc pric key through ask strip tim appvault work tak horizyn pay fre mtrx"],
-    summary: ["exact sit orbyt genesis","sentenc short legit explain plac today spark lose answer help appvault horizyn keep mtrx enquiry bottom family quickest unless category search streak enough platform quick theyr everyth filter showcas development direct hom ready thre web invest minus exampl extra reply hear goe press feedback question try"],
-    support: ["broken crash talk help buy contact keep","maker planner whoever pocket wont developer problem order reach someon doesnt build open work support dashboard fix wrong rul remov gon refund answer cant licenc make run pag seller someth key first ask com strip builder link appvault email horizyn mtrx"],
-    talkFirst: ["build first","better user down talk writ after person idea lay simplest decid sentenc problem wrong deal goe real version try spark step day browser ask start befor mak anyth plan fre genesis"],
+    story: ["chart confus seem child random sensor softwar restaurant chor company exact mak kid fridg business run sit horizyn mtrx","husband kind connection behind scam fami great sentenc legit explain plac startup websit between real cyberlogix important matter slip family household routin deadlin call checklist together count freezer hom top safety"],
+    subscription: ["cancel month subscription charg end card buy sell befor need keep","anymor cancell shift swap tidy whenever away sign after buyer stop plan subscriber subscrib last whether payment until licenc pric key through ask tim strip appvault work tak horizyn pay fre mtrx"],
+    summary: ["exact sit orbyt genesis","sentenc short legit explain plac today spark lose answer help appvault horizyn keep mtrx enquiry bottom family quickest category search streak unless enough platform quick theyr everyth filter showcas development direct hom ready thre web invest minus exampl extra reply hear press feedback question try goe"],
+    support: ["broken crash talk help buy contact keep","maker planner whoever pocket wont developer problem order reach someon doesnt build open work support dashboard fix wrong rul remov gon refund answer cant licenc make run seller pag someth key ask first com strip builder link appvault email horizyn mtrx"],
+    talkFirst: ["build first","better user down talk writ after person idea lay simplest decid sentenc problem wrong deal real version try goe spark step day browser ask start befor mak anyth plan fre genesis"],
     threeTools: ["","tool thre turn after finish step partner sal start builder buy appvault sell plan investor tak horizyn fre mtrx show idea orbyt genesis project"],
-    time: ["long tak","till normal visibl approval hour post list minut usual full few fill within extra goe refund onc optional review public pitch check day com email horizyn mtrx show project"],
+    time: ["long tak","till normal visibl approval hour post list minut usual full few fill within extra refund goe onc optional review public pitch check day com email horizyn mtrx show project"],
     tips: ["short pitch writ help look mak see person list project","buddy draft interest stand study student bakery nobody listing find investor demo learnt notic plain scroll understand youv progress far description filter newest honest founder talk both pick version feedback onc optional publish lin review stag giv pag someon nam"],
-    tooOld: ["","upper permission age break guardian limit old parent nobody small tick anyon stay seller brows after buyer account step start tim mak sit use show idea genesis project"],
+    tooOld: ["","upper permission age break guardian limit old parent nobody small tick anyon stay seller brows after buyer account step tim start sit mak use show idea genesis project"],
     unsub: ["","mind newsletter unsubscrib whenever later sign chang access early stop email list bottom privacy mail click read button address delet pag link work own tak"],
-    untick: ["step tick","unclick undo accidental accident skip back need untick tap lock progress mistak box straight updat both stay browser com open noth work project"],
+    untick: ["step tick","unclick undo accidental accident skip back need untick tap lock progress mistak box straight updat both stay browser com open work noth project"],
     updates: ["developer updat bring version buy pay","twic releas extra charg after cost alway subscrib whenever whil newest approv last purchas fil licenc download month check first tim builder send link appvault keep"],
     versus: ["differenc between gam appvault orbyt sell","orbit different copy charg through person els mov buyer finish sal strip money noth use tak horizyn pay keep fre mtrx show project"],
-    what: ["buy","away appvault differ plus claim web minus ownership equity els fee licenc make run pric brows cut card download key finish month never partner sal strip tim sit builder link noth sell investor own tak horizyn keep fre mtrx show orbyt project"],
-    when: ["cash arriv somebody long bank sal money after pay seller see buy account","payout paypal week connect reach copy until someon first strip befor sell schedul hold dashboard straight minus goe fee card manag never open send link own horizyn keep mtrx show"],
+    what: ["buy","away appvault differ plus claim web minus ownership equity els fee licenc make run cut pric brows card download key finish month never partner sal tim strip sit builder link sell noth investor own tak horizyn keep fre mtrx show orbyt project"],
+    when: ["cash arriv somebody long bank sal money after pay seller see buy account","payout paypal week connect reach until copy someon first strip befor sell schedul hold dashboard straight minus goe fee manag card never open send link own horizyn keep mtrx show"],
   };
   // </pilot-words>
   // Each page's word lists, scored: {id: {stem: weight}} and how telling each stem is (fewer answers, more telling).

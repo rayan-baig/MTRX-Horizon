@@ -816,7 +816,8 @@ def test_pilot_asks_which_you_mean_on_a_phone_and_each_button_answers(site, brow
         # 1.42.0: big enough to tap.
         assert box["height"] >= 44, box
     page.click('.pilot-choices .pilot-choice:has-text("Can an app be shared?")')
-    page.wait_for_function("() => document.querySelector('.pilot-log').innerText.includes('Each purchase gets its own licence key')")
+    # 1.42.1: asked by a buyer (their monthly app), the answer is written to the buyer.
+    page.wait_for_function("() => document.querySelector('.pilot-log').innerText.includes('its own licence key, so please don\\'t share yours')")
     # The choice row was for the chooser only: gone once it's answered.
     assert page.query_selector(".pilot-choices") is None
     assert away == [], away
@@ -1002,4 +1003,73 @@ def test_home_computer_hero_says_the_whole_bridge(site, browser):
     lede = page.inner_text(".lede")
     assert "what matters: an idea, a fridge, a deadline, the chores." in lede, lede
     assert "ideas, fridges" not in lede and lede.count("fridge") == 1
+    context.close()
+
+
+def _ask_pilot(page, words):
+    """Types a question into Pilot's panel and returns the new answer's text,
+    once it's there (no AI key: the site's own answers)."""
+    before = page.locator(".pilot-from-pilot").count()
+    page.fill(".pilot-panel textarea", words)
+    page.press(".pilot-panel textarea", "Enter")
+    page.wait_for_function(f"() => document.querySelectorAll('.pilot-from-pilot').length > {before}")
+    return page.locator(".pilot-from-pilot").last.inner_text()
+
+
+def test_pilot_on_home_answers_stop_emails_and_what_do_you_do_as_a_whole(site, browser):
+    """1.42.1 (round-21 review): on a phone, "I keep getting your launch
+    updates and want them gone" got "No. MTRX Horizyn never takes equity",
+    and a grandparent's "what is it you lot actually do" got RankUp alone.
+    The first is the unsubscribe answer; the second is the company as a
+    whole: its one idea and its three groups."""
+    context = _phone(browser)
+    page = context.new_page()
+    page.goto(f"{site}/", wait_until="load")
+    page.wait_for_function("() => document.documentElement.classList.contains('pilot-on')")
+    page.evaluate("() => window.Pilot.open()")
+    page.wait_for_selector(".pilot-panel textarea")
+    off = _ask_pilot(page, "I keep getting your launch updates and want them gone, where's the off switch")
+    assert "unsubscribe link" in off and "equity" not in off, off
+    whole = _ask_pilot(page, "my grandson keeps going on about this mtrx thing, in plain english what is it you lot actually do")
+    assert "keeps people on top of what matters" in whole, whole
+    for group in ("For builders", "For businesses", "For families"):
+        assert group in whole, (group, whole)
+    context.close()
+
+
+@pytest.mark.parametrize("width", [320, 375, 414])
+def test_home_header_buttons_are_44px_on_a_phone(site, browser, width):
+    """1.42.1: What's new and Menu were 40 x 40 on a phone; now 44 x 44 at least, and the bar still fits."""
+    context = browser.new_context(viewport={"width": width, "height": 740}, is_mobile=True, has_touch=True)
+    page = context.new_page()
+    page.goto(f"{site}/", wait_until="load")
+    _settled(page)
+    for selector in (".bell", ".menu-btn"):
+        box = _box(page, selector)
+        assert box["width"] >= 44 and box["height"] >= 44, (selector, box)
+        assert box["right"] <= width, (selector, box)
+    assert page.evaluate("() => document.documentElement.scrollWidth") <= width
+    context.close()
+
+
+@pytest.mark.parametrize("size", [(320, 640), (375, 667), (768, 1024), (1280, 800)])
+def test_orbyt_our_apps_keeps_about_its_real_height_before_it_is_drawn(site, browser, size):
+    """1.42.1: Orbyt's apps were kept 900px of room before they were drawn,
+    but folded on a phone they're about 240px, so the page shrank by about
+    660px while scrolling. The room kept is now about their height at each
+    width: scrolling to them changes the page's height by little."""
+    width, height = size
+    context = browser.new_context(viewport={"width": width, "height": height}, is_mobile=width < 800, has_touch=width < 800)
+    page = context.new_page()
+    page.goto(f"{site}/orbyt", wait_until="load")
+    _settled(page)
+    if not page.query_selector("section.v-catalog#our-apps"):
+        context.close()
+        pytest.skip("no apps listed on this site")
+    before = page.evaluate("() => document.documentElement.scrollHeight")
+    page.evaluate("() => document.getElementById('our-apps').scrollIntoView()")
+    page.wait_for_function("() => document.getElementById('our-apps').querySelector('.v-catalog-head').getBoundingClientRect().height > 0")
+    after = page.evaluate("() => document.documentElement.scrollHeight")
+    real = page.evaluate("() => document.getElementById('our-apps').getBoundingClientRect().height")
+    assert abs(before - after) <= 60, (size, before, after, real)
     context.close()

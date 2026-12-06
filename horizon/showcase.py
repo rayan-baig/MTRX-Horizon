@@ -109,6 +109,10 @@ BAD_LINK = "The link must be a full https:// address, such as https://example.co
 WRONG_LINK = "That manage link isn't right, or the listing has been deleted."
 RECEIVED = ("Thanks. Your listing is waiting for a quick check, and we've emailed you a private link to edit, "
             "hide or delete it. It goes public once it's approved.")
+# 1.42.1: the same project sent twice from the same email while the first is still waiting.
+ALREADY_WAITING = ("That project is already waiting for a check, sent from this email, so nothing new was listed. "
+                   "Its private manage link is in the email we sent when you first published it: use it to edit, "
+                   "hide or delete it.")
 MAIL_FAILED = ("We couldn't send the email with your private manage link just now, so nothing was published. "
                "Please try again later.")
 CONTACT_SENT = "Sent. The builder gets your message by email and can reply to you directly."
@@ -445,6 +449,16 @@ def publish(who: str, body: dict) -> tuple[int, dict]:
         return 429, {"error": BUSY}
     _allow("showcase_publish", who)
     _allow("showcase_publish_day", who)
+    # 1.42.1: sent twice (a double press, or again later): one listing, not
+    # two. The same name from the same email, still waiting, is the one
+    # already there; no second listing and no second email.
+    with db.connect() as conn:
+        twice = conn.execute(
+            "SELECT 1 FROM showcase_listings WHERE status = 'pending' "
+            "AND lower(trim(email)) = lower(?) AND lower(trim(name)) = lower(?) LIMIT 1",
+            (row["email"].strip(), row["name"].strip())).fetchone()
+    if twice:
+        return 200, {"ok": True, "duplicate": True, "message": ALREADY_WAITING}
     now = time.time()
     listing_id = secrets.token_urlsafe(9)
     with db.connect() as conn:

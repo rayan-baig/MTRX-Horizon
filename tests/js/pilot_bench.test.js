@@ -334,7 +334,12 @@ test("1.40.0: AppVault updates and sharing, from what the code does", () => {
   assert.match(a("do updates cost extra"), /^\*\*No: new versions don't cost extra\.\*\*/);
   const share = a("can i give my licence key to my brother");
   assert.ok(has(share, "keyShare"));
-  assert.match(share, /\/appvault#licence-api/);
+  // 1.42.1: a buyer is answered as a buyer (don't share yours); the builder's licence check is for a seller.
+  assert.match(share, /^\*\*No: each purchase has its own licence key, so please don't share yours\.\*\*/);
+  assert.doesNotMatch(share, /licence-api|Your app can ask/);
+  const seller = a("how do i stop people sharing my app");
+  assert.ok(has(seller, "keyShare"));
+  assert.match(seller, /\/appvault#licence-api/);
   assert.ok(has(a("i bought an app but cant find it"), "resend"));
 });
 
@@ -597,4 +602,103 @@ test("1.42.0: one plain word in quotes is that word, and the catch, spam and a b
   assert.ok(has(PAGES["/appvault"]("the mail with my My AppVault link never arrived"), "resend"));
   assert.ok(has(PAGES["/appvault"]("buying needs registration?"), "avAccount"));
   assert.ok(has(PAGES["/orbyt"]("can I message a builder directly"), "contact"));
+});
+
+// ---------------------------------------------------------------- 1.42.1: the round-21 review
+test("1.42.1: stopping the emails or updates is the unsubscribe answer, never the equity answer", () => {
+  for (const [p, q] of [["/", "I keep getting your launch updates and want them gone, where's the off switch"],
+    ["/", "how do i stop your emails"], ["/", "too many emails from you, how do i get rid of them"], ["/", "please take me off your mailing list"],
+    ["/", "i dont want these updates any more, how do i turn them off"], ["/genesis", "where's the off switch for your launch emails"],
+    ["/orbyt", "i keep getting your updates, make them stop"]]) {
+    const text = PAGES[p](q);
+    assert.ok(has(text, "unsub"), `${p} "${q}": ${text.slice(0, 80)}`);
+    assert.ok(!has(text, "equity"), `${p} "${q}"`);
+    assert.doesNotMatch(text, /^\*\*No\b/, `${p} "${q}"`);
+  }
+  // A how/where question gets no Yes in front; "can I unsubscribe?" keeps it.
+  assert.match(PAGES["/"]("I keep getting your launch updates and want them gone, where's the off switch"), /^\*\*Every early access email has a one-click unsubscribe link\*\*/);
+  assert.match(PAGES["/"]("can i unsubscribe"), /^\*\*Yes: every early access email/);
+  // "I keep getting" isn't keeping money; keeping money still is.
+  assert.ok(has(PAGES["/"]("do i keep everything i make"), "equity"));
+  // A monthly app is still cancelled, not unsubscribed from emails.
+  assert.ok(!has(PAGES["/appvault"]("how do i unsubscribe from an app"), "unsub"));
+});
+
+test("1.42.1: an idea that isn't software never gets the AppVault sell answer, but 'any idea, not only apps'", () => {
+  for (const [p, q] of [["/genesis", "i want to sell sourdough at the farmers market on saturdays, can genesis help me plan that out"],
+    ["/genesis", "can genesis help me plan selling candles at craft fairs"], ["/genesis", "i do dog walking, could genesis help me plan growing it"],
+    ["/genesis", "i bake cakes and want to sell them from a stall, will this help"], ["/genesis", "could i use this to plan a coffee van business"],
+    ["/", "can genesis help me plan my cake stall"], ["/orbyt", "can genesis help me plan selling jam at the village market"]]) {
+    const text = PAGES[p](q);
+    assert.ok(has(text, "anyIdea"), `${p} "${q}": ${text.slice(0, 80)}`);
+    assert.doesNotMatch(text, /sell it on AppVault|Sell your app/, `${p} "${q}"`);
+  }
+  // Software still goes to AppVault.
+  assert.match(PAGES["/genesis"]("i made a game, where can i sell it"), /sell it on AppVault/);
+  assert.match(PAGES["/genesis"]("can i sell my app when its finished"), /AppVault/);
+});
+
+test("1.42.1: a broad 'what do you do' on Home is the company overview, never one app", () => {
+  for (const q of ["my grandson keeps going on about this mtrx thing, in plain english what is it you lot actually do",
+    "what is it you lot actually do", "what do you do", "so what do you lot do then", "what is this company", "what's all this",
+    "what's this all about?", "what does your company actually make", "what kind of company is this", "what is mtrx horizyn",
+    "my nan wants to know what mtrx is", "can you explain what you lot do", "i dont get what this company does",
+    "hi, what is it that you do exactly", "what are you lot about"]) {
+    const text = PAGES["/"](q);
+    assert.ok(has(text, "story"), `"${q}": ${text.slice(0, 80)}`);
+    for (const group of ["For builders", "For businesses", "For families"]) assert.ok(text.includes(group), `"${q}" ${group}`);
+  }
+  // Not a question about something else that starts the same way.
+  assert.ok(has(PAGES["/"]("what do you do with my data"), "privacy"));
+  assert.ok(!has(PAGES["/"]("what does rankup do"), "story"));
+});
+
+test("1.42.1: Genesis's privacy answer has no Orbyt 'it's public' paragraph", () => {
+  for (const q of ["does the ai in genesis read my idea and could someone steal it", "is my idea private", "could someone steal my idea",
+    "can mtrx see my ideas, and could anyone copy them"]) {
+    const text = PAGES["/genesis"](q);
+    assert.ok(has(text, "genesisOwn"), `"${q}": ${text.slice(0, 80)}`);
+    assert.doesNotMatch(text, /It's public|share only what you're happy for anyone to see|Listings are public: anyone can see them/, `"${q}"`);
+    assert.match(text, /MTRX Horizyn never sees it/, `"${q}"`);
+  }
+});
+
+test("1.42.1: two apps compared are both described", () => {
+  for (const q of ["whats the difference between cyberlogix and omniarmor, one line each pls", "difference between CyberLogix and OmniArmor",
+    "cyberlogix vs omniarmor", "how is rankup different from cyberlogix"]) {
+    const text = PAGES["/"](q);
+    const named = ["CyberLogix AI", "OmniArmor.ai", "RankUp"].filter((n) => text.includes(`**${n}:**`));
+    assert.equal(named.length, 2, `"${q}": ${text.slice(0, 120)}`);
+  }
+  assert.match(PAGES["/"]("difference between CyberLogix and OmniArmor"), /^\*\*CyberLogix AI:\*\*[\s\S]*\n\n\*\*OmniArmor\.ai:\*\*/);
+});
+
+test("1.42.1: must I finish one stage before another is 'No: move on when it feels right', never 'Every step done?'", () => {
+  for (const q of ["must i finish spark before i can open plan", "do i have to finish plan before build",
+    "must i complete the spark stage before moving to plan", "do i need to complete all the steps in plan before i start build",
+    "am i supposed to finish spark before plan", "is the build stage locked until i finish plan"]) {
+    const text = PAGES["/genesis"](q);
+    assert.ok(has(text, "moveOn"), `"${q}": ${text.slice(0, 80)}`);
+    assert.ok(!has(text, "finished"), `"${q}"`);
+  }
+  assert.match(PAGES["/genesis"]("must i finish spark before i can open plan"), /^\*\*No: move on when it feels right\.\*\*/);
+  // Every step really done is still well done; "what should I do before launch?" isn't a locked stage.
+  assert.ok(has(PAGES["/genesis"]("i've finished every step, now what"), "finished"));
+  assert.ok(!has(PAGES["/genesis"]("what should i do before launch"), "moveOn"));
+});
+
+test("1.42.1: a buyer's money and key questions are answered to the buyer", () => {
+  const a = PAGES["/appvault"];
+  for (const q of ["im a buyer, does the 5% get added on top of the price i pay", "does the 5% fee get added to what i pay",
+    "as a buyer is there an extra 5% at checkout", "will i be charged the 5 percent on top of the price"]) {
+    assert.match(a(q), /^\*\*No: you pay the listed price\.\*\*/, q);
+  }
+  assert.match(a("as a seller, is the 5% added on top of my price"), /^\*\*No: buyers pay the price you set\.\*\*/);
+  assert.doesNotMatch(a("is the 5% taken from the price or added on top"), /^\*\*(Yes|No)\b/);
+  for (const q of ["me and my flatmate want to split one copy of word ladder, can we both use the same key",
+    "im a buyer, can i share my key with my brother", "can i give my licence key to a friend"]) {
+    const text = a(q);
+    assert.match(text, /each purchase has its own licence key, so please don't share yours/i, q);
+    assert.doesNotMatch(text, /Your app can ask|licence-api/, q);
+  }
 });
