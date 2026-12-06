@@ -1,0 +1,89 @@
+# Pilot paraphrase benchmark: a third TUNING set (1.37.0), mostly yes/no wordings and negations, written after the second held-out count, without looking at the held-out set.
+# page | question | want | polarity
+/ | isn't everything here free | costHome|genesisFree | Yes
+/ | do i not need to pay anything | costHome|genesisFree | No
+/ | is there a catch with it being free | costHome|genesisFree |
+/ | you don't sell my data do you | privacy | No
+/ | do you sell my information | privacy | No
+/ | will you ever show me ads | privacy | No
+/ | do i need to sign up for anything | account | No
+/ | is an account required | account | No
+/ | can my 12 year old use this | homeAge | Yes
+/ | is rankup available yet | app | No
+/ | is cyberlogix finished | app | No
+/ | has omniarmor launched | app | No
+/ | can i buy rankup today | app|appPrice | No
+/ | does mtrx want a share of my idea | equity|ownIdea | No
+/ | will you own my idea if i use genesis | ownIdea|equity|genesisOwn | No
+/ | can you take my idea | ownIdea|genesisOwn | No
+/ | is pilot a real person | pilot |
+/ | are you a robot | pilot |
+/ | can i put money into mtrx | invest |
+/ | where can i see the apps you're making | ready|app|story |
+/genesis | can you see what i type | genesisOwn | No
+/genesis | does anyone at mtrx read my ideas | genesisOwn | No
+/genesis | will my projects still be here tomorrow | saved | Yes
+/genesis | do i lose everything if i close the tab | saved | No
+/genesis | can i use genesis on my phone and my laptop | export |
+/genesis | is genesis free to use | genesisFree|pro | Yes
+/genesis | do i need pro | pro|genesisFree|proVs | No
+/genesis | what does pro add | pro|proVs |
+/genesis | how do i cancel genesis pro | proCancel |
+/genesis | can i hide a step | skip | Yes
+/genesis | do i have to do every step | skip | No
+/genesis | can i skip the steps i don't need | skip | Yes
+/genesis | can i get a deleted project back | deleted |
+/genesis | can genesis make my app for me | notGenesis|build | No
+/genesis | will genesis write the code | notGenesis|build | No
+/genesis | can genesis design my logo | notGenesis | No
+/genesis | how many steps are there | steps |
+/genesis | what happens when i finish every step | finished |
+/genesis | what's the spark | sparkWhat|spark |
+/genesis | where are my saved projects | projects |
+/genesis | can i show my idea to investors | genesisShow |
+/genesis | can i sell my idea here | genesisSell |
+/genesis | how do i move my projects to a new computer | export |
+/genesis | does clearing my browser delete my projects | saved | Yes
+/genesis | what should i do first | next |
+/genesis | is there a limit on ai answers | askLimit |
+/orbyt | is orbyt free | cost|orbytCut |
+/orbyt | can i be on orbyt if i'm 15 | age | No
+/orbyt | do i need to be 18 | age | Yes
+/orbyt | can investors buy shares on orbyt | shares | No
+/orbyt | can i sell shares in my startup here | shares | No
+/orbyt | does orbyt take a cut | orbytCut|cost | No
+/orbyt | will someone steal my idea if i post it | safe|ownIdea |
+/orbyt | can i edit my listing after it's live | edit | Yes
+/orbyt | can i take my project off orbyt for a while | hide | Yes
+/orbyt | do i need a finished app to post | stage | No
+/orbyt | can i post just a prototype | stage | Yes
+/orbyt | how long does approval take | approved|time|review |
+/orbyt | how will investors contact me | contact |
+/orbyt | do you check the investors | investorCheck | No
+/orbyt | can i pay to be featured | feature |
+/orbyt | is my email shown to everyone | email | No
+/orbyt | how do i send in my pitch | howPitch|form|pitchIt |
+/orbyt | can you guarantee i'll get investment | promise|safe |
+/orbyt | how many people use orbyt | howMany |
+/orbyt | is there a review service | review |
+/orbyt | who does the review | reviewWho|review |
+/appvault | how much does appvault take | appvaultFee|keep |
+/appvault | if i sell an app for $10 how much do i get | keep|$9.50 |
+/appvault | can i pay with paypal | payWith | No
+/appvault | do i need an account to buy | account|avAccount | No
+/appvault | can i get a refund | refund |
+/appvault | how do i get my money as a seller | paid |
+/appvault | when will i be paid | when|paid |
+/appvault | i lost my licence key | key |
+/appvault | my key isn't working | key |
+/appvault | how do i cancel a monthly app | cancelSub|monthly |
+/appvault | can a 16 year old buy apps | avAge |
+/appvault | can i sell an app here if i'm 17 | avAge | No
+/appvault | is it safe to buy here | avSafe|safe |
+/appvault | do i own the app i buy | avOwn|own |
+/appvault | how do i sell my app | sell|sellSteps |
+/appvault | how is appvault different from orbyt | versus |
+/appvault | can i change my app's price after listing | edit |
+/appvault | i never got the email with my download | resend |
+/appvault | how many apps have sold | sales|howMany|unknown |
+/appvault | do i pay tax on my sales | paid |

@@ -319,7 +319,7 @@
     #company, ...), so they work with no script at all; the dimmed backdrop
     and the × both close by going back to plain #. -#}
 {%- set shots = {
-  "rankup": ("The chore history", "the pocket money record", "the demo family"),
+  "rankup": ("The Kids screen, with what each child is owed", "the pocket money record", "the demo family"),
   "cyberlogix": ("A walk-in cooler warming up", "the alert text, and who answered", "the pretend kitchen"),
   "omniarmor": ("A restaurant's overview", "its checklist, each check with its rule", "the sample kitchen"),
 } -%}
@@ -487,6 +487,7 @@
 <section class="sheet menu-sheet" id="menu" aria-label="Menu">
   <a class="sheet-shut" href="#" aria-label="Close"></a>
   <nav class="sheet-card menu" aria-label="MTRX Horizyn menu">
+    {% if not demo %}<a href="#" class="menu-pilot" data-pilot-open hidden>Ask Pilot: questions about this site</a>{% endif %}
     <a href="#apps">Our apps</a>
     {% if not demo %}<a href="{{ app_url('genesis') }}">Genesis: start your own idea</a>
     <a href="{{ app_url('orbyt') }}">Orbyt: the showcase</a>

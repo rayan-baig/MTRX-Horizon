@@ -28,7 +28,7 @@ def test_an_unknown_app_is_a_404(client):
 
 
 def test_genesis_and_orbyt_look_different_and_open_for_real_first(client):
-    """They are free tools on this site ("side shows"), not apps: their own
+    """They are free tools on this site ("For builders"), not apps: their own
     look, and the real thing is the first button."""
     for key in ("genesis", "orbyt"):
         body = client.get(f"/apps/{key}").text
@@ -38,7 +38,8 @@ def test_genesis_and_orbyt_look_different_and_open_for_real_first(client):
     for key in ("rankup", "cyberlogix", "omniarmor"):
         assert "is-side" not in client.get(f"/apps/{key}").text
     listing = client.get("/apps").text
-    apps_part, side_part = listing.split("Side shows", 1)
+    apps_part, side_part = listing.split("For builders", 1)
+    assert "Side shows" not in listing
     assert 'href="/apps/genesis"' in side_part and 'href="/apps/genesis"' not in apps_part
     assert 'href="/apps/rankup"' in apps_part
 

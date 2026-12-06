@@ -1,0 +1,93 @@
+# Off-topic questions (1.37.0): asked on every page, each should get no built-in answer (the panel then says it needs a key).
+# One question per line. The first part was written before tuning; the part after "--- later" was written later, in yes/no wordings.
+what's the weather in paris
+how do i bake bread
+who won the football last night
+what is the meaning of life
+tell me about black holes
+how tall is mount everest
+can you help me with my maths homework
+what's a good name for my dog
+how do i lose weight
+what's the best phone to buy
+can you write my essay
+how much is a cup of coffee
+what time is it
+is it going to rain tomorrow
+how do i change a tyre
+what's the best way to learn guitar
+recommend a movie
+translate cat into spanish
+what's 2 plus 2
+who is the prime minister
+how do i make friends
+how many legs does a spider have
+what should i have for dinner
+are you better than siri
+how old is the universe
+whats the price of gold
+how do i cook rice
+sing me a song
+can you order me a pizza
+what's my ip address
+how do i get rich quick
+how much does a tesla cost
+is coffee safe for kids
+what is the stock market
+how do i fix my car
+explain quantum physics
+write a poem about love
+where is the nearest hospital
+can you call my mum
+how do i delete my facebook account
+what's a good laptop for gaming
+i'm bored
+how far is the moon
+can you play a game with me
+what's the capital of australia
+who invented the telephone
+how do I learn to code
+what's the best programming language for beginners
+how do i reset my iphone password
+my cat is sick what do i do
+# --- later
+is it safe to swim after eating
+do i need a visa for japan
+is the earth flat
+can dogs eat chocolate
+is netflix free
+do you need an account for instagram
+is bitcoin a good investment
+should i buy apple shares
+is it free to visit the british museum
+can i get a refund from amazon
+how do i cancel my netflix subscription
+is youtube safe for kids
+is my wifi password safe
+can you see my screen
+do you know my name
+are cats better than dogs
+will it snow at christmas
+is chess a sport
+can i pay my taxes online
+how much does uber take from drivers
+is minecraft good for kids
+can you recommend investors in london
+is roblox free
+do i need a licence to drive
+what age can you drive
+is spotify premium worth it
+can my son play fortnite
+is tiktok safe
+how do i start a podcast
+how do i sell my car
+can i sell my old phone
+who owns twitter
+is the stock market open today
+do i have to pay tax on crypto
+can you keep a secret
+is google watching me
+how do i make my own website
+how do i get funding for a charity
+whats the best email app
+is paypal safe

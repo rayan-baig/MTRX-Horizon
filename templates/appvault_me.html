@@ -34,6 +34,7 @@
       <a href="{{ app_url('genesis') }}">Genesis</a>
       <a href="{{ app_url('orbyt') }}">Orbyt <small class="orbyt-sub">· Showcase</small></a>
       <a href="{{ app_url('appvault') }}" class="active">AppVault</a>
+      <button type="button" class="app-menu-pilot" data-pilot-open hidden>Ask Pilot</button>
       <a href="{{ site_url('/privacy') }}">Privacy</a>
       <a href="{{ site_url('/terms') }}">Terms</a>
     </nav>
@@ -52,9 +53,10 @@
     <p class="v-lede" id="av-me-state" role="status">Opening your apps…</p>
     <p class="sc-sent" id="av-me-done" role="status"></p>
     {#- 1.35.0: one line about the new key (the message above it said the
-        same), and a Copy button that says "Copied" once it has. -#}
+        same), and a Copy button that says "Copied" once it has. 1.37.0: it
+        names the app, and the script puts it inside that app's card. -#}
     <div class="av-newkey" id="av-me-key" tabindex="-1" hidden>
-      <p>Your new licence key. The old one has stopped working. It's shown only now, so copy it somewhere safe:</p>
+      <p>Your new licence key<span id="av-me-key-app"></span>. The old one has stopped working. It's shown only now, so copy it somewhere safe:</p>
       <div class="av-key-row">
         <code class="av-key" id="av-me-key-text"></code>
         <button class="btn btn-ghost btn-small av-copy" type="button" id="av-me-key-copy" aria-describedby="av-me-key-text">Copy</button>

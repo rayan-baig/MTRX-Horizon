@@ -170,8 +170,11 @@
       if (a.price_type === "free" && a.web) get.append(li("The web app, which runs on the builder's own site", a.web));
       else get.append(li("A link to the web app, on the builder's own site"));
     }
-    get.append(li(a.price_type === "monthly" ? "A licence key, good while your subscription is on"
-      : "A licence key, emailed to you with your private My AppVault link"));
+    // 1.37.0: true in every state. With the site's email off a free app
+    // comes with no key (the box below says so), and nothing is emailed.
+    if (a.price_type === "monthly") get.append(li("A licence key, good while your subscription is on"));
+    else if (mail) get.append(li("A licence key, emailed to you with your private My AppVault link"));
+    else if (a.price_type !== "free") get.append(li("A licence key with each purchase"));
     $("av-d-sha").hidden = !a.file;
     $("av-d-hash").textContent = a.file ? a.file.sha256 : "";
     const support = $("av-d-support");

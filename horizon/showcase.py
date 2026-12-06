@@ -91,9 +91,12 @@ _HOST = re.compile(r"(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]
 _ID = re.compile(r"[A-Za-z0-9_-]{8,24}")
 _TOKEN = re.compile(r"[A-Za-z0-9_-]{30,64}")
 
-CLOSED = ("Publishing is closed for now: the site's email isn't set up yet, and every listing needs email so "
-          "its builder can manage it. You can still browse the projects.")
-CONTACT_CLOSED = "Contacting builders is closed for now, because the site's email isn't set up yet."
+# 1.37.0: what visitors read while publishing is closed, in public words; the
+# owner's console says why (problems() below). "You can still browse the
+# projects" only when there are some (main._showcase_context).
+CLOSED = "Publishing opens soon."
+CLOSED_BROWSE = "You can still browse the projects."
+CONTACT_CLOSED = "Messages to builders open soon."
 ADULT = ("You need to be 18 or over to publish a listing, because investors and strangers can contact you. "
          "If you're under 18, ask a parent or guardian to publish it for you.")
 RIGHTS = "Please tick to confirm this is your own idea and you have the right to share it."

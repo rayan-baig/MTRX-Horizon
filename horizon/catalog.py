@@ -37,7 +37,7 @@ FOUNDING = (
 # 1.36.0: the order the public lists show the founding apps in, as on the
 # home page: the apps for businesses first, the one for families last. Any
 # newer app follows, oldest first.
-PUBLIC_ORDER = ("cyberlogix", "omniarmor", "rankup")
+PUBLIC_ORDER = tuple(k for k in app_pages.ORDER if k in config.APP_KEYS)
 SEED_JOB = "seed apps"
 # 1.34.0: RankUp's line in calmer words, the same everywhere on the site. A
 # table seeded before then still has the old line: it is changed once, and

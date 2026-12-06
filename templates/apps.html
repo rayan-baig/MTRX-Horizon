@@ -25,8 +25,9 @@
     </a></li>
     {% endfor %}
   </ul>
-  {#- Genesis and Orbyt are free tools on this site, not apps: their own look. -#}
-  <h2 class="apps-h2">Side shows <span class="side-badge c-gold">Free tools on this site</span></h2>
+  {#- Genesis and Orbyt are free tools on this site, not apps: their own look.
+      1.37.0: "For builders", as the home page groups them (it said "Side shows"). -#}
+  <h2 class="apps-h2">For builders <span class="side-badge c-gold">Free tools on this site</span></h2>
   <ul class="side-grid">
     {% for a in apps if a.kind == 'tool' %}
     <li><a class="side-tile c-{{ a.color }}" href="{{ site_url('/apps/' ~ a.key) }}">

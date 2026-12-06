@@ -259,7 +259,7 @@ def test_without_email_publishing_says_it_is_closed(site, browser, size):  # noq
     _fits(page, width)
     page.goto(f"{site}/orbyt#show", wait_until="load")
     page.wait_for_selector("#sc-closed", state="visible")
-    assert "Publishing is closed for now" in page.inner_text("#sc-closed")
+    assert "Publishing opens soon." in page.inner_text("#sc-closed")
     assert page.locator("#sc-publish").count() == 0
     _fits(page, width)
     assert errors == [], errors

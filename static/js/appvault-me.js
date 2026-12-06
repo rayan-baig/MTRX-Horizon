@@ -46,13 +46,20 @@
     return a;
   }
 
+  // 1.37.0: the new key's box sits inside its app's card, and names the app.
+  // It goes back to its own place before the cards are drawn again.
+  const keyBox = $("av-me-key");
+  const keyHome = keyBox ? keyBox.parentNode : null;
+
   function draw(purchases) {
     const list = $("av-me-list");
+    if (keyBox && keyBox.parentNode !== keyHome) keyHome.insertBefore(keyBox, list);
     list.replaceChildren();
     $("av-me-state").textContent = purchases.length ? `${purchases.length} app${purchases.length === 1 ? "" : "s"}`
       : "No apps here yet.";
     for (const p of purchases) {
       const item = el("li", "av-purchase panel");
+      item.dataset.purchase = p.id;
       const head = el("div", "av-d-head");
       head.append(el("h2", "sc-name", p.app.name), el("span", "av-price", p.price));
       item.append(head);
@@ -115,6 +122,10 @@
       // A new key: the panel says it all (the message said the same again).
       $("av-me-done").textContent = data.key ? "" : data.message || "";
       if (data.key) {
+        const bought = (data.purchases || []).find((p) => p.id === purchase);
+        $("av-me-key-app").textContent = bought ? ` for ${bought.app.name}` : "";
+        const card = Array.from(document.querySelectorAll("#av-me-list > li")).find((li) => li.dataset.purchase === purchase);
+        if (card) card.insertBefore(keyBox, card.querySelector(".cta-row").nextSibling);
         window.AppVaultForm.showKey($("av-me-key-text"), data.key);
         $("av-me-key-copy").textContent = "Copy";
         $("av-me-key-copied").textContent = "";

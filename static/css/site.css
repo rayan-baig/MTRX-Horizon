@@ -263,7 +263,17 @@ p { margin: 0; }
   .app-menu-list a:hover, .app-menu-list a:focus-visible { color: var(--text); background: rgba(255, 255, 255, 0.06); }
   .app-menu-list a.active { color: var(--text); background: rgba(34, 211, 238, 0.1); box-shadow: inset 3px 0 0 var(--cyan); }
   .app-menu-list a[href$="/privacy"] { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; padding-top: 4px; }
+  /* 1.37.0: "Ask Pilot" (shown once Pilot is here, pilot-mtrx.js): opens Pilot's window. */
+  .app-menu-pilot {
+    display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px; border: 0; border-radius: 8px;
+    background: none; color: var(--cyan); font: 600 15px/1 var(--body); text-align: left; cursor: pointer;
+  }
+  .app-menu-pilot::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none;
+  }
+  .app-menu-pilot:hover, .app-menu-pilot:focus-visible { background: rgba(34, 211, 238, 0.1); }
 }
+.app-menu-pilot[hidden], .menu-pilot[hidden] { display: none !important; }
 
 /* ---------- shared narrow-screen rules (home and console) ---------- */
 @media (max-width: 720px) {
@@ -1268,4 +1278,15 @@ body:has(.calm-switch:checked) .sky::after { animation: none !important; }
     mask-image: linear-gradient(to bottom, transparent 0, #000 18%, #000 78%, transparent 100%);
   }
   .page .lede { max-width: 480px; }
+}
+
+/* ---------- 1.37.0 ---------- */
+/* On a laptop (1280 wide) the headline's "sale." ran onto the planet's edge:
+   the picture is a little narrower there, so it starts further right (still
+   whole, never cropped). */
+@media (min-width: 1101px) {
+  .page .hero-art { left: 41%; }
+  /* Wider than 1366 the second line is longer than the words' column, and
+     its gradient (painted only inside the line's box) left "sale." unseen. */
+  .page .hero h1 .line { max-width: none; }
 }

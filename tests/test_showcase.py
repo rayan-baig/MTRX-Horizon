@@ -119,10 +119,13 @@ def flat(html: str) -> str:
 
 def test_publishing_is_closed_while_email_isnt_set_up(client, no_mail):
     page = flat(client.get("/orbyt").text)
-    assert "Publishing is closed for now: the site's email isn't set up yet" in page
+    # 1.37.0: public words (the console says why), and no "browse the
+    # projects" while there are none.
+    assert "Publishing opens soon." in page and "email isn't set up" not in page
+    assert "You can still browse the projects" not in page
     assert 'id="sc-publish"' not in page and 'id="sc-closed"' in page
     answer = publish(client)
-    assert answer.status_code == 503 and "Publishing is closed for now" in answer.json()["error"]
+    assert answer.status_code == 503 and "Publishing opens soon" in answer.json()["error"]
     assert listings() == [] and no_mail == []
     assert contact(client, "abcdefghijkl").status_code == 503
 

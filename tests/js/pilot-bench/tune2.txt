@@ -1,0 +1,122 @@
+# Pilot paraphrase benchmark: a second TUNING set (1.37.0), written after the first held-out count, without looking at the held-out set.
+# page | question | want | polarity
+/ | is it really all free? | costHome | Yes
+/ | are there costs i should know about | costHome |
+/ | does any of this cost money | costHome|genesisFree | No
+/ | will i ever be charged | costHome | No
+/ | hello there | greet |
+/ | how can i reach the people who run this | contactUs |
+/ | i want to speak with somebody | contactUs |
+/ | is there customer support | contactUs |
+/ | who is mtrx horizyn | story|made |
+/ | is mtrx horizyn legit | made|privacy |
+/ | what kind of apps do you make | story|ready |
+/ | why make a chores app if youre a business software company | story |
+/ | why are family apps and work apps on the same site | story |
+/ | is omniarmor out yet | app | No
+/ | can i download cyberlogix now | app | No
+/ | when can i use rankup | app |
+/ | whats cyberlogix | app |
+/ | is rankup for parents or kids | app|fit |
+/ | which app is good for a restaurant | fit|app |
+/ | something to get my kids doing chores? | fit|app |
+/ | i'd like to know when rankup launches | app|early |
+/ | put me on the list for omniarmor | early |
+/ | do you track what i do on the site | privacy | No
+/ | is my information safe | privacy | Yes
+/ | do you keep my data | privacy |
+/ | can a 9 year old use genesis | homeAge |
+/ | do i have to make an account | account | No
+/ | can i become an investor in your company | invest |
+/ | what does genesis do | startIdea|genesisFree|summary |
+/ | how much does genesis pro cost per month | pro |
+/ | does mtrx take any of my profits | equity|appvaultFee | No
+/ | is genesis free and do i need an account | genesisFree & account |
+/ | what's the weather like | - |
+/ | write a haiku | - |
+/ | what is love | - |
+/ | how much do tickets to the zoo cost | - |
+/genesis | where do i begin | startIdea |
+/genesis | how do i add a new idea | startIdea |
+/genesis | can i see my projects | projects |
+/genesis | does genesis remember my projects next time | saved | Yes
+/genesis | will refreshing the page delete my work | saved | No
+/genesis | if i clear my browser data do i lose my ideas | saved |
+/genesis | can i use genesis on two devices | export |
+/genesis | how do i share my project with my teacher | export |
+/genesis | i deleted my idea by mistake | deleted |
+/genesis | can i change the order of steps | skip |
+/genesis | can i remove some steps | skip | Yes
+/genesis | how many steps in total | steps |
+/genesis | what's today's spark | spark|sparkWhat |
+/genesis | do i have to answer the spark every day | sparkWhat|spark |
+/genesis | is pro a subscription | pro|proVs|proCancel |
+/genesis | how do i cancel my genesis pro plan | proCancel |
+/genesis | is genesis really free | genesisFree | Yes
+/genesis | will it cost me anything | genesisFree | No
+/genesis | how many questions can i ask genesis | askLimit |
+/genesis | can mtrx see my ideas | genesisOwn | No
+/genesis | is what i write here kept private | genesisOwn | Yes
+/genesis | can genesis make a video for me | notGenesis | No
+/genesis | can genesis make my app for me | notGenesis|build | No
+/genesis | what do i do once all steps are done | finished |
+/genesis | how do i get investors for my idea | genesisShow |
+/genesis | where can i sell what i make | genesisSell |
+/genesis | i need an idea | example |
+/genesis | is it better to build first or talk to users | talkFirst |
+/genesis | what should i do next | next |
+/genesis | who are the best investors | - |
+/genesis | write my business plan for me | - |
+/genesis | what's the time | - |
+/orbyt | how do i submit my project | howPitch |
+/orbyt | is it free to show my project | cost|orbytCut | Yes
+/orbyt | do i have to pay to be listed | cost | No
+/orbyt | how much is a pitch review | review|cost |
+/orbyt | will a person read my pitch review | reviewWho | No
+/orbyt | when do i get my pitch review back | reviewTime |
+/orbyt | how long does it take to go live | approved|time |
+/orbyt | will my email be shown to investors | email | No
+/orbyt | is my email kept private | email | Yes
+/orbyt | how will investors contact me | contact |
+/orbyt | can investors message me | contact | Yes
+/orbyt | can people steal my idea here | ownIdea |
+/orbyt | does orbyt want a share of my company | equity|orbytCut | No
+/orbyt | can i get funding through orbyt | shares | No
+/orbyt | do you verify investors | investorCheck | No
+/orbyt | how many people visit orbyt | howMany |
+/orbyt | can i be featured | feature | No
+/orbyt | can i update my listing | edit | Yes
+/orbyt | can i hide my project | hide | Yes
+/orbyt | i'm 14 can i post | age |
+/orbyt | i only have an idea, is that ok | stage | Yes
+/orbyt | do you build apps for people | build | No
+/orbyt | is it safe to post my project | safe | Yes
+/orbyt | i want to partner with mtrx | form|contactUs |
+/orbyt | can i invest in mtrx horizyn | invest |
+/orbyt | can i sell my game on orbyt | versus | No
+/orbyt | what's the population of canada | - |
+/orbyt | is it free and how long does approval take | cost|orbytCut & approved|time |
+/appvault | can i sell my app here | sell | Yes
+/appvault | how much does appvault charge sellers | appvaultFee |
+/appvault | if my app costs $10 what do i keep | $9.50 |
+/appvault | when does the money arrive | when |
+/appvault | do i need stripe to sell | paid | Yes
+/appvault | can i pay by card | pay | Yes
+/appvault | can i get my money back | refund | Yes
+/appvault | where do i find my licence | key|resend |
+/appvault | i lost my key | key |
+/appvault | i didnt get my download link | resend |
+/appvault | how do i end my subscription | cancelSub |
+/appvault | can apps be monthly | monthly | Yes
+/appvault | do i need to sign up to buy something | avAccount | No
+/appvault | are the apps safe | avSafe | Yes
+/appvault | do you own my app if i list it | avOwn | No
+/appvault | how long before my app is approved | approved |
+/appvault | how do i upload a new version | avEdit |
+/appvault | can sellers see my email | emailAv | No
+/appvault | can i pay to be featured | feature | No
+/appvault | i'm 15 can i sell my app | avAge | No
+/appvault | is appvault the same as orbyt | versus | No
+/appvault | what can i buy here | appvaultText |
+/appvault | what is the best pizza topping | - |
+/appvault | how much do you take and can buyers cancel | appvaultFee|keep & cancelSub |

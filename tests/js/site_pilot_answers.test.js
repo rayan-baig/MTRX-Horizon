@@ -659,7 +659,7 @@ const ASKED = [
   ["/orbyt", "is my email private", "email"],
   ["/orbyt", "how long until approved", "approved"],
   ["/orbyt", "what's the difference with orbyt", "versus"],
-  ["/orbyt", "who owns my idea if I put it on orbyt", "@Who owns my idea?"],
+  ["/orbyt", "who owns my idea if I put it on orbyt", "copy"],
   ["/orbyt", "is it safe", "safe"],
   ["/orbyt", "how much does AppVault take?", "appvaultFee"],
   ["/orbyt", "how do I sell my app", "appvault"],
@@ -882,7 +882,7 @@ const R13_MORE = [
   ["/orbyt", "is it free to put my project on here", "cost"],
   ["/orbyt", "can anyone see my email address if i post", "email"],
   ["/orbyt", "how will an investor get in touch with me after i post my project", "contact"],
-  ["/orbyt", "i want to take my listing down", "edit"],
+  ["/orbyt", "i want to take my listing down", "hide"],
   ["/orbyt", "how lng does it take to get aproved", "approved"],
   ["/orbyt", "do you take any percentage of the money i raise", "orbytCut"],
   ["/orbyt", "where do investors find my project once its live", "contact"],
@@ -952,7 +952,8 @@ test("1.35.0: the lead fits the question (\"Will people see my email?\" No, \"Is
   // A "why" about a rule is the rule's, not the company's story.
   assert.match(vault.say("why can't kids sell apps"), /^\*\*Sellers must be 18 or over\.\*\*/);
   assert.match(vault.say("whats my appvault"), /^\*\*My AppVault is your private link\*\*/);
-  assert.match(vault.say("i lost my licence key"), /^\*\*A licence key\*\*/);
+  // 1.37.0: a lost key gets how to make a new one first (it was the whole key overview).
+  assert.match(vault.say("i lost my licence key"), /^\*\*Make a new key in My AppVault\*\*/);
   assert.match(orbyt.say("why do i need to be 18 to post"), /18/);
   assert.doesNotMatch(orbyt.say("why do i need to be 18 to post"), STORY);
   // Ask Genesis off: no made-up numbers.

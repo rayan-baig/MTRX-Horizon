@@ -4,6 +4,38 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.37.0 (6 December 2026)
+
+**Pilot understands more ways of asking, and the site says one thing everywhere.** With no AI key,
+Pilot now gets far more new wordings right, still never guesses, and is easy to open on a phone.
+
+- **Pilot:** typed questions are matched by meaning, not only by exact words: words that mean the
+  same thing, simple word endings, one slip in a longer word, and a score for each answer that has
+  to win clearly, or Pilot says it isn't sure. A question in two parts ("is it safe and do I have
+  to pay?") gets both answers. Questions about something else entirely ("How old is the universe?",
+  "Is bitcoin a good investment?") get the usual "add a key" reply instead of a wrong answer. New
+  answers: a price for an app that isn't set yet, cancelling Genesis Pro, what Genesis doesn't make
+  (logos, videos, code), hiding a listing, showing a project at any stage, paying with PayPal (it's
+  Stripe's checkout), what a seller keeps from a given price ("$5.00 sale: $4.75 is yours"), sending
+  a project to a friend, and clearing the browser's data. "Are the investors real?" no longer gets a
+  "No". On a phone, **Ask Pilot** is in the Menu (Genesis, Orbyt, AppVault and the home page's menu).
+  On Orbyt the robot keeps clear of "I'd like to buy" and each project's stage.
+- **A benchmark for Pilot:** about 500 questions in new words, in `tests/js/pilot-bench/`, graded
+  as correct, off-target, missed or confidently wrong. The held-out set (never tuned on) is part of
+  the JavaScript tests.
+- **One order:** CyberLogix AI, OmniArmor.ai and RankUp, RankUp last, in every list and sentence
+  (early access, Orbyt, Genesis, the creators page, privacy, terms), from one place.
+- **Apps page:** Genesis and Orbyt are "For builders", as on the home page (it said "Side shows").
+- **RankUp pictures:** both are calm screens from the parent side of the demo, framed below the
+  demo's own bar: the Kids screen with what each child is owed, and the pocket money record. No
+  XP and no game icons.
+- **Home:** at 1280 wide "sale." no longer runs onto the planet; wider than 1366 the whole second
+  line of the headline shows.
+- **Orbyt:** while publishing is closed the page says "Publishing opens soon." (the console still
+  says why), and "You can still browse the projects" only when there are some.
+- **AppVault:** a new licence key appears inside its app's card and names the app; focus still moves
+  to it. With the site's email off, a free app's "What you get" no longer promises an emailed key.
+
 ## 1.36.0 (6 December 2026)
 
 **Pilot's first words fit the question.** A "Yes" or "No" at the start of an answer now matches the

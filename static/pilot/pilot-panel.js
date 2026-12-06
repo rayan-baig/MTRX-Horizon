@@ -33,6 +33,9 @@
 // no key, when matchTyped finds no single item (nothing fits, a tie, or more
 // than 12 words), the app may answer the typed words itself (typedOwn). An
 // app that doesn't set it behaves exactly as before.
+// Opt-in, still core 1.4.3 (website 1.37.0): config.typedGate(text). With
+// no key, false keeps a typed question from being matched to any of the
+// app's own answers (it's about something else); otherwise as before.
 //
 // Every word on screen is placed with textContent or built by
 // pilot-render.js from text nodes: nothing is ever set as HTML. No style
@@ -1179,6 +1182,16 @@
     // config.matchTyped: false turns it off. True if it was answered.
     function typedHere(words) {
       if (config.matchTyped === false || answering || state.busy) return false;
+      // Opt-in, still core 1.4.3 (website 1.37.0): config.typedGate(text)
+      // returning false says the typed words are about something else
+      // entirely ("How much does a Tesla cost?"), so no built-in answer is
+      // matched to them and the no-key flow goes on as before. An app that
+      // doesn't set it behaves exactly as before.
+      if (typeof config.typedGate === "function") {
+        let ok = true;
+        try { ok = config.typedGate(words) !== false; } catch (_) { ok = true; }
+        if (!ok) return false;
+      }
       let items = [];
       try { items = ownPills(config.welcomePills, location.href).concat(pageChips()); } catch (_) { items = []; }
       const hit = matchTyped(words, items);

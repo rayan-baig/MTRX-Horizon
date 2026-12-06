@@ -814,7 +814,7 @@ def _showcase_context() -> dict:
         "roles": showcase.ROLES,
         "promises": {"keep": showcase.PROMISE_KEEP, "money": showcase.PROMISE_MONEY,
                      "public": showcase.PROMISE_PUBLIC},
-        "closed": showcase.CLOSED,
+        "closed": showcase.CLOSED + (" " + showcase.CLOSED_BROWSE if listings else ""),
         "contact_closed": showcase.CONTACT_CLOSED,
         "contact_days": showcase.CONTACT_DAYS,
     }

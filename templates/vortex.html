@@ -131,6 +131,7 @@
       <a href="{{ app_url('genesis') }}">Genesis</a>
       <a href="{{ app_url('orbyt') }}" class="active" aria-current="page">Orbyt <small class="orbyt-sub">· Showcase</small></a>
       <a href="{{ app_url('appvault') }}">AppVault</a>
+      <button type="button" class="app-menu-pilot" data-pilot-open hidden>Ask Pilot</button>
       <a href="{{ site_url('/privacy') }}">Privacy</a>
       <a href="{{ site_url('/terms') }}">Terms</a>
     </nav>
@@ -237,7 +238,7 @@
       <p><b>No projects here yet.</b> Built something in Genesis? Be the first to show it.</p>
       <a class="btn btn-vortex btn-small" href="#show">Show your project <span aria-hidden="true">→</span></a>
       {%- else %}
-      <p><b>No projects here yet.</b> Publishing opens once the site's email is set up.</p>
+      <p><b>No projects here yet.</b> Publishing opens soon.</p>
       {%- endif %}
     </div>
     {%- endif %}
@@ -325,7 +326,7 @@
     <a class="v-path path-early" href="{{ site_url('/early-access') }}">
       <span class="v-path-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3.5"/></svg></span>
       <span class="v-path-text"><small class="v-who">I want to try the apps</small><b>Early access</b>
-        <span>Be first to try RankUp, CyberLogix AI or OmniArmor.ai. We email you the day one opens.</span></span>
+        <span>Be first to try CyberLogix AI, OmniArmor.ai or RankUp. We email you the day one opens.</span></span>
       <em class="v-path-go">Join <span aria-hidden="true">→</span></em>
     </a>
     {%- endif %}

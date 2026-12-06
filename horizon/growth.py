@@ -14,12 +14,15 @@ import secrets
 import threading
 import time
 
-from . import config, db, health
+from . import app_pages, config, db, health
 
 LOG = logging.getLogger("horizon")
 
 # The apps people can ask about, in the site's order, with their names.
-APP_NAMES = {"rankup": "RankUp", "cyberlogix": "CyberLogix AI", "omniarmor": "OmniArmor.ai"}
+# 1.37.0: in the site's one order (app_pages.ORDER), RankUp last: the early
+# access form, its emails ("CyberLogix AI and RankUp") and the creators' list.
+_NAMES = {"rankup": "RankUp", "cyberlogix": "CyberLogix AI", "omniarmor": "OmniArmor.ai"}
+APP_NAMES = {k: _NAMES[k] for k in app_pages.ORDER if k in _NAMES}
 
 BUSY = "That's a lot of tries for now. Please wait a little and try again."
 
@@ -110,7 +113,7 @@ def app_list(raw) -> list:
 
 
 def names(keys) -> str:
-    """["rankup", "omniarmor"] -> "RankUp and OmniArmor.ai"."""
+    """["omniarmor", "rankup"] -> "OmniArmor.ai and RankUp"."""
     words = [APP_NAMES[k] for k in keys if k in APP_NAMES]
     if len(words) < 2:
         return "".join(words)

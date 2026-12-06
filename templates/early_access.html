@@ -1,7 +1,7 @@
 {% extends "_offer.html" %}
 {% from "_early_form.html" import early_form, early_promise %}
 {% block title %}Early access{% endblock %}
-{% block description %}Be first in line for RankUp, CyberLogix AI and OmniArmor.ai. Founding members get a launch discount.{% endblock %}
+{% block description %}Be first in line for CyberLogix AI, OmniArmor.ai and RankUp. Founding members get a launch discount.{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ asset('css/grow.css') }}">{% endblock %}
 {% block body %}
 {#- The early access list (horizon/early_access.py). The form keeps an email
@@ -11,7 +11,7 @@
   <div class="ea-hero-copy">
     <p class="eyebrow">Early access</p>
     <h1 class="o-title">Be first in line <span>when our apps open.</span></h1>
-    <p class="o-lede">RankUp, CyberLogix AI and OmniArmor.ai open soon. Join the list and we'll email you the
+    <p class="o-lede">CyberLogix AI, OmniArmor.ai and RankUp open soon. Join the list and we'll email you the
       day the app you picked opens. {{ early_promise(early) }}</p>
   </div>
   <div class="panel ea-card">
