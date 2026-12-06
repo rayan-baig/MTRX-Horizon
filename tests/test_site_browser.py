@@ -813,6 +813,8 @@ def test_pilot_asks_which_you_mean_on_a_phone_and_each_button_answers(site, brow
     panel = page.eval_on_selector(".pilot-panel", "e => e.getBoundingClientRect().toJSON()")
     for box in page.eval_on_selector_all(".pilot-choices .pilot-choice", "bs => bs.map(b => b.getBoundingClientRect().toJSON())"):
         assert box["left"] >= panel["left"] and box["right"] <= panel["right"] + 0.5, (box, panel)
+        # 1.42.0: big enough to tap.
+        assert box["height"] >= 44, box
     page.click('.pilot-choices .pilot-choice:has-text("Can an app be shared?")')
     page.wait_for_function("() => document.querySelector('.pilot-log').innerText.includes('Each purchase gets its own licence key')")
     # The choice row was for the chooser only: gone once it's answered.
@@ -922,6 +924,50 @@ def test_genesis_toast_finds_a_clear_place_on_small_phones(site, browser, size):
             assert bad == [], (size, where, bad)
     if size == (320, 568):
         assert any(where["low"] for where, _ in seen), seen  # the fallback is what's tested here
+    context.close()
+
+
+HEADINGS_UNDER = """() => {
+  const t = document.getElementById('g-toast').getBoundingClientRect();
+  const out = [];
+  for (const n of document.querySelectorAll('main h1, main h2, main h3, main .g-h2, main .g-checklist-note, main .g-note, main .g-group-head')) {
+    if (!n.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+    const b = n.getBoundingClientRect();
+    if (b.width && b.height && b.right > t.left && b.left < t.right && b.bottom > t.top && b.top < t.bottom) out.push(n.className || n.tagName);
+  }
+  return out;
+}"""
+
+
+def test_genesis_step_tick_toast_never_covers_the_checklist_heading_or_its_intro(site, browser):
+    """1.42.0 (round-20 review): at 375 x 667, ticking the first step of a
+    new project showed "Nice! 1 of 19 steps done." over the Launch
+    checklist's heading and its opening line ("Every idea is different...").
+    A card's opening line now counts like its heading, the toast checks from
+    just above its top edge to just below its bottom edge, and when it goes
+    to the bottom of the screen it never sits on a heading either."""
+    context = browser.new_context(viewport={"width": 375, "height": 667}, is_mobile=True, has_touch=True)
+    page = context.new_page()
+    page.goto(f"{site}/genesis", wait_until="load")
+    page.wait_for_function("() => document.documentElement.classList.contains('pilot-on')")
+    page.click("text=Start my idea")
+    page.wait_for_selector("#g-name")
+    page.fill("#g-name", "Toast Test")
+    page.fill("#g-pitch", "Checks where the toast goes")
+    page.fill("#g-audience", "Testers")
+    page.click("#g-form button[type=submit]")
+    page.wait_for_selector("#g-detail .g-checklist label.g-item")
+    for n in range(3):
+        row = page.locator("#g-detail .g-checklist label.g-item:visible").nth(n)
+        row.scroll_into_view_if_needed()
+        where, _ = _toast_after(page, row.click)
+        # Placed again once the ticked step's card has settled (genesis.js, 450 ms later).
+        page.wait_for_function("() => document.getElementById('g-toast').dataset.settled === '1'")
+        page.wait_for_function("() => document.getElementById('g-toast').getAnimations().length === 0")
+        where = page.evaluate("() => { const r = document.getElementById('g-toast').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: innerHeight }; }")
+        assert where["top"] >= 0 and where["bottom"] <= where["height"], where
+        assert page.evaluate(HEADINGS_UNDER) == [], (n, where)
+        page.wait_for_function("() => !document.getElementById('g-toast').classList.contains('show')", timeout=6000)
     context.close()
 
 

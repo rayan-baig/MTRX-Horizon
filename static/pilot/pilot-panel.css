@@ -402,6 +402,12 @@
   .pilot-bottom { margin-top: 8px; }
 }
 
+/* "Which do you mean?" buttons (1.42.0): at least 44 px tall on phones and
+   other touch screens, so each is easy to tap. */
+@media (max-width: 720px), (pointer: coarse) {
+  .pilot-choices .pilot-pills-row .pilot-choice { min-height: 44px; padding: 10px 16px; }
+}
+
 /* Typing on a short screen (core 1.4.3): with the keyboard open the visible
    height drops under 500 px (320 px wide, 375 x 667) and only a line or two
    of the answer showed. While the message box has focus (.pilot-typing) and

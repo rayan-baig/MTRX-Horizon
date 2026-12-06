@@ -1,0 +1,43 @@
+# Pilot paraphrase benchmark: the sixth held-out set (1.42.0). Written with tune13.txt before 1.42.0 tuning and split from it
+# at random (seed 21). Counted, never read for its misses (at most three counts).
+# page | question | want | polarity
+/ | are you hiring | contactUs|unknown |
+/ | do you sell my data | privacy | No
+/ | i'd like to put money into the business, who do I contact | invest |
+/ | how do i rank up in valorant | - |
+/ | what will cyberlogix cost per month | appPrice |
+/ | i joined early access but no email came through | eaConfirm |
+/ | how does genesis differ from orbyt | summary|threeTools |
+/ | best orbit simulator game | - |
+/ | how can i rank up my linkedin profile | - |
+/genesis | does genesis keep my stuff if i close the browser | saved |
+/genesis | can i get my money back on pro | proRefund |
+/genesis | does genesis work on a chromebook | noInstall |
+/genesis | is my idea private in genesis | genesisOwn |
+/genesis | my students are 13, are they allowed to use genesis | homeAge|age|classUse |
+/genesis | sega genesis emulator download | - |
+/genesis | is genesis good for a charity fundraiser idea | anyIdea|startIdea |
+/genesis | help, i ticked the wrong step | untick |
+/orbyt | can i list two projects | many |
+/orbyt | if i change my description does it need checking again | approved|edit |
+/orbyt | how long does approval take | approved |
+/orbyt | can i take my listing off for good | remove |
+/orbyt | can i show a launched product or only ideas | stage |
+/orbyt | im 14 can i post here | age |
+/orbyt | can investors pay me through orbyt | noPay | No
+/orbyt | how do i get more people to look at my project | tips |
+/orbyt | i'm a VC, how do i contact a founder | contact |
+/orbyt | how many investors use orbyt | howMany |
+/orbyt | can I raise money with shares here | shares | No
+/orbyt | how long does it take the iss to orbit the earth | - |
+/orbyt | can i stay anonymous on my listing | nickname |
+/orbyt | will you promise investors will contact me | promise |
+/appvault | i purchased a game, how do I get it onto my tablet | myVault|resend|key |
+/appvault | what do i get after i pay for an app | key|myVault |
+/appvault | when someone buys my app, how long until the money reaches me | when |
+/appvault | i sell an app for 20 dollars, what do i keep | keep|$19.00 |
+/appvault | can i see how many copies i've sold | sales |
+/appvault | can i sell my app in euros | currencies |
+/appvault | how do i upload a new version of my app | avEdit |
+/appvault | do i keep ownership of my app if i sell here | avOwn |
+/appvault | vault hunters borderlands best build | - |

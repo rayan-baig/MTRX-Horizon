@@ -1,0 +1,79 @@
+# Pilot paraphrase benchmark: the round-19 reviewer's 76 wordings (1.42.0), word for word, as a fresh check.
+# Wanted answers from the reviewer's verdicts (1.41.0 then fixed its 25 misses). Graded before any 1.42.0 change.
+# page | question | want | polarity
+/ | my bakery's walk-in freezer died over a bank holiday weekend and we lost everything, would any of your stuff have rung me | cyber |
+/ | we're a small nursery, does anything here help us keep on top of our health and safety paperwork | omni |
+/ | is rankup on the play store yet or not | notOut|app |
+/ | my wife's asking: how much will rankup cost, and when can our kids start using it | rankupPrice & notOut|app|early |
+/ | is joining the early access list free or will you charge me later | eaFree |
+/ | if i join the waiting list are you going to flog my email to advertisers | privacy | No
+/ | honestly this looks too good to be true, are you lot legit | legit|made |
+/ | could you guys just build an app for my dog grooming business if i pay you | build |
+/ | does the kitchen bundle tie me into a contract or can i stop whenever | bundleTerms |
+/ | my 9 year old loves clicking around websites, is there anything on here she shouldnt see | homeAge|age |
+/ | which bits of this can i actually use right now | ready |
+/ | bit confused why a company doing fridge sensors for restaurants is also making a chore chart for children, seems random | story |
+/ | im an angel investor and id like a chat about backing the company itself, whats the best route | invest |
+/ | will the apps run on an iphone or is it just computers | notOut |
+/ | suggest a name for my new guinea pig please | - |
+/ | can you find me a cheap flight to lisbon | - |
+/ | who first came up with the world wide web | - |
+/ | our kitchen fridge at home hums really loudly at night, any idea whats wrong with it | - |
+/ | do you do google ranking for websites, like seo | - |
+/genesis | ive got a idea for a dog walking app but no clue about coding, can genesis help someone like me | startIdea|easy|idea |
+/genesis | does it cost anything to use genesis or is there a catch somewhere | genesisFree |
+/genesis | if i wipe my cookies does genesis forget everything i wrote | saved|export |
+/genesis | can my co-founder and i both edit the same plan at the same time | noSync | No
+/genesis | pro vs the free one, explain it like im five | proVs|pro |
+/genesis | how much is pro for a whole year | proYear |
+/genesis | does genesis need me to make an account with a password | account | No
+/genesis | i want to send my plan privately to my mum to look over, not post it for everyone | export |
+/genesis | once i finish the build stage how do i actually make money from my app | genesisSell |
+/genesis | my daughter is 12 and wants to plan a game, is genesis ok for her to use | homeAge|age |
+/genesis | must i finish every step before moving on to the next stage | moveOn | No
+/genesis | may i skip the spark stage if i already know exactly what my idea is | skip|moveOn |
+/genesis | the ask genesis box says 0 left, when does it reset | askLimit |
+/genesis | so if i start on genesis today can i later show it to investors AND sell the finished app, or do i have to pick one | bothShowSell |
+/genesis | wheres the button to get rid of a step i dont want | skip |
+/genesis | does pro mean a professional developer builds the app for me | pro|notGenesis | No
+/genesis | is genesis anything to do with the book of genesis in the bible | - |
+/genesis | can you plan my wedding seating chart | - |
+/genesis | convert 50 pounds to euros for me | - |
+/orbyt | i'm an investor, can i filter to only the projects that actually want funding | lookFilter |
+/orbyt | how do i message the person behind paw board | contact |
+/orbyt | will orbyt want a share of any investment money i land | orbytCut|equity | No
+/orbyt | spotted a typo in my listing after posting it, how do i fix it | edit |
+/orbyt | the email with my manage link got deleted, how do i get back into my listing | lostLink |
+/orbyt | can i put my project up under a made up name instead of my real one | nickname | Yes
+/orbyt | a guy messaged me through my listing asking for my sort code and account number, is that normal | scamWarn | No
+/orbyt | is it safe to put my whole business plan on here | public|safe |
+/orbyt | im 16, can i list my app idea myself | age |
+/orbyt | my mate reckons the pitch review is a waste of money, what do you actually get for the 19 dollars | review |
+/orbyt | can i stop people contacting me through orbyt without deleting my listing | contact |
+/orbyt | would someone browsing as an investor be charged anything | browseFree | No
+/orbyt | my brother wonders: is it free to list, and could he put up two different projects | cost & many |
+/orbyt | help me write a short pitch for my recipe sharing app | tips|pitchHelp |
+/orbyt | can i buy shares in one of these projects through the site | shares | No
+/orbyt | can i show my flat for rent on here | - |
+/orbyt | do you run demo days where i can pitch to investors in person | - |
+/orbyt | who's going to win the premier league this year | - |
+/orbyt | best pizza place near me | - |
+/appvault | if i buy an app here and the developer brings out version 2, do i have to pay again | updates | No
+/appvault | i paid for word ladder but cant find the email with my key anywhere | resend |
+/appvault | got a new laptop, how do i get the apps i bought onto it | resend |
+/appvault | can i get a refund if the app doesnt work on my phone | refund |
+/appvault | need to cancel the invoice snap monthly thing before my card gets charged again | cancelSub |
+/appvault | im a solo dev, is there a fee just to put my app up | listingFee |
+/appvault | when will i actually see the cash after somebody buys my app | when |
+/appvault | whats to stop people passing my app round their friends without paying | keyShare|key |
+/appvault | is a stripe account required before i can start selling | paid|sell | Yes
+/appvault | can my 15 year old buy games on here with his own card | avAge |
+/appvault | for a freebie app is there any login or password business | avAccount | No
+/appvault | is my card number stored on your site | emailAv |
+/appvault | can i sell something i planned in genesis here, and does it have to be finished or can it be a beta | sell & finishedOnly |
+/appvault | is there a licence key for every app or only the paid ones | key |
+/appvault | someone bought my app and wants their money back, is that my job or yours | refund |
+/appvault | can i keep my passwords safe in the vault | - |
+/appvault | my bank's app keeps crashing, can you fix it | - |
+/appvault | fallout 4 vault locations please | - |
+/appvault | tell me a riddle | - |

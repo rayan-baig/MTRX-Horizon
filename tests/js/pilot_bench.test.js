@@ -499,3 +499,102 @@ test("1.41.0: traps that share the site's words get no built-in answer", () => {
 test("1.41.0: Genesis Pro's yearly price comes from the page's facts (main.pilot_facts)", () => {
   assert.match(PAGES["/genesis"]("what does pro cost per year"), /\$49\.90 a year/);
 });
+
+// ---------------------------------------------------------------- 1.42.0
+
+test("1.42.0: the R19 and R20 reviewers' questions, the new tuning set, and the sixth held-out set", () => {
+  // review19 and review20 are the reviewers' own questions, graded by their
+  // verdicts (R20's: 51 of 76 before 1.42.0). tune13 was written with the
+  // held-out set before any tuning (70 of 80 before). heldout6 was counted
+  // three times and its answers never looked at: 70% before tuning, 87.5%
+  // part way, 87.5% at the end, with no wrong Yes or No each time. The aim
+  // was 88%; it was one answer short.
+  for (const [file, floor, size] of [["review19", 98, 76], ["review20", 97, 76], ["tune13", 95, 80]]) {
+    const results = run(file);
+    const t = tally(results);
+    const bad = results.filter((r) => r.verdict !== "correct").map((r) => `${r.verdict} [${r.page}] ${r.q}`);
+    assert.ok(t.total >= size, `${file} has ${t.total} questions`);
+    assert.equal(t["confident-wrong"], 0, `${file}: ${bad.join("; ")}`);
+    assert.ok(t.rate >= floor, `${file}: ${JSON.stringify(t)}: ${bad.join("; ")}`);
+  }
+  const t = tally(run("heldout6"));
+  assert.ok(t.total >= 40, `sixth held-out set has ${t.total} questions`);
+  assert.equal(t["confident-wrong"], 0, `held-out 6: ${JSON.stringify(t)}`);
+  assert.ok(t.reach >= 85, `held-out 6: ${JSON.stringify(t)}`);
+});
+
+test("1.42.0: the round-20 reviewer's questions get the right answer (section 2)", () => {
+  const a = PAGES["/appvault"];
+  assert.ok(has(a("where does my money go when i pay for an app"), "checkout"));
+  assert.match(a("where does my money go when i pay for an app"), /5%/);
+  assert.ok(has(a("i bought invoice snap and it crashes, who refunds me"), "refund"));
+  assert.ok(has(a("i bought two apps, where are they"), "myVault"));
+  assert.ok(has(a("my flatmate and i want to share one licence key"), "keyShare"));
+  assert.ok(has(a("will it work on my samsung galaxy"), "avPlatforms"));
+  assert.ok(has(a("i want investors and to sell my app"), "bothShowSell"));
+  const g = PAGES["/genesis"];
+  const dad = g("can i email my plan to my dad without putting it online");
+  assert.ok(has(dad, "export") && !has(dad, "genesisShow"), dad.slice(0, 80));
+  assert.ok(has(g("i shut the tab by accident, is my plan gone"), "saved"));
+  assert.match(g("is it compulsory to complete all the plan tasks before build unlocks"), /^\*\*No: move on when it feels right/);
+  assert.ok(has(g("can i plan a cake business with genesis"), "anyIdea"));
+  assert.ok(has(g("do i need to install anything"), "noInstall"));
+  assert.ok(has(g("i'm a teacher, can my whole class use genesis"), "classUse"));
+  assert.ok(has(g("does genesis write the code or just a plan"), "notGenesis"));
+  assert.ok(has(g("what's the point of the spark stage"), "sparkStage"));
+  const h = PAGES["/"];
+  assert.match(h("how many apps can i download today"), /^\*\*Ready today:\*\*/);
+  assert.match(h("what's your revenue"), /^\*\*I don't know, and there are no figures to share\.\*\*/);
+  assert.match(h("i need fridge alarms and a safety checklist together, what does it cost"), /^\*\*The Kitchen Safety Bundle\*\*/);
+  assert.ok(has(h("genesis, orbyt, appvault, which does what"), "threeTools"));
+  assert.ok(has(h("does rankup do pocket money"), "pocket"));
+  assert.match(h("is there an actual team"), /^\*\*MTRX Horizyn\*\* made this site/);
+  assert.match(h("do i have to give my email to look around"), /^\*\*No\b/);
+  assert.ok(has(PAGES["/orbyt"]("i submitted an hour ago, when will people see it"), "approved"));
+});
+
+test("1.42.0: have to, must and need follow the question: an optional thing is a No", () => {
+  assert.match(PAGES["/genesis"]("do i have to pay for pro to use genesis"), /^\*\*No\b/);
+  assert.match(PAGES["/orbyt"]("do i have to buy a pitch review"), /^\*\*No\b/);
+  assert.match(PAGES["/appvault"]("do i have to connect stripe for a free app"), /^\*\*No: a free app needs no Stripe account\.\*\*/);
+  assert.match(PAGES["/genesis"]("must i join early access to use genesis"), /^\*\*No\b/);
+  // A wh-question gets no Yes or No.
+  assert.doesNotMatch(PAGES["/appvault"]("where does my money go when i pay for an app"), /^\*\*(Yes|No)\b/);
+});
+
+test("1.42.0: buyer or seller: the money answers follow whose side the question is on", () => {
+  const a = PAGES["/appvault"];
+  assert.ok(has(a("when i buy an app, who gets my money"), "checkout"));
+  assert.ok(!has(a("as a buyer, where does my payment go"), "paid"));
+  assert.ok(has(a("as a seller, when do i get paid"), "when") || has(a("as a seller, when do i get paid"), "paid"));
+  assert.ok(!has(a("as a seller, when do i get paid"), "checkout"));
+  assert.ok(has(a("Let me guess, you take half of every sale?"), "appvaultFee"));
+});
+
+test("1.42.0: a product name with another world's words and none of the site's gets no answer", () => {
+  for (const [p, q] of [["/genesis", "is pro football on tonight"], ["/", "do you sell fridges"], ["/", "can i get early access to the new iphone"],
+    ["/appvault", "is my bank account safe"], ["/genesis", "genesis 1:1 meaning"], ["/orbyt", "how long does the iss take to orbit the earth"]]) {
+    assert.equal(PAGES[p](q), "", `${p} "${q}"`);
+  }
+  // The site's own words beside them still get an answer.
+  assert.ok(PAGES["/"]("do you sell fridge alarms") !== "");
+  assert.ok(PAGES["/genesis"]("can i get pro for my football club plan") !== "");
+  assert.ok(PAGES["/appvault"]("is my bank account safe if i connect stripe") !== "");
+});
+
+test("1.42.0: Pilot's word lists are written from the answers and the tuning sets, and up to date", () => {
+  const out = require("node:child_process").spawnSync(process.execPath, [path.join(__dirname, "../../tools/pilot_words.js"), "--check"], { encoding: "utf8" });
+  assert.equal(out.status, 0, out.stderr || out.stdout);
+  // Never from a held-out set.
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, "../../tools/pilot_words.js"), "utf8"), /heldout\d*\.txt/);
+});
+
+test("1.42.0: one plain word in quotes is that word, and the catch, spam and a broken site have their answers", () => {
+  assert.ok(has(PAGES["/genesis"]("Great, another 'free' tool. What's the catch?"), "genesisFree"));
+  assert.ok(has(PAGES["/"]("ngl is any of this free or is there a catch"), "costHome"));
+  assert.ok(has(PAGES["/"]("do u guys spam ppl with emails"), "privacy"));
+  assert.ok(has(PAGES["/"]("who do i email if something on the site breaks"), "contactUs"));
+  assert.ok(has(PAGES["/appvault"]("the mail with my My AppVault link never arrived"), "resend"));
+  assert.ok(has(PAGES["/appvault"]("buying needs registration?"), "avAccount"));
+  assert.ok(has(PAGES["/orbyt"]("can I message a builder directly"), "contact"));
+});

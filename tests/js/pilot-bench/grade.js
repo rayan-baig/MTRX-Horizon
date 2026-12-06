@@ -101,10 +101,10 @@ const TAGS = {
   build: /doesn't build other people's ideas/,
   form: /Pick the line that sounds most like you/,
   after: /\*\*A quick check first:\*\*/,
-  review: /A \*\*Pitch Review\*\* is optional feedback|A Pitch Review is an AI-written review/,
+  review: /[Aa] \*\*Pitch Review\*\* is optional feedback|A Pitch Review is an AI-written review/,
   reviewWho: /writes your Pitch Review|Pitch Review is written by/,
   reviewTime: /\*\*Usually within an hour\.\*\*|\*\*Within \d+ days? of paying\.\*\*/,
-  cost: /Showing your project is free; the only paid thing|\*\*Orbyt is free:\*\*/,
+  cost: /[Ss]howing your project is free; the only paid thing|\*\*Orbyt is free:\*\*/,
   time: /Filling in a listing takes a few minutes/,
   email: /email (is never shown|stays private)/,
   edit: /Use your private manage link/,
@@ -190,6 +190,18 @@ const TAGS = {
   finishedOnly: /AppVault is for finished apps|only finished apps|finished apps only/,
   // (tune10.txt)
   browseFree: /Orbyt is free for anyone browsing/,
+  // 1.42.0 (review19.txt, review20.txt, tune13.txt, heldout6.txt), written before the answers they look for.
+  pocket: /pocket[- ]money record|what each child is owed/,
+  anyIdea: /\*\*Any idea\b|not only (for )?apps/,
+  noInstall: /nothing to install|no install/,
+  classUse: /\b([Aa] class|whole class|each pupil|each student|pupils|students)\b/,
+  sparkStage: /first stage of every project/,
+  avPlatforms: /[Ee]ach app (lists|says|shows) (its|the|which) platforms|platforms (it|each app) runs on/,
+  myVault: /lists every app you (bought|got|have)|\*\*(Open|Use) your (private )?My AppVault/,
+  proAge: /paying for Genesis Pro|Genesis Pro[^\n]*(18|grown-up|parent)/,
+  threeTools: /\*\*Genesis\*\*[^\n]*\n[^\n]*\*\*Orbyt\*\*[^\n]*\n[^\n]*\*\*AppVault\*\*/,
+  checkout: /goes to the builder|the builder gets|paid to the builder|straight to the builder/,
+  writesCode: /doesn't write (the )?code|no code|not (the )?code/,
 };
 
 // One line of a benchmark file: {page, q, want, pol}.
@@ -212,6 +224,11 @@ const storeSandbox = { window: {} };
 vm.runInNewContext(STORE, storeSandbox);
 const GenesisStore = storeSandbox.window.GenesisStore;
 
+// 1.42.0: the projects and apps the reviewers' copy of the site showed (Orbyt's and AppVault's cards).
+const LISTED = {
+  "/orbyt": ["Kettle Club", "Paw Board", "Shelf Swap", "Shift Swap", "Garden Share"],
+  "/appvault": ["Pocket Planner", "Shelf Swap Pro", "Shift Swap", "Word Ladder", "Revision Timer", "Invoice Snap"],
+};
 // One page's Pilot with no key: what a typed question gets, {text, choices}
 // (choices: the labels of a chooser's buttons, 1.40.0; [] for an answer).
 function reply(pathname) {
@@ -221,7 +238,10 @@ function reply(pathname) {
     spark: () => ({ prompt: "What could make a rainy day less boring?", answer: "", streak: 2, limit: 140, example: "A box of indoor missions you open one at a time when it rains." }) };
   const window = { Pilot: { mount: (c) => { config = c; }, ready: () => false }, location: { pathname, origin: "https://mtrx.example" }, GenesisStore };
   if (pathname === "/genesis") window.GenesisBridge = bridge;
-  vm.runInNewContext(SOURCE, { window, document: { getElementById: () => ({ dataset: FACTS }), title: "" }, URL });
+  // 1.42.0: the cards on the page, as the reviewers' site had them (their names are read as names, listedNames).
+  const cards = (LISTED[pathname] || []).map((n) => ({ textContent: n }));
+  const document = { getElementById: () => ({ dataset: FACTS }), title: "", querySelectorAll: (sel) => (sel === ".sc-card .sc-name" ? cards : []) };
+  vm.runInNewContext(SOURCE, { window, document, URL });
   const base = `https://mtrx.example${pathname}`;
   const items = P.ownPills(config.welcomePills, base).concat(P.cleanChips(config.chips(), base));
   const shape = (got) => {
@@ -292,7 +312,7 @@ function tally(results) {
   return out;
 }
 
-module.exports = { run, tally, parse, TAGS, leadOf, page, reply, grade };
+module.exports = { run, tally, parse, TAGS, leadOf, page, reply, grade, fits, FACTS };
 
 if (require.main === module) {
   const file = process.argv[2] || "tune";

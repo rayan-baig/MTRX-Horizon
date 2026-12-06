@@ -96,7 +96,9 @@
     // the toast checks its place again once that has settled, and while
     // the visitor scrolls.
     clearTimeout(placeTimer);
-    placeTimer = setTimeout(placeToast, 450);
+    t.dataset.settled = "";
+    // 1.42.0: tests wait for this second placing (data-settled), after the page has settled.
+    placeTimer = setTimeout(() => { placeToast(); t.dataset.settled = "1"; }, 450);
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
   }
@@ -129,7 +131,9 @@
   const PRESSABLE = "a, button, input, select, textarea, summary, label, [role=button], [tabindex]:not([tabindex='-1'])";
   // 1.40.0: nor a card's heading, its labels or its top edge ("On to
   // Launch!" sat on the Stage card's border, just over its heading).
-  const HEADING = "h1, h2, h3, .g-h2, .g-chip, .g-next-label, .g-continue-label, .eyebrow";
+  // 1.42.0: nor a card's opening line (the Launch checklist's "Every idea
+  // is different..." under its heading, at 375 x 667).
+  const HEADING = "h1, h2, h3, .g-h2, .g-chip, .g-next-label, .g-continue-label, .eyebrow, .g-checklist-note, .g-note, .panel > p, .g-group-head";
   function coversEdge(t, top, left, w, h) {
     for (const card of document.querySelectorAll("main .panel")) {
       const r = card.getBoundingClientRect();
@@ -138,18 +142,23 @@
     }
     return false;
   }
-  function coversControl(t, top) {
+  function coversControl(t, top, headingsOnly = false) {
     const w = t.offsetWidth || 200;
     const h = t.offsetHeight || 40;
     const left = (window.innerWidth - w) / 2;
-    if (coversEdge(t, top, left, w, h)) return true;
+    if (!headingsOnly && coversEdge(t, top, left, w, h)) return true;
     // 1.41.0: every 8px down (it was three rows, which a short heading
-    // could sit between).
-    for (let y = top + 2; y <= top + h - 2; y += 8) {
+    // could sit between). 1.42.0: from 4px above it to 4px below it, so a
+    // heading's last line just under its top edge counts too.
+    const rows = [];
+    for (let y = top - 4; y < top + h + 4; y += 8) rows.push(y);
+    rows.push(top + h + 4);
+    for (const y of rows) {
+      if (y < 0 || y >= window.innerHeight) continue;
       for (let x = left + 6; x <= left + w - 6; x += Math.max(12, (w - 12) / 6)) {
         for (const node of document.elementsFromPoint(x, y)) {
           if (node === t || t.contains(node)) continue;
-          if (node.closest && (node.closest(PRESSABLE) || node.closest(HEADING))) return true;
+          if (node.closest && ((!headingsOnly && node.closest(PRESSABLE)) || node.closest(HEADING))) return true;
         }
       }
     }
@@ -185,8 +194,16 @@
     }
     const lowest = window.innerHeight - h - gap;
     const most = window.innerHeight * 0.45;
+    let found = false;
     for (let top = lowest; top >= most; top -= 12) {
-      if (!coversControl(t, top)) { gap = Math.round(window.innerHeight - h - top); break; }
+      if (!coversControl(t, top)) { gap = Math.round(window.innerHeight - h - top); found = true; break; }
+    }
+    // 1.42.0: no place there covers nothing at all: the lowest that covers
+    // no heading or opening line (a row's text, which it takes no taps from).
+    if (!found) {
+      for (let top = lowest; top >= most; top -= 12) {
+        if (!coversControl(t, top, true)) { gap = Math.round(window.innerHeight - h - top); break; }
+      }
     }
     t.style.top = "auto";
     t.style.bottom = `calc(${gap}px + env(safe-area-inset-bottom, 0px))`;

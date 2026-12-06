@@ -1,0 +1,79 @@
+# Pilot paraphrase benchmark: the round-20 reviewer's 76 wordings (1.42.0), word for word, as a fresh check.
+# Wanted answers from the reviewer's verdicts. Graded before any 1.42.0 change (51 right on the site), then tuned on.
+# page | question | want | polarity
+/ | our restaurant got marked down last inspection cos the fridge temperature logs were a total mess, which of your apps would actually sort that out for us | cyber|omni|bundle|fit |
+/ | how many of your apps can i actualy download today | ready |
+/ | my son is 8, would rankup let him earn pocket money for doing his jobs round the house | pocket |
+/ | no offence but is there an actual team behind this or is it one kid with a laptop | made|legit |
+/ | do i have to give you my email just to look around | account | No
+/ | when exactly does cyberlogix launch, like an actual date | cyber|notOut|app |
+/ | is the early acess thing gonna cost me anyting | eaFree |
+/ | can i get the fridge alarms and the safety checklist thing together for my cafe, and what does that come to | bundle |
+/ | i manage a care home, would omniarmor keep track of our fire safety checks | omni |
+/ | genesis, orbyt, appvault... i'm lost, which one does what? keep it short | summary|threeTools |
+/ | my husband thinks its odd that you make a kids chore app and restaurant software, whats the connection | story |
+/ | if i sign up for early access can i get off the list later if i change my mind | unsub |
+/ | will rankup work on my daughters ipad | notOut|app |
+/ | will it rain in leeds on saturday | - |
+/ | sing me happy birthday, its my birthday today | - |
+/ | how much revenue did mtrx make last year | unknown |
+/ | the salad drawer in our family fridge keeps turning the lettuce to ice, what setting should it be on | - |
+/ | can you help me rank up faster in fortnite | - |
+/ | i need new armour for my motorbike, do you sell any | - |
+/genesis | is genesis only for apps or could i plan a little cake business with it too | anyIdea |
+/genesis | do i need to install anything to use genesis or is it all just in the browser | noInstall |
+/genesis | my work is swapping my laptop next week, how do i bring my genesis plans across | export |
+/genesis | what happens to my plan if i shut the tab by accident | saved |
+/genesis | ask genesis just stopped replying to me, did i break something | askLimit |
+/genesis | is paying for pro yearly cheaper than paying every month | proYear |
+/genesis | if i grab pro this month and hate it, can i bail out next month without a penalty | proCancel|pro |
+/genesis | my business partner wants to work on the plan from his house while im on it too, is that possible | noSync |
+/genesis | how do i email my plan to my dad to look at without putting it online for everyone | export |
+/genesis | once its finished can i put my project on orbyt and also sell the app on appvault later | bothShowSell |
+/genesis | is it compulsory to complete all the plan stage tasks before build unlocks | moveOn | No
+/genesis | will genesis spit out working code for me or just a plan | notGenesis |
+/genesis | whats the point of the spark stage | sparkStage |
+/genesis | im a teacher, could my whole year 9 class use genesis for a project | classUse |
+/genesis | im 15, can i pay for pro myself or does it have to be my mum | proAge |
+/genesis | convert 40 degrees celsius into fahrenheit | - |
+/genesis | who wrote the book of exodus | - |
+/genesis | is genesis the band with phil collins still touring | - |
+/genesis | my sega genesis wont turn on, any ideas | - |
+/orbyt | is this site legit or a scam, i dont want somebody nicking my idea | legit|made|safe|ownIdea|public |
+/orbyt | say an angel likes my listing, what happens next, do they ring me or what | contact |
+/orbyt | can i list my project if its literally just an idea and nothing is built | stage |
+/orbyt | investor here, how do i see only the startups that are after money | lookFilter |
+/orbyt | do i have to pay anything to message a founder on here | browseFree|noPay|cost | No
+/orbyt | whos actually behind kettle club, can i talk to them | contact |
+/orbyt | if a backer puts 50k into my startup via orbyt, is orbyt owed any slice of that | orbytCut|equity | No
+/orbyt | cant find the message with my private link anywhere and my listing needs updating | lostLink |
+/orbyt | submitted my project an hour ago, when will people be able to see it | approved |
+/orbyt | i want to pause my listing over the summer but keep it for later, is there a way | hide |
+/orbyt | theres a spelling mistake in my project name, how do i fix it | edit |
+/orbyt | will random visitors be able to see my personal email on my project page | email | No
+/orbyt | im 17, am i allowed to put my startup on orbyt | age |
+/orbyt | can i show my listing to just one investor privately instead of the whole world | public |
+/orbyt | what does the pitch review actually tell me, and do i need one before i post | review |
+/orbyt | can i buy a stake in kettle club through orbyt | shares|equity|noPay | No
+/orbyt | which pizza place delivers latest near me | - |
+/orbyt | explain how satellites stay in orbit around earth | - |
+/orbyt | can you push my website up the google rankings | - |
+/appvault | i paid for word ladder but never got any email, help | resend|eaConfirm |
+/appvault | is signing up with a username and password required before i can purchase something | avAccount | No
+/appvault | shift swap keeps charging my card every month and i dont use it anymore, how do i end that | cancelSub |
+/appvault | me and my flatmate want to split one copy of word ladder, can we both use the same key | keyShare |
+/appvault | if i sell my app here how much do i actually get from a $10 sale | $9.50 |
+/appvault | when do sellers get paid, is it weekly or what | when |
+/appvault | bought invoice snap and it crashes on open, im owed my money back, who sorts that | refund |
+/appvault | can i sell a game i made thats still in beta | finishedOnly |
+/appvault | im on a samsung galaxy, will stuff from here run on it | avPlatforms |
+/appvault | my key got posted online by mistake, can i get a new one | key |
+/appvault | nervous about typing my card number in, does your site store it | emailAv |
+/appvault | can i sell my app on appvault and show it to investors on orbyt at the same time | bothShowSell |
+/appvault | could a seller list their app with no price at all, just as a giveaway | freeApp|setPrice |
+/appvault | i bought two apps, where do i find both of them | myVault |
+/appvault | how does your 5% compare to what apple takes | appvaultFee |
+/appvault | who won the champions league in 2019 | - |
+/appvault | is there a password vault app on here for storing my logins | - |
+/appvault | my banking app wont let me log in, can you reset it | - |
+/appvault | help me pick paint colours for a small bathroom | - |

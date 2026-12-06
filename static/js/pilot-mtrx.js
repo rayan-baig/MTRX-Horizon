@@ -1124,7 +1124,7 @@
   const FIRST_STEP = /\bwhat (should|do|can|would) (i|we) do (first|next|now|today)\b|\bwhat('s| is) (my |the )?(first|next) (step|thing)\b|\bwhat (comes|do i do) (first|next)\b|\bwhere do i go from here\b/;
   const TALK_ASK = /\b(talk|talking|speak|speaking|ask|asking|survey|interview)\w* (to |with )?(some |real |a few |more )?(people|users|customers|anyone|neighbou?rs|friends|potential)\b|\b(build|make|code)\w*\b.*\bor\b.*\b(talk|ask|research|test|survey)\w*\b|\b(talk|ask|research|test|survey)\w*\b.*\bor\b.*\b(build|make|code)\w*\b|\bvalidat\w*\b|\bis (my|this|it) (idea )?(a )?good idea\b|\bgood idea\b|\b(my|this|the) idea (is )?any good\b|\bwill (people|anyone) (use|want|pay for)\b/;
   // AppVault: the link again, and selling from start to finish.
-  const RESEND_ASK = /\b(lost|lose|deleted|missing|can'?t find|cannot find|couldn'?t find|never got|didn'?t get|never received|didn'?t receive)\b.*\b(e-?mails?|link|receipt|purchase|purchases|download)\b|\bresend\b|\bsend (it|me|the link|my link|the email)\b.*\bagain\b|\b(link|e-?mail|download|downloads|purchase)\b.*\bagain\b|\b(bought|paid for|purchased|downloaded)\b.*\b(can'?t|cannot|couldn'?t) (find|see|get to|open)\b/;
+  const RESEND_ASK = /\b(e-?mails?|mail|link)\b( \w+){0,6} (never|hasn'?t|has not|didn'?t|did not|still hasn'?t) (arrived|came|come|shown up|showed up|turned up|got here)\b|\b(lost|lose|deleted|missing|can'?t find|cannot find|couldn'?t find|never got|didn'?t get|never received|didn'?t receive)\b.*\b(e-?mails?|link|receipt|purchase|purchases|download)\b|\bresend\b|\bsend (it|me|the link|my link|the email)\b.*\bagain\b|\b(link|e-?mail|download|downloads|purchase)\b.*\bagain\b|\b(bought|paid for|purchased|downloaded)\b.*\b(can'?t|cannot|couldn'?t) (find|see|get to|open)\b/;
   const SELL_LONG = /\b((what are )?the steps to (sell|list|offer|put)|for sale|start to finish|step by step|from scratch|beginning to end|whole process|everything i need to do)\b|\b(list|listed|listing) and (get )?paid\b|\b(get|getting) (it |my \w+ )?(listed|on sale|up for sale)\b|\b(charge|sell it for|price it at)\b.*\b(dollars?|bucks|pounds?|euros?|\$ ?\d+|\d+ ?\$)\b|\bi (made|built|wrote|created|finished|coded)\b.*\b(game|app|tool|program)\b.*\b(sell|charge|listed|list|money|paid)\b/;
   const PRO_VS = (t) => /\bpro\b/.test(t) && (VERSUS.test(t) || /\bfree\b.*\bpro\b|\bpro\b.*\bfree\b|\bwhat (do i get|does pro (add|give|do)|is in pro)\b|\bworth it\b/.test(t));
   // A topic whose words are one broad word or two ("company", "data",
@@ -1258,7 +1258,7 @@
       ["story", storyAsk, storyAnswer],
       // 1.36.0: "I bought an app but lost the email": the link again.
       ["resend", RESEND_ASK, () => RESEND],
-      ["account", (t) => /\bacc?ounts?\b|\bsign ?(up|in)\b|\blog ?in\b|\bregister\b|\bpassword\b/.test(t) && !/\b(stripe|bank)\b/.test(t), () => APPVAULT_ACCOUNT, BROAD],
+      ["account", (t) => /\bacc?ounts?\b|\bsign ?(up|in)\b|\blog ?in\b|\bregister\b|\bregistration\b|\bpassword\b/.test(t) && !/\b(stripe|bank)\b/.test(t), () => APPVAULT_ACCOUNT, BROAD],
       ["age", (t) => AGE18.test(t) || /\bhow old\b|\bold enough\b|\b(age|ages|aged|young|younger|teens?|teenagers?|kids?|child|children|parent|guardian|under ?18|minors?)\b|\b(i'?m|i am|im)\s+(only |just )?\d{1,2}\b|\b\d{1,2}\s*(years?|yrs?|yo)\b/.test(t), appvaultAgeAnswer],
       ["refund", /\brefund(s|ed|ing)?\b|\bmoney back\b/, () => APPVAULT_REFUND],
       ["versus", (t) => ORB.test(t) || VERSUS.test(t), () => APPVAULT_VS, BROAD],
@@ -1345,7 +1345,9 @@
     + "card cars cads earl ides itch mail park pith seal teal hone pone leal pice humane persons poison prison paypals "
     + "coping combing homing lunch launches released relapse "
     // 1.40.0
-    + "iphone iphones ipad ipads ipod").split(" "));
+    + "iphone iphones ipad ipads ipod "
+    // 1.42.0: kinds of idea (never mended into "came", "clue"...)
+    + "cake club charity fundraiser stall band book podcast garden gardening youth community hustle wedding party scout scouts guides").split(" "));
   function oneSlip(a, b) {
     if (a === b || Math.abs(a.length - b.length) > 1) return false;
     if (a.length === b.length) {
@@ -1375,7 +1377,10 @@
   function topical(answer) {
     return (ctx) => {
       const label = ctx && typeof ctx.label === "string" ? ctx.label : "";
-      const hit = resolve(label);
+      // (1.42.0: the rules only: a button the words matched beats a guess from the word lists.)
+      wordsOff = true;
+      let hit = null;
+      try { hit = resolve(label); } finally { wordsOff = false; }
       if (hit) return hit.answer(ctx);
       const got = typeof answer === "function" ? answer(ctx) : answer;
       // 1.40.0: typed words that matched this button on a word or two, that
@@ -1404,6 +1409,30 @@
   // Questions about other things find no concept here and still get the
   // core's "needs a key" reply. tests/js/pilot-bench holds 300 questions
   // written before this was tuned, and a held-out third of them is never tuned on.
+  // 1.42.0: whose side a money question is on. A buyer says "when I pay",
+  // "I bought", "I'm buying"; a seller says "when someone buys my app",
+  // "I sell", "my sales". It gates AppVault's money answers (rankOf): a
+  // buyer never gets a seller's payout, and the reverse.
+  const BUYER_SIDE = [/\b(when|if|after|once|before) (i|we) (pay|buy|purchase|order)\b/, /\b(i|we)('ve| have)? (just |recently |already )?(bought|purchased|paid for|ordered)\b/,
+    /\b(i'?m|i am|we'?re|we are) (buying|purchasing|paying for)\b/, /\bas a (buyer|customer|purchaser)\b/, /\bwhat (i|we) (pay|paid|spend|spent)\b/,
+    /\bmy (purchases?|orders?|receipts?)\b/, /\b(apps?|games?|ones?|things?) (i|we) (bought|got|paid for|purchased|downloaded)\b/, /\bwho (gets|receives|takes|ends up with) my money\b/,
+    /\b(where|who) does my money go\b/, /^(bought|purchased|paid for)\b/];
+  const SELLER_SIDE = [/\b(when|if|after|once) (some|any|every)(one|body) (buys|bought|pays? for|purchases?|downloads?|gets) (my|our)\b/,
+    /\b(people|buyers?|customers?|users?|someone|somebody) (buy|buys|bought|pay for|pays for|purchase|purchases|purchased) (my|our)\b/,
+    /\b(i|we)('m| am|'re| are)? (sell|sold|selling)\b/, /\bas a (seller|builder|developer|dev|creator)\b/, /\bmy (sales?|earnings|payouts?|buyers|customers)\b/,
+    /\b(sell|selling|list|listing|upload\w*) (my|our) (own )?(app|game|software|tool|program)s?\b/, /\b(i|we) get paid\b/];
+  // The whole question's side, while its parts are read one by one (resolve):
+  // "when I buy an app here, who gets my money?" is a buyer's second part too.
+  let wholeSide = "";
+  function perspectiveOf(t) {
+    if (wholeSide) return wholeSide;
+    const b = BUYER_SIDE.some((r) => r.test(t));
+    const s = SELLER_SIDE.some((r) => r.test(t));
+    return b && !s ? "buyer" : s && !b ? "seller" : "";
+  }
+  // The money answers only one side asks for.
+  const SELLER_ONLY = ["when", "paid", "keep", "sales", "setPrice", "listFee", "fileTypes", "sell", "sellSteps", "fee", "own", "finishedOnly", "edit", "approved"];
+  const BUYER_ONLY = ["payWith", "key", "resend", "checkout", "myVault", "reinstall", "updates", "keyShare", "support", "avPlatforms"];
   const CONCEPTS = {
     cost: /\b(pay|pays|paid|paying|payments?|costs?|costing|prices?|priced|pricing|charges?|charged|charging|fees?|money|free|expensive|cheap|catch|dollars?|bucks|how much)\b|\$ ?\d/,
     card: /\b(cards?|credit|debit|bank details|card details|my payments?)\b/,
@@ -1414,7 +1443,7 @@
     // 1.39.0: reaching MTRX Horizyn itself ("speak to somebody responsible", "contacting your team"): a question about this site.
     contactUs: (t) => CONCEPTS.contact.test(t) && /\b(you|your|u|ur|mtrx|horizyn|company|team|office|somebody|someone|a person|human|real person|support|staff|responsible|in charge|guys)\b/.test(t),
     company: /\b(compan(y|ies)|mtrx( horizyn)?|horizyn|firm|business behind|run by|behind (this|it|the site)|founder\w*|owns? (mtrx|this site|the site|this website))\b/,
-    made: /\b(who (made|makes|built|runs|owns|created|started)|run by|behind (this|it|the site|mtrx)|founded|founder\w*|(real|actual|proper|legit|big|small) (company|business)|side project)\b/,
+    made: /\b(who (made|makes|built|runs|owns|created|started)|run by|behind (this|it|the site|mtrx)|founded|founder\w*|(real|actual|proper|legit|big|small) (company|business)|side project|(an? )?(actual|real|proper) team|team behind)\b/,
     story: /\b(weird|odd|strange|random|unrelated|mix\w*|both|together|link|connection|connected|in common|related|same company|so different|why)\b/,
     kids: /\b(kids?|children|child|son|sons|daughters?|grandsons?|granddaughters?|grandchild(ren)?|grandkids?|boys|girls|teens?|teenagers?|famil(y|ies)|chores?|tidy|tidying|parents?|household|bedrooms?|rooms)\b/,
     // 1.38.0: a home's jobs, in a parent's words ("my boys never help around the house").
@@ -1432,7 +1461,7 @@
     safe: (t) => /\b(wreck\w*|harm\w*|damag\w*|break my|mess up|infect\w*|viruses|virus|malware|dodgy|safe|safety|secure|security|trust\w*|legit|scams?|scammers?|dangerous|risky|ok for|okay for|suitable|appropriate|alright for)\b/
       .test(t.replace(/\b(food )?safety (checks?|checklists?|inspections?|rules|records?|deadlines?|paperwork|compliance)\b/g, "")),
     weAre: /\b(i|we) (run|own|have|manage|work (in|at|for)|am a|are a)\b|\b(he|she|they|my (friend|mum|mom|dad|son|daughter|sister|brother|wife|husband|partner|neighbou?r|boss)) (runs?|owns?|manages?|works? (in|at|for))\b|\bmy (business|restaurant|cafe|shop|kitchen|kids|family|children|son|daughter)\b/,
-    account: /\b(acc?ounts?|sign ?(up|in)|signup|register\w*|log ?in|login|password|username|profiles?)\b/,
+    account: /\b(acc?ounts?|sign ?(up|in)|signup|register\w*|registration|log ?in|login|password|username|profiles?)\b/,
     age: /\b((she'?s|he'?s|is|i'?m|im|i am|aged?|of) (only |just )?(eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)|(eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)[ -]years?[ -]old|age|ages|aged|adults?|grown-?ups?|over ?18|(can|do|could) (my )?(kids?|children|child|son|daughter|teens?) use|how old|old enough|years? old|year olds?|yrs|yo|teens?|teenagers?|young|younger|minors?|under ?18s?|(for|ok for|okay for|suitable for|safe for|meant for) (kids|children|teens|teenagers|young people))\b|\b(i'?m|im|i am|he'?s|she'?s|is) (only |just )?\d{1,2}\b/,
     invest: /\b(shareholders?|share holders?|stockholders?|invest\w*|put (my |some |any )?money (in|into)|investors?|(shares|stocks?) (in|of) (mtrx|you|your company|the company|horizyn|this company)|funding|raise capital|acquir\w*|outright|buy (mtrx|the company|your company|this company|the business))\b/,
     project: /\b(projects?|ideas?|plans?|stuff|work|things?|everything|(what|anything|everything) i (write|wrote|type|typed|put)|my (writing|words|notes))\b/,
@@ -1457,7 +1486,7 @@
     visual: /\b(logos?|pictures?|images?|drawings?|illustrations?|videos?|icons?|graphics?|artwork|music|songs?)\b/,
     itSubj: /^(so )?(can|could|will|would|does|do|is) it\b/,
     forMe: /\b(for me|for us|me a|me an|for my|for (him|her|them))\b/,
-    finish: /\b(finish\w*|done|complete\w*|now what|what next|what now|after that)\b/,
+    finish: /\b(finish\w*|done|complete\w*|now what|what next|what now|after that|what comes (after|next)|(all|every|everything|boxes|steps|them)( \w+){0,3} ticked|ticked (them |it )?all|ticked (every|everything))\b/,
     nextUp: /\b(next|first) (step|task|thing|move|job)\b|\bwhat (do|should|can) (i|we) do (next|now|first|after)\b|\bwhere do i go from here\b/,
     selfSee: /\b(can|do|where|how) (i|we) (see|view|find|look at|get to) (all )?my\b/,
     mine: /\bmy (saved |old |previous |other |past |earlier |last )?(projects?|ideas?|plans?|stuff|work)\b|\bwhat i('ve| have)? (saved|made|written|done)\b/,
@@ -1487,7 +1516,7 @@
     fileKind: /\b((biggest|largest|max\w*) (file|upload|size|download)|how (big|large) (my |the |a |an )?(file|upload|app|installer)|too (big|large)|(big|large|huge) (files?|uploads?)|size of (my|the|a) (file|app|upload)|file ?(types?|formats?|kinds?|extensions?|size)|formats?|extensions?|(what|which|what kind of|what kinds of|what type of|what types of|what sort of|kinda) files?|(zip|dmg|pkg|exe|msi|apk|appimage|deb|rpm|ipa|jar|tar|aab|msix)( files?)?|how (big|large) (can|is|should|may) (my |the |a |an )?(file|upload|app|download|installer)|size limit|max(imum)? (file |upload )?size|megabytes?|gigabytes?|\d+ ?(mb|gb))\b/,
     upload: /\b(upload\w*|put (up|on)|attach)\b/,
     // A seller's price, set by them ("can I set my own price", "who decides the price").
-    setPrice: /\b((price|pricing|cost)( of (my|our|the) \w+)?( \w+){0,2} (is |are )?(set|decided|chosen|picked|up to)( by)? (me|you|mtrx|the builder|us)|who (sets|decides|chooses|picks) (the |my )?(price|pricing)|(set|choose|pick|decide|name) (my |the |our |a |its |what |how much |what i |how much i )?(own )?(price|prices|cost|charge|to charge|i charge|it costs)|(my|our) own price|price (it|my app|my game)|what (to|i can|should i) charge|how much (to|i can|can i|should i|do i) charge|(cheapest|lowest|minimum|min|highest|maximum|max|top|smallest|biggest) (price|amount|charge)|price (limit|range)|who decides (the )?(price|prices|what)|(make|sell|list|offer|give) (it|my app|my game|the app|my apps|my games)( away)? (for )?free|(sell|list|offer) (it|my app|my game) for (zero|0|nothing)|currenc(y|ies) (can i|do i|to) (charge|sell|price|use|set)|(don'?t|do not) (want to )?(charge|ask) (anything|money|for (it|money))|charge nothing|(for|at) (zero|no) (price|cost|charge)|zero price|give (it|my app|my game|the app) away|(make|list|put|offer) (it|my app|my game|the app) (up )?(as |for |at )?(free|zero)|free (app|game)s?|(app|game|it) (cost|costs|be) (nothing|zero|free)|(my )?(app|game) for free|without (a )?price|no price|without charg\w*|not charg\w*|no charge)\b/,
+    setPrice: /\b((decide|choose|pick|set|say|control) how much( \w+){0,3} (costs?|charge|sells? for|goes for)|(price|pricing|cost)( of (my|our|the) \w+)?( \w+){0,2} (is |are )?(set|decided|chosen|picked|up to)( by)? (me|you|mtrx|the builder|us)|who (sets|decides|chooses|picks) (the |my )?(price|pricing)|(set|choose|pick|decide|name) (my |the |our |a |its |what |how much |what i |how much i )?(own )?(price|prices|cost|charge|to charge|i charge|it costs)|(my|our) own price|price (it|my app|my game)|what (to|i can|should i) charge|how much (to|i can|can i|should i|do i) charge|(cheapest|lowest|minimum|min|highest|maximum|max|top|smallest|biggest) (price|amount|charge)|price (limit|range)|who decides (the )?(price|prices|what)|(make|sell|list|offer|give) (it|my app|my game|the app|my apps|my games)( away)? (for )?free|(sell|list|offer) (it|my app|my game) for (zero|0|nothing)|currenc(y|ies) (can i|do i|to) (charge|sell|price|use|set)|(don'?t|do not) (want to )?(charge|ask) (anything|money|for (it|money))|charge nothing|(for|at) (zero|no) (price|cost|charge)|zero price|give (it|my app|my game|the app) away|(make|list|put|offer) (it|my app|my game|the app) (up )?(as |for |at )?(free|zero)|free (app|game)s?|(app|game|it) (cost|costs|be) (nothing|zero|free)|(my )?(app|game) for free|without (a )?price|no price|without charg\w*|not charg\w*|no charge)\b/,
     // Orbyt: taking a listing off ("i want my listing gone", "get rid of my post").
     removeIt: /\b(delet\w*|remov\w*|take (it |them |my \w+ |the \w+ |this \w+ )?(down|off)|taken (down|off)|get rid of|gone|off (orbyt|the site|the website|here)|permanent\w*|for good|unlist\w*|close (my|the) (listing|post))\b/,
     // More than one ("can i post more than one project", "both of them").
@@ -1571,9 +1600,9 @@
     kidsOk: /\b(kids?|children|child|son|daughter|grand\w+|teens?|teenagers?|\d{1,2}[- ]years?[- ]olds?|she|he)\b.*\b(ok|okay|safe|alright|all right|suitable|appropriate|allowed|fine)\b.*\b(site|website|here|this|on (it|here)|around|poke|browse|alone|without me|by (him|her|them)sel\w+|unsupervised)\b|\b(ok|okay|safe|alright|fine|let)\b.*\b(kids?|children|child|son|daughter|grand\w+)\b.*\b(use|poke|browse|go on|on this|on the|around|alone|unsupervised|by (him|her|them)sel\w+|without me)\b/,
     tooOld: /\btoo old\b|\btoo late (for me|to start|at my age)\b|\b(never|ever) too (old|late)\b/,
     // Orbyt: someone asking for bank details, a password or money; a display name; a lost manage link.
-    scamAsk: (t) => /\b(ask\w*|want\w*|request\w*|need\w*|demand\w*)\b( \w+){0,4}? (for )?(my |your |our |his |her )?(bank (details|account|number|info\w*)|card (details|number)|passwords?|pin|sort code|account number|id|passport|login|money|cash|a fee|fees?|a deposit|deposit|payment)\b|\b(up ?front|advance) (fee|payment)|\bfee up ?front\b|\b(send|give|pay|wire|transfer) (them|him|her) (my |some |a |an )?(money|cash|bank details|password|fee|deposit)\b|\bgift cards?\b/.test(t),
+    scamAsk: (t) => /\b(ask\w*|want\w*|request\w*|need\w*|demand\w*)\b( \w+){0,4}? (for )?(my |your |our |his |her )?(bank (details|account|number|info\w*)|card (details|number)|passwords?|pin|sort code|account number|id|passport|login|money|cash|a fee|fees?|a deposit|deposit|payment|\d+ (quid|pounds?|dollars?|euros?|bucks)|quid|bucks)\b|\b(up ?front|advance) (fee|payment)|\bfee up ?front\b|\b(send|give|pay|wire|transfer) (them|him|her) (my |some |a |an )?(money|cash|bank details|password|fee|deposit)\b|\bgift cards?\b/.test(t),
     nick: /\b(nick ?names?|pseudonyms?|pen names?|made[- ]up name|fake name|aliases|alias|real name|display name|anonymous\w*|stage name|another name|different name|not my (real )?name|use a name)\b/,
-    lostMail: /\b(lost|lose|deleted|binned|missing|can'?t find|cannot find|couldn'?t find|never got|didn'?t get|got rid of)\b.*\b(e-?mails?|link)\b|\b(e-?mails?|link)\b( \w+){0,5} (got |was |been |is )?(deleted|lost|binned|gone|missing|disappeared|wiped)\b|\bresend\b|\bsend (it|me|the link|my link|the email)\b.*\bagain\b/,
+    lostMail: /\b(e-?mails?|mail|link)\b( \w+){0,6} (never|hasn'?t|has not|didn'?t|did not|still hasn'?t) (arrived|came|come|shown up|showed up|turned up|got here)\b|\b(lost|lose|deleted|binned|missing|can'?t find|cannot find|couldn'?t find|never got|didn'?t get|got rid of)\b.*\b(e-?mails?|link)\b|\b(e-?mails?|link)\b( \w+){0,5} (got |was |been |is )?(deleted|lost|binned|gone|missing|disappeared|wiped)\b|\bresend\b|\bsend (it|me|the link|my link|the email)\b.*\bagain\b/,
     postIt: /\b(list|post|show|add|put up) (her|his|their) (\w+ ){0,2}(idea|project|business|startup|app|game|shop|bakery)s?\b|\b(put|list|post|show|add|get)\b (\w+ ){0,3}(idea|project|business|startup|app|game|thing|bakery|shop)s?\b (\w+ ){0,2}(on|onto|up|here)\b|\b(put|list|post|get) (it|this|that|hers?|his|theirs|one) (on|onto|up) (it|here|orbyt|orbit|there)\b/,
     // Genesis: the visitor sending a copy to one person ("email my plan to my partner", "print it for my mum").
     sendIt: /\b(i|we)\b( \w+){0,4} (e-?mail|send|sending|share|sharing|attach|print|give|show|forward|pass)\b|\b(e-?mail|send|print|forward|attach)\w* (it|this|my (plan|project|idea)|the (plan|project)|a copy)\b|\b(plan|project|idea)\b.*\b(to|with) (my|our|a|her|his|the) (business )?(partner|co-?founder|teacher|tutor|mum|mom|dad|wife|husband|accountant|mate|friend|boss|colleague|family|sister|brother|grand\w+)\b/,
@@ -1589,14 +1618,16 @@
     // How long a payout takes.
     payTime: /\b(how (long|soon|fast|quickly)|what day|which day|how many days|days?|weeks?)\b/,
     // Two people on one plan at the same moment: Genesis has no live sync.
-    together: /\b(at the same time|same time|at once|from (different|separate|two) (houses|homes|places|computers|laptops|cities|countries)|simultaneous\w*|in real[- ]?time|real[- ]?time|live (edit\w*|sync\w*|collab\w*)|edit\w* (\w+ ){0,3}live|co-?edit\w*|both (of us )?(edit|work|change|update|type|use)\w*|(edit|work on|work|change|update)\w* (it |the plan |one plan |the same plan |on the same plan |on it )?together|syncs?|syncing|synced|(two|2|multiple|several) (people|of us|users|devices|laptops|computers)( \w+){0,4} (edit|work|change|use|open|type)\w*)\b/,
+    together: /\b(at the same time|same time|at once|(plan|planning|edit|editing|work|working|write|writing)\w* (on it |on the plan )?together on (two|2|separate|different|our own|both)|together on (two|2|separate|different) (laptops|computers|devices|phones|tablets)|while (i'?m|i am|im|i'?m also|we'?re) (on|in|using|editing|working on|changing) (it|the plan|the project)|from (his|her|their|my|our) (own )?(house|home|place|flat|desk|laptop|computer)|from (different|separate|two) (houses|homes|places|computers|laptops|cities|countries)|simultaneous\w*|in real[- ]?time|real[- ]?time|live (edit\w*|sync\w*|collab\w*)|edit\w* (\w+ ){0,3}live|co-?edit\w*|both (of us )?(edit|work|change|update|type|use)\w*|(edit|work on|work|change|update)\w* (it |the plan |one plan |the same plan |on the same plan |on it )?together|syncs?|syncing|synced|(two|2|multiple|several) (people|of us|users|devices|laptops|computers)( \w+){0,4} (edit|work|change|use|open|type)\w*)\b/,
     // More than one person on it (with "together": Genesis has no live sync).
     people: /\b(we|us|both of us|two of us|(two|2|three|3|several|multiple) (people|users|of us|persons)|partners?|co-?founders?|team|teammates?|friends?|mates?|colleagues?|wife|husband|brother|sister|mum|mom|dad|someone else|others|and i|me and)\b/,
     // Pro's price by the year.
     yearly: /\b((a|per|each|every|the whole|whole|full|one|1|for a) year|yearly|annual\w*|per annum|12 months|twelve months|a year'?s)\b/,
     // Showing a project and selling it, both ("or do I have to pick one?").
     bothWays: (t) => /\b(investors?|orbyt|orbit|show\w*|showcase)\b/.test(t) && /\b(sell\w*|appvault|app vault)\b/.test(t)
-      && /\b(both|as well|also|pick one|choose (one|between)|either|or do i have to|at the same time|and later|and then|then sell|and sell|or sell)\b/.test(t),
+      && (/\b(both|as well|also|pick one|choose (one|between)|either|or do i have to|at the same time|and later|and then|then sell|and sell|or sell)\b/.test(t)
+        // 1.42.0: or the two joined by "and" ("I want investors and to sell my app").
+        || /\b(investors?|backers?|funding|feedback)\b,? (and|&|plus) (also )?(to )?(sell|selling|sales|list)\b|\b(sell|selling|sales)( it)? (and|&|plus) (also )?(to )?(get |find |have )?(investors?|backers?|funding)\b/.test(t)),
     // Early access and money.
     eaCost: (t) => CONCEPTS.early.test(t) && /\b(free|cost\w*|pay\w*|charg\w*|money|price|fee|catch|subscri\w*|commit\w*)\b/.test(t)
       && !/\b(app|apps|rankup|cyberlogix|omniarmor|bundle) (cost|price)/.test(t),
@@ -1616,13 +1647,13 @@
     // Orbyt's filters.
     filterAsk: /\b(filter\w*|sort (by|them|the|\w+ by)|only (see|show|want|looking)|see only|show (me )?only|narrow\w*|search (for|by)|find (projects|ones|listings) (that|which|who))\b|\bprojects (that|who|which) (actually )?(want|need|seek|are looking for) (funding|investment|investors?|money)\b/,
     // Contacting the person behind a listing.
-    contactPerson: /\b(message|contact|reach|email|e-?mail|talk to|speak to|get hold of|get in touch with|write to|dm|text)\b( \w+){0,3} (person|people|guy|girl|team|owner|creator|founder|maker|builder|whoever|someone) (behind|who (made|built|runs|posted|listed)|of)\b|\b(who'?s|who is|who are|who'?re) (the )?(person|people|guy|girl|team|owner|creator|founder|maker|builder)s? (behind|who (made|built|runs|posted|listed))\b/,
+    contactPerson: /\b(message|contact|email|e-?mail|dm|text|talk to|speak to|get in touch with|get hold of)( the| a| an| that| this)? (builder|founder|maker|creator)s?( directly| direct| privately)?(?! of (orbyt|appvault|mtrx|this site|the site))\b|\b(message|contact|reach|email|e-?mail|talk to|speak to|get hold of|get in touch with|write to|dm|text)\b( \w+){0,3} (person|people|guy|girl|team|owner|creator|founder|maker|builder|whoever|someone) (behind|who (made|built|runs|posted|listed)|of)\b|\b(who'?s|who is|who are|who'?re) (the )?(person|people|guy|girl|team|owner|creator|founder|maker|builder)s? (behind|who (made|built|runs|posted|listed))\b/,
     // An unfinished app on AppVault.
     betaAsk: /\b(betas?|unfinished|not (yet )?finished|half[- ]?(built|finished|done)|work in progress|early version|not (quite )?(done|ready)|still (building|in development|working on it)|(must|has|have|does|do|need) (it )?(to )?be (a )?(finished|done|complete|completed|ready)|finished or|only finished|finished apps? only|(finish|complete)\w* (it|my app|the app|my game|the game)( \w+)? (before|first))\b/,
     // Stopping the Kitchen Safety Bundle.
     bundleStop: (t) => CONCEPTS.bundle.test(t) && /\b(cancel\w*|stop\w*|contract|tie|tied|locked|lock me|commit\w*|minimum (term|period)|notice|leave|quit|get out|whenever|any ?time|end it|monthly rolling|rolling)\b/.test(t),
     // Moving on before every step is done.
-    moveOnAsk: /\b(must|have to|need to|got to|gotta|should|required to)\b( \w+){0,4} (finish|complete|tick( off)?|done)\w*( \w+){0,2} (every|all|each)( \w+){0,2} (steps?|tasks?|stages?)\b|\b(move|carry) on\b|\b(go|move) (on|ahead|forward) to (the )?next\b|\bbefore (moving|going|i move|i go|starting) (on|to the next)\b/,
+    moveOnAsk: /\b(must|have to|need to|got to|gotta|should|required to|compulsory|mandatory|necessary|obligatory|required)\b( \w+){0,4} (finish|complete|tick( off)?|done)\w*( \w+){0,2} (every|all|each)( \w+){0,3} (steps?|tasks?|stages?)\b|\bbefore (the next stage|the next step|\w+) (unlocks?|opens?|is unlocked)\b|\b(unlock|open) (the next|the \w+) stage\b|\b(move|carry) on\b|\b(go|move) (on|ahead|forward) to (the )?next\b|\bbefore (moving|going|i move|i go|starting) (on|to the next)\b/,
     // Asking whether something stays private ("is my plan private?"): on Orbyt, a listing is public.
     isPrivate: /\b(is|are|will|would|does|do|stays?|kept|keep|remain\w*) (it|my \w+|this|they|the \w+|everything)( \w+){0,2} (private|secret|confidential)\b|\b(private|secret|confidential) (or|and) (public|not|can)\b/,
     // The visitor letting one person see it (with privateShare: a file, not Orbyt).
@@ -1631,8 +1662,47 @@
     // Where something is kept ("where do my plans get saved").
     whereSaved: /\bwhere\b.*\b(saved|stored|kept|saves|stores|save|store|keep)\b(?! (projects?|plans?|ideas?|ones?|work|stuff|files?))|\b(saved|stored|kept) where\b/,
     // How long until it's up ("how long till my listing shows up").
-    waitLive: /\bhow (long|soon|quickly|fast) (till|until|til|before|for|does it take (for|until|till|before)|will it take)\b.*\b(shows?|showing|appears?|appearing|live|up|public|visible|approved|accepted|online|listed|seen)\b/,
+    waitLive: /\b(submitted|sent|posted|uploaded|published|put (it|my \w+) up|listed)\b.*\b(when|how long|how soon|yet)\b.*\b(see|find|view|live|public|visible|up|appear|show up|seen)\b|\bhow (long|soon|quickly|fast) (till|until|til|before|for|does it take (for|until|till|before)|will it take)\b.*\b(shows?|showing|appears?|appearing|live|up|public|visible|approved|accepted|online|listed|seen)\b/,
     letSee: /\b(let|send|show|share|give|email|e-?mail|forward|pass)\w*\b|\b(want|like|need|wish)\w* (just |only )?(my|our|her|his|one|a|the) (\w+ ){0,2}to (see|read|look|check|have)\b/,
+    // 1.42.0: the new questions' ideas, each in general words.
+    // Pocket money for chores (RankUp's record).
+    pocketAsk: /\b(pocket money|allowance|what (each|my) (kid|child|son|daughter) is owed)\b|\b(earn|earning|earns|paid|pay|reward\w*|owed|money)\b( \w+){0,6} (chores?|jobs|tasks|housework)\b|\b(chores?|jobs|housework)\b( \w+){0,6} (earn\w*|money|owed|paid|reward\w*)\b/,
+    // Any kind of idea, not only an app.
+    anyIdeaAsk: /\b(only|just) (for )?(apps?|software|tech|games?|websites?|startups?)\b|\bany (kind|sort|type) of (idea|project|business)\b|\b(not|isn'?t|without) (an? )?(app|tech|software)( idea)?\b|\b(plan|organi[sz]e|use (it|genesis) for|good for|work for|ok for|okay for|suitable for|help (me )?(with|organi[sz]e)) (a |an |my |our )?(\w+ )?(cake|bakery|club|charity|event|fundraiser|stall|band|book|podcast|garden\w*|youth|community|side hustle|service|shop|small business|business idea|wedding|party)\b/,
+    // Installing anything ("is it all in the browser?").
+    installAsk: /\b(install\w*|download\w* (anything|an app|the app|software|a program)|need (an|the) app|app (is )?(required|needed)|is (it|there) an app|(all )?in (the|my|a) browser|chrome|safari|firefox|chromebooks?|web ?app|runs? in (a |the )?browser)\b/,
+    // A class or a group ("could my whole year 9 class use it", "a youth club with 20 kids").
+    classAsk: /\b(class|classes|classroom|pupils?|students|year \d+|form group|youth club|scout\w*|guides|whole (class|group|school|year)|(\d+|twenty|thirty) (kids|children|pupils|students|teens)|each (kid|child|pupil|student))\b/,
+    // The Spark stage itself, or its point.
+    sparkStageAsk: /\bspark (stage|step|steps|part|bit|phase)\b|\b(point|purpose|for|meaning) of (the )?spark\b|\bstage (called )?spark\b/,
+    // A company's own money ("how much revenue did you make").
+    figuresAsk: /\b(?<!\b(my|our|of my|of our|any of my) )(revenue|turnover|profits?|profitable|valuation|valued at|annual (sales|income)|income|sales figures)\b|\b(how much (money )?(do|does|did|have|has) (you|mtrx|the company|your company)( \w+)? (make|made|earn|earned|raise|raised))\b/,
+    // Just looking around, no sign-up ("do I have to give my email just to look around").
+    browseOnly: /\b(look(ing)? around|brows\w*|just (look|looking|have a look|to look)|have a look|to look|use (the|this) (site|website)|read (the|this) (site|page))\b/,
+    // Closing the tab or browser ("what happens if I shut the tab").
+    closeTab: /\b(shut|close|closed|closes|closing|quit|refresh\w*|reload\w*|crash\w*|lose power|turn off|switch off) (down )?(the |my |this |a )?(tab|browser|window|page|laptop|computer|phone|app)\b|\b(tab|browser|window|laptop|computer) (closes|closed|crash\w*|dies|died|shuts)\b/,
+    // Making the code or the app itself ("will it spit out working code").
+    makeCode: /\b(codes?|coding|programs?)( \w+){0,2} (the whole thing|whole thing|everything|it all|the app|my app|for me)\b|\b(write|writes|writing|generate\w*|spit\w* out|produce\w*|output\w*)( \w+){0,3} (code|coding|source code|apps?|software|websites?|programs?)\b|\b(make|makes|create\w*|build\w*|give me)( \w+){0,2} (working |real |actual )?(source )?code\b|\b(make|makes|create\w*|build\w*|code)\w* (the|an|my) (app|website|game) for (me|us)\b|\b(do|does) (the )?coding\b|\bworking code\b/,
+    // An app for a device ("I'm on a Samsung Galaxy, will it run").
+    deviceAsk: /\b(samsung|galaxy|pixel|huawei|oneplus|xiaomi|motorola|nokia|android|iphones?|ipads?|ios|macs?|macbook|windows|linux|chromebooks?|pcs?|tablets?)\b/,
+    // Finding what you bought ("where do I find both of them").
+    findMine: /\b(where (do|can|will|would|should) (i|we) (find|see|get to|access)|where (are|is) (they|it|them|both|my)|find (them|both|it|my \w+)( again)?|(see|get to|access) (all|both) (of )?(them|my))\b/,
+    // About me ("what do investors see about me").
+    // 1.42.0: hearing when something comes out.
+    newsAsk: /\b(newsletter|mailing list|e-?mail list|keep me (posted|updated|in the loop)|let me know when|tell me when|notify me|get notified|be notified|heads up|ping me)\b/,
+    // 1.42.0: "what's the catch", "hidden fees".
+    catchAsk: /\b(what'?s|whats|what is|is there|any|there'?s (always )?a|where'?s) (the |a |any )?catch\b|\bhidden (costs?|fees?|charges?)\b/,
+    // 1.42.0: a guess at the fee ("you take half of every sale").
+    feeGuess: /\b(you|you guys|you lot|mtrx|appvault|they) (take|keep|grab|pocket|get)( \w+){0,2} (half|most|a cut|a percentage|a share|part|\d+ ?%|\d+ percent)\b|\b(half|most) of (every|each|my|the) (sale|sales|payment|money)\b/,
+    // 1.42.0: something on the site broke.
+    siteIssue: /\b(something|anything|it|the site|the page|a page|a link|a button|the website)\b( \w+){0,4} (breaks?|broke|is broken|goes wrong|went wrong|doesn'?t work|stops working|stopped working|isn'?t working|not working|crash\w*)\b|\b(report|found|spotted|reporting) (a |an )?(bug|problem|issue|broken link|error|mistake)\b/,
+    // Stripe for a free app (only a paid app needs it).
+    freeStripe: (t) => /\bstripe\b/.test(t) && /\bfree (app|game|one|version|tool|program)s?\b|\b(for|is|it'?s|are|as) free\b|\bfreebie\b/.test(t),
+    // Paying money (not "free").
+    payMoney: /\b(money|pay|paid|paying|payments?|charged?|charges|card|fees?|percent|cut|price|cost|costs)\b|%/,
+    // Where the money goes ("who actually gets my money").
+    moneyWhere: /\b(who|where)\b.*\bmoney\b|\bmoney (go|goes|end up|ends up)\b|\bwho (gets|receives|is paid|takes)\b|\b(goes|go) to (the )?(builder|seller|you|mtrx)\b/,
+    aboutMe: /\babout me\b|\bmy (details|info|information|identity|real name|name|personal \w+)\b/,
     // Hiding instead of deleting.
     hideOnly: /\b(instead of delet\w*|rather than delet\w*|without delet\w*|not delet\w*|for a (bit|while|few|week|month|day)|temporar\w*|for now|pause\w*|(take|put) (it )?(offline|down) for)\b/,
   };
@@ -1648,6 +1718,20 @@
     if ((got.has("kids") && (got.has("biz") || /\bbusiness\b|\bserious\b|\bwork\b/.test(t))) || names.size > 1) got.add("mix");
     if (/^((so|and|hey|hi|ok|okay|but|also|wait|um|pilot),? )?(is|are|do|does|did|can|could|will|would|should|may|am|isn'?t|aren'?t|don'?t|doesn'?t|won'?t|can'?t)\b/.test(t)) got.add("yesno");
     if (/\b(have to|need to|must|required|necessary|do i need|got to)\b/.test(t)) got.add("must");
+    // 1.42.0: the two kitchen apps together ("fridge alarms and the safety checklist together") is the bundle.
+    if (/\b(fridges?|freezers?|alarms?|sensors?|cyberlogix|temperatures?)\b/.test(t) && /\b(safety|checklists?|inspections?|omniarmor)\b/.test(t)
+      && /\b(together|both|combo|combined|package|deal|bundle|at once|one price|as one|with each other)\b/.test(t)) got.add("bundle");
+    // One key or copy for two people is sharing it.
+    if (got.has("key") && /\b(share|sharing|split|splitting|same (key|licen[cs]e|copy)|one (key|copy|licen[cs]e)|both (use|of us)|each of us|use (it|the same))\b/.test(t)) got.add("piracy");
+    // The site's makers ("is there an actual team behind this"): a question about this site.
+    if ((got.has("company") || got.has("made")) && /\b(you|your|this|the site|here|mtrx|horizyn)\b/.test(t)) got.add("aboutUs");
+    if (/\b(run|runs|running|work|works|working|compatible|supported|available|play|install)( \w+){0,3} (on|with|for)\b/.test(t)) got.add("worksOn");
+    // Something to join or give before using the site ("must I join early access to use Genesis").
+    if (/\b(have to|has to|must|need to|required|compulsory|mandatory|necessary|do i need)\b/.test(t)
+      && /\b(join\w*|early access|wait ?list|mailing list|subscribe|give (you |u )?(my )?e-?mail)\b/.test(t) && !/\b(sign ?up|register|log ?in|accounts?|password)\b/.test(t)
+      && /\b(to|before (i|we) (can )?|before) (use|using|try|trying|open|access|look around|browse|start|get into)\b/.test(t)) got.add("prereqAsk");
+    const side = perspectiveOf(t);
+    if (side) got.add(side === "buyer" ? "buyerSide" : "sellerSide");
     return got;
   }
   // How much a concept says on its own: a narrow one ("subscription",
@@ -1666,7 +1750,10 @@
     // 1.41.0
     privateShare: 3, isPrivate: 8, payoutAsk: 7, together: 8, yearly: 8, bothWays: 12, eaCost: 9, sellMyData: 9, usableNow: 7, platformAsk: 6,
     newDevice: 5, browseFree: 9, filterAsk: 9, contactPerson: 7, betaAsk: 9, bundleStop: 10, moveOnAsk: 11, hideOnly: 6,
-    whoSees: 6, whereSaved: 9, waitLive: 8 };
+    whoSees: 6, whereSaved: 9, waitLive: 8,
+    // 1.42.0
+    pocketAsk: 9, anyIdeaAsk: 9, installAsk: 7, classAsk: 9, sparkStageAsk: 10, figuresAsk: 9, browseOnly: 3, closeTab: 9, makeCode: 8,
+    deviceAsk: 5, findMine: 5, freeStripe: 9, newsAsk: 8, catchAsk: 7, feeGuess: 7, siteIssue: 5, aboutMe: 4, worksOn: 3, prereqAsk: 12, aboutUs: 3 };
   // What each answer needs ("a+b": both; "a/b": either) and what helps it
   // ({concept: points}), per page. The id is the topic's (TOPICS above) or a
   // new answer's (MORE below).
@@ -1683,7 +1770,7 @@
       ["build", "buildForMe", {}],
       ["story", "mix", { story: 2, you: 1 }],
       ["appPrice", "appName+cost", { when: 1 }],
-      ["appWhen", "appName+when", { yesno: 1 }],
+      ["appWhen", "appName+when", { yesno: 1, newsAsk: -6 }],
       ["appAbout", "appName", { kids: 1, biz: 1, cost: -3, early: -3 }],
       ["fit", "kids/biz/chores", { forMe: 1, you: 1, weAre: 1, chores: 2, safe: -1, age: -1, cost: -2, appName: -1, story: -3, explain: -2, mix: -4 }],
       ["apps", "now", { you: 1, appName: -1, appWord: 1 }],
@@ -1714,6 +1801,20 @@
       ["apps", "usableNow", { appName: -4 }],
       ["platforms", "platformAsk", { appWord: 1, appName: -9, genesisName: -6, orbytName: -6, vaultName: -6 }],
       ["both", "bothWays", {}],
+      // 1.42.0
+      ["pocket", "pocketAsk", { appName: 2, kids: 1, chores: 1 }],
+      ["figures", "figuresAsk+company/you", { company: 2, you: 1 }],
+      ["account", "must+browseOnly", { email: 3, account: 2 }],
+      ["noJoin", "prereqAsk", {}],
+      ["free", "catchAsk", { cost: 1 }],
+      ["contactUs", "siteIssue", { email: 2, contact: 2 }],
+      ["privacy", "spam+email", { you: 1 }],
+      ["early", "newsAsk", { appName: 2, when: 1 }],
+      ["appvault", "sell+appWord", { me: 1, sellerSide: 1 }],
+      ["anyIdea", "anyIdeaAsk+genesisName/project", { genesisName: 2 }],
+      ["noInstall", "installAsk+genesisName/must", { genesisName: 2 }],
+      ["classUse", "classAsk+genesisName/project", { genesisName: 2 }],
+      ["apps", "now+appWord", { you: 2, count: 2, install: 2 }],
       ["age", "kidsOk", { safe: 2 }],
       ["tooOld", "tooOld", { age: 3 }],
       ["pitchHelp", "pitchWrite", {}],
@@ -1748,6 +1849,16 @@
       ["noSync", "together+people", { collab: 2, edit: 1, project: 1, several: -6 }],
       ["proPrice", "yearly+pro/proName", { cost: 1 }],
       ["both", "bothWays", {}],
+      // 1.42.0
+      ["anyIdea", "anyIdeaAsk+genesisName/itSubj", { project: 1 }],
+      ["noInstall", "installAsk", { must: 2, genesisName: 1, yesno: 1 }],
+      ["classUse", "classAsk", { genesisName: 1, project: 1 }],
+      ["sparkStage", "sparkStageAsk", { spark: 1, skip: -12, moveOnAsk: -12 }],
+      ["saved", "closeTab", { project: 2 }],
+      ["notGenesis", "makeCode+genesisName/itSubj", { forMe: 1 }],
+      ["noJoin", "prereqAsk", {}],
+      ["free", "catchAsk", { cost: 1 }],
+      ["contactUs", "siteIssue", { email: 2, contact: 2 }],
       ["moveOn", "moveOnAsk", { step: 1 }],
       ["platforms", "platformAsk", { appWord: 1, appName: -9, genesisName: -6, orbytName: -6, vaultName: -6, project: -6 }],
       // A picture, a video or music: neither Genesis nor Pilot makes those here.
@@ -1756,7 +1867,7 @@
       ["notGenesis", "make+visual", { forMe: 2, show: -3, sell: -3 }],
       ["notGenesis", "make+thing+genesisName/itSubj", { forMe: 2, show: -3, sell: -3 }],
       ["finished", "finish", { step: 1, project: 1 }],
-      ["genesisShow", "show", { project: 1 }],
+      ["genesisShow", "show", { project: 1, invest: 2 }],
       ["genesisSell", "sell", { project: 1 }],
       ["own", "orbytName+own/steal", {}],
       ["genesisOwn", "data", { you: 1, project: 1, clear: -4 }],
@@ -1827,10 +1938,15 @@
       ["lookFilter", "filterAsk", { invest: 2, project: 1, listing: 1 }],
       ["browseFree", "browseFree", { invest: 1 }],
       ["contact", "contactPerson", { invest: 1 }],
+      // 1.42.0
+      ["age", "age+listing/postVerb/project", { people: 1 }],
       ["hide", "hideOnly+hide", { listing: 1 }],
       ["risky", "isPrivate", { project: 1, listing: 1, email: -9 }],
       ["stage", "notReady+orbytName/show/listing/project", {}],
       ["both", "bothWays", {}],
+      // 1.42.0
+      ["email", "see+aboutMe", { invest: 2 }],
+      ["figures", "figuresAsk+company/you", { company: 2 }],
       ["howPitch", "postIt", { listing: 1, cost: -2 }],
       ["tooOld", "tooOld", { age: 3 }],
       ["risky", "whoSees", { project: 1, listing: 1, email: -9, contact: -4, hide: -3 }],
@@ -1882,6 +1998,12 @@
       ["when", "payoutAsk+when/payTime", {}],
       ["paid", "payoutAsk", { when: -6, payTime: -6 }],
       ["both", "bothWays", {}],
+      // 1.42.0
+      ["avPlatforms", "deviceAsk+worksOn/run", { worksOn: 2, run: 2, sell: -8, sellerSide: -8 }],
+      ["setPrice", "freeStripe", { must: 2 }],
+      ["fee", "feeGuess", { sell: 1 }],
+      ["myVault", "buy+findMine", { appWord: 2, several: 2, broken: -8, refund: -8, contact: -4, newDevice: -4 }],
+      ["checkout", "buyerSide+payMoney", { moneyWhere: 6, fee: 2, key: -8, refund: -8, sub: -8, cancel: -8, lostMail: -8, install: -6, broken: -8, updates: -8, payWith: -6 }],
       ["tooOld", "tooOld", { age: 3 }],
     ],
   };
@@ -2057,6 +2179,12 @@
     const cur = words(d.appvaultCurrencies);
     // 1.39.0: "I don't want to charge anything": a free app, first.
     if (/\b(don'?t|do not) (want to )?(charge|ask)|charge nothing|cost nothing|be free|for free|without (a )?price|no price|without charg\w*|not charg\w*|no charge|nothing for|(for|at) (zero|no) (price|cost|charge)|zero price|give (it|my app|my game|the app) away|free (app|game)|(as|for|at) (free|zero)\b/.test(t)) {
+      // 1.42.0: Stripe is only for a paid app (appvault.py: "before a paid app can go on sale").
+      if (/\bstripe\b/.test(t)) {
+        return "**No: a free app needs no Stripe account.** Stripe is only for a paid app, so its sales can reach you. List it as **Free** "
+          + "when you sell it: there's no listing fee, and MTRX Horizyn takes nothing from a free app. Set a price later on your private "
+          + "manage link, and connect Stripe then.\n\n[Sell your app](/appvault#sell)";
+      }
       return `**${conceptsOf(t).has("yesno") || /\b(ok|okay|allowed|fine)\b/.test(t) ? "Yes: list it as a free app" : "List it as a free app"}.** `
         + "You set your own price, and **Free** is one of the choices when you list it: there's no listing fee, and MTRX Horizyn takes nothing from a free app. "
         + "People still get it through AppVault, with a licence key and your support link, and you can set a price later on your private manage link.\n\n"
@@ -2354,7 +2482,69 @@
     + "\"Reminds you to water your plants, and tells you how much\", for people who keep forgetting their houseplants. Pilot doesn't "
     + "write it for you, but Genesis asks for exactly that when you start an idea (a name, a one-line pitch and who it's for), and you "
     + "can change it any time.\n\n[Start my idea](/genesis#new)";
+  // 1.42.0: answers the reviewers' new questions needed, in the site's own words.
+  // RankUp's pocket money record (the home page's RankUp screens).
+  function pocketAnswer() {
+    const r = APPS.find((a) => a.key === "rankup");
+    const state = r && r.open ? "It's open now." : "It's still in development.";
+    return "**RankUp keeps a pocket money record:** a grown-up sets the chores, the child taps Done (with a photo as proof), "
+      + "a grown-up approves it, and the Kids screen shows what each child is owed. "
+      + `${state}${early && !(r && r.open) ? " [Get early access](/#early-access) to hear the day it opens." : ""}\n\n[What RankUp does](${LEARN.rankup})`;
+  }
+  // Any idea, not only apps (genesis-store.js: "for anyone launching an app or a small business").
+  const ANY_IDEA = "**Any idea, not only apps:** a small business, a club, a stall, an event or a service works too. Genesis's steps are "
+    + "plain jobs anyone launching something does (talk to 5 people it's for, decide the price, pick a launch day): **hide** the ones "
+    + "that don't fit yours, and **add your own**.\n\n[Start my idea](/genesis#new), free.";
+  // Nothing to install: Genesis is a web page.
+  const NO_INSTALL = "**No: there's nothing to install.** Genesis works in any up-to-date browser, on a phone, tablet, laptop or "
+    + "Chromebook, with no account. Your projects are saved in that browser. It needs the internet to open, then keeps working offline."
+    + "\n\n[Start my idea](/genesis#new), free.";
+  // A class: truthfully, no class or teacher view.
+  const CLASS_USE = "**Yes, a class can use Genesis, but there's no class or teacher view.** Each student opens it in their own "
+    + "browser: it's free, with no accounts, and their projects stay on that device (on a shared computer, in that browser). You "
+    + "can't see their plans from yours: they press **Download** under Your projects and send you the file, and you open it with "
+    + "**Import**. Showing a project on Orbyt is for 18 and over, so a teacher or parent publishes one for a younger student."
+    + "\n\n[Start my idea](/genesis#new)";
+  // Spark, the stage.
+  const SPARK_STAGE = "**Spark is the first stage of every project: the idea, and a name that's yours.** Its 3 steps: pick a name "
+    + "and check nobody else uses it, say the problem it solves in one sentence, and talk to 5 people it's for. Then Plan, Build and "
+    + "Launch. (A spark is also Genesis's small question of the day.)\n\n[Start my idea](/genesis#new)";
+  // Genesis, Orbyt and AppVault: which does what.
+  const THREE_TOOLS = "**Three tools, one after the other:**\n\n"
+    + "- **Genesis** turns your idea into a plan, step by step, free.\n"
+    + "- **Orbyt** is where you show your project to investors and partners, free.\n"
+    + "- **AppVault** is where builders sell finished apps, and you buy them (MTRX Horizyn takes " + fee + " of a sale).\n\n"
+    + "[Start my idea](/genesis#new)";
+  // AppVault: each app says where it runs (appvault.PLATFORMS).
+  const AV_PLATFORMS = "**Each app lists its platforms** on its card: Web, Windows, Mac, Linux, Android, or iPhone and iPad. Use the "
+    + "platform filter above the apps to see only the ones for your device. A Samsung or other Android phone runs apps marked "
+    + "Android, and a web app runs in any phone's browser.\n\n[Browse apps](/appvault#browse)";
+  // AppVault, the buyer's side of the money (the builder is the seller).
+  const CHECKOUT = "**When you pay for an app, the money goes to the builder who made it.** You pay by card on Stripe's own checkout "
+    + `page; the builder, who's the seller, gets the money in their own Stripe account, and MTRX Horizyn takes ${fee} of the sale. `
+    + "Your card details never reach MTRX Horizyn. You get the app, its licence key and your private My AppVault link."
+    + "\n\n[Browse apps](/appvault#browse)";
+  const MY_VAULT = "**Open your private My AppVault link:** My AppVault is your private link to everything you got here. It lists every "
+    + "app you bought or got free, each with its download or link and its licence key, and your monthly ones to cancel. We email it with "
+    + "each purchase. Can't find it? Use Send me my link again with the email you bought with.\n\n[Send me my link again](/appvault#mine)";
+  // A company's own figures: none are published.
+  const FIGURES = "**I don't know, and there are no figures to share.** This site doesn't publish MTRX Horizyn's revenue, profits, "
+    + "users or valuation. To talk about investing in MTRX Horizyn, use Investors on Orbyt.\n\n[Investors](/orbyt#invest)";
+  const NO_JOIN = "**No account, and nothing to join:** Genesis, Orbyt and AppVault are open to everyone now, and looking around needs no "
+    + "email. Early access is only for hearing the day each of MTRX Horizyn's apps opens (CyberLogix AI, OmniArmor.ai and RankUp), and joining it is free."
+    + "\n\n[Start my idea](/genesis#new)";
   const MORE = {
+    noJoin: () => NO_JOIN,
+    pocket: pocketAnswer,
+    anyIdea: () => ANY_IDEA,
+    noInstall: () => NO_INSTALL,
+    classUse: () => CLASS_USE,
+    sparkStage: () => SPARK_STAGE,
+    threeTools: () => THREE_TOOLS,
+    avPlatforms: () => AV_PLATFORMS,
+    checkout: () => CHECKOUT,
+    myVault: () => MY_VAULT,
+    figures: () => FIGURES,
     remove: removeAnswer,
     many: (ctx) => (path === "/genesis" ? genesisManyAnswer(ctx) : manyAnswer(ctx)),
     // 1.39.0
@@ -2457,11 +2647,19 @@
     }
     return pageNames;
   }
+  // 1.42.0: does the question name one of this page's apps or projects?
+  const namedHere = (raw) => {
+    const low = String(raw || "").toLowerCase().replace(/[’]/g, "'");
+    return listedNames().some((n) => new RegExp(`(^|[^a-z0-9])${escapeRe(n).replace(/ /g, "\\s+")}(?![a-z0-9])`).test(low));
+  };
   const escapeRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   function deName(raw) {
     let s = String(raw || "").replace(/[’]/g, "'").replace(/\s+/g, " ").trim();
     for (const n of listedNames()) s = s.replace(new RegExp(`(^|[^A-Za-z0-9])${escapeRe(n).replace(/ /g, "\\s+")}(?![A-Za-z0-9])`, "gi"), `$1 ${NAME} `);
-    s = s.replace(/["“”]([^"“”]{1,48})["“”]/g, ` ${NAME} `).replace(/(^|\s)'([^'\s][^']{0,46})'(?=[\s,.?!;:]|$)/g, `$1${NAME}`);
+    // 1.42.0: one plain word in quotes is that word ("another 'free' tool").
+    const quoted = (word, keep) => (/^[a-z]+$/i.test(word) && readable(word.toLowerCase()) ? keep : null);
+    s = s.replace(/["“”]([^"“”]{1,48})["“”]/g, (all, w) => quoted(w, ` ${w} `) || ` ${NAME} `)
+      .replace(/(^|\s)'([^'\s][^']{0,46})'(?=[\s,.?!;:]|$)/g, (all, pre, w) => quoted(w, `${pre}${w}`) || `${pre}${NAME}`);
     s = s.replace(/\b[A-Z][A-Za-z0-9]*(?:\s+[A-Z][A-Za-z0-9]*)*/g, (run, at, all) => {
       const toks = run.split(" ");
       const plain = toks.map((x) => x.toLowerCase());
@@ -2514,7 +2712,8 @@
   const NOT_NAME = new Set(("a an the my your our their his her its it this that these those i me we you he she they them and or but so to "
     + "of for on in at by with from up out off before after last next week weeks month months year years day days today yesterday "
     + "tomorrow ago now then again too also please because when if is are was were be been do does did have has had will would can "
-    + "could should how what why where which who just still already yet soon later early").split(" "));
+    + "could should how what why where which who just still already yet soon later early "
+    + "need needs needed require requires required").split(" "));
   const TOPIC_WORDS = /^(apps?|games?|subscriptions?|monthly|plans?|projects?|listings?|keys?|licen[cs]es?|pro|genesis|orbyt|appvault|refunds?|payments?|accounts?|e-?mails?|links?|versions?|updates?|downloads?|ideas?|steps?|sparks?|price|money|fee|cut|investors?|builders?|sellers?|site|website|page|rankup|cyberlogix|omniarmor|mtrx|horizyn|thing|stuff|one|something|anything|everything|mistake|accident)$/;
   const nameable = (w) => Boolean(w) && !NOT_NAME.has(w) && !TOPIC_WORDS.test(w) && !OUTSIDE.has(w);
   // Typed words made plain: names first (above), then lower case, one space, "’" as "'", slips mended.
@@ -2538,13 +2737,30 @@
   const NOT_NEEDED = { moveOn: true, eaFree: true, proVs: false };
   const NEEDED = new Set(["finishedOnly", "paid", "age", "avAge", "sell", "sellSteps"]);
   const PROPER = /^(Genesis|Orbyt|AppVault|MTRX|Stripe|Pilot|RankUp|CyberLogix|OmniArmor|I|My AppVault)\b/;
+  // 1.42.0: in general, from the answer's own words: a requirement to pay,
+  // buy, join, sign up, install or give an email ("do I have to pay for Pro
+  // to use Genesis?", "do I have to buy a Pitch Review?") is a No when the
+  // answer says that thing is optional, free or not needed. And a question
+  // asking how, where, what, who or why ("how do I email my plan to my
+  // dad?") is never answered Yes or No.
+  const REQUIRE_WHAT = /\b(pay|paying|buy|buying|purchase|subscribe|upgrade|get pro|join|joining|sign ?up|register|install\w*|download\w*|give (you |u )?(my )?e-?mail|connect|make an account|create an account|log ?in)\b/;
+  const OPTIONAL = /\boptional\b|\bnothing to (pay|install|join)\b|\bno account\b|\bisn'?t (needed|required)\b|\b(don'?t|doesn'?t) (have|need) to\b|\bnever (required|needed|commits)\b|\b(is|are|it'?s|stays?) free\b|\bfree to\b|\bcosts? nothing\b/;
+  const WH_Q = /^((so|and|but|ok|okay|hey|hi|um|right|then|also|quick question),? )?(how|where|when|what|what's|whats|which|who|who's|whose|why)\b/;
   function polar(id, text, q) {
-    if (typeof text !== "string" || !text.startsWith("**") || !q) return text;
+    if (typeof text !== "string" || !q) return text;
+    const bold = text.startsWith("**");
+    // A plain opening ("A **Pitch Review** is optional..."): its No goes in front.
+    if (!bold) {
+      if (REQUIRE_Q.test(q) && !WH_Q.test(q) && REQUIRE_WHAT.test(q) && !NEEDED.has(id) && OPTIONAL.test(text.split("\n\n")[0])) return `**No:** ${text.charAt(0).toLowerCase()}${text.slice(1)}`;
+      return text;
+    }
     const lead = /^\*\*(Yes|No)\b/.exec(text);
     const lower = (rest) => (PROPER.test(rest) ? rest : rest.charAt(0).toLowerCase() + rest.slice(1));
+    if (WH_Q.test(q)) return unled(text);
     if (REQUIRE_Q.test(q)) {
       if (!lead && id in NOT_NEEDED) return `**No: ${lower(text.slice(2))}`;
       if (lead && lead[1] === "Yes" && !NEEDED.has(id)) return unled(text);
+      if (!lead && !NEEDED.has(id) && REQUIRE_WHAT.test(q) && OPTIONAL.test(text.split("\n\n")[0])) return `**No: ${lower(text.slice(2))}`;
       return text;
     }
     if (MAY_Q.test(q) && !lead && NOT_NEEDED[id]) return `**Yes: ${lower(text.slice(2))}`;
@@ -2586,7 +2802,7 @@
   const PRIVATE_COPY = /\b(e-?mail\w*|send|sending|sent|attach\w*|print\w*|files?|download\w*|privately|in private|only (with|to)|just (with|to)|my (business )?partners?|co-?founders?|teachers?|tutors?|mum|mom|dad|wife|husband|accountant|mates?|friends?|boss|colleagues?|famil(y|ies)|sister|brother|grand\w+)\b/;
   const WIDE_SEE = /\b(investors?|backers?|funders?|the public|public|publicly|world|everyone|everybody|strangers|people with (money|cash)|(rich|wealthy) people|loads of people|lots of people|orbyt|orbit|showcase)\b/;
   // 1.41.0: "not post it for everyone", "not public", "nobody else" is private: the wide words said only to be denied don't count.
-  const NOT_WIDE = /\bnot (\w+ ){0,4}(everyone|everybody|anyone|the (whole )?(world|internet|public)|public(ly)?|online|strangers|orbyt|investors)\b|\b(no ?one|nobody|noone) else\b|\bwithout (\w+ ){0,3}(everyone|everybody|anyone|the public|public(ly)?|strangers|posting|publishing)\b|\b(to|with) (one|a single|just one|only one|a specific|a particular|one specific) (investor|backer|funder|person)\b/g;
+  const NOT_WIDE = /\bnot (\w+ ){0,4}(everyone|everybody|anyone|the (whole )?(world|internet|public)|public(ly)?|online|strangers|orbyt|investors)\b|\b(no ?one|nobody|noone) else\b|\bwithout (\w+ ){0,4}(everyone|everybody|anyone|the public|public(ly)?|strangers|posting|publishing|online|on (the )?(internet|web|orbyt))\b|\b(to|with) (one|a single|just one|only one|a specific|a particular|one specific) (investor|backer|funder|person)\b/g;
   const wideSee = (t) => WIDE_SEE.test(t.replace(NOT_WIDE, " "));
   const privateCopy = (t) => (PRIVATE_COPY.test(t) || CONCEPTS.privateShare.test(t)) && !wideSee(t);
   const CONFLICTS = [
@@ -2668,6 +2884,12 @@
     // apps is the visitor's question about the company (Investors), never
     // "MTRX never takes equity of your idea", which answers the reverse.
     if (INVEST_IN(t) && answerFor("invest")) return { rule: ["invest", answerFor("invest")] };
+    // 1.42.0: Genesis with Orbyt or AppVault, asked which does what: all three in one answer
+    // (Orbyt against AppVault alone keeps its own answer).
+    const tools = ["genesisName", "orbytName", "vaultName"].filter((c) => CONCEPTS[c].test(t));
+    if (answerFor("threeTools") && (tools.length === 3 || (tools.length === 2 && tools.includes("genesisName")))
+      && /\b(which|what (does|do|is|are)|differen\w*|vs|versus|explain|confus\w*|lost|each|does what|do what|compare\w*)\b/.test(t)
+      && !/\b(both|and also|as well|at the same time)\b/.test(t)) return { rule: ["threeTools", answerFor("threeTools")] };
     // 1.39.0: wanting others to see your work ("I'd like people with money to
     // see my plan", "how do I get investors to look at it") is showing it, on
     // Orbyt; only asking whether others can or will see it is the privacy No.
@@ -2712,16 +2934,16 @@
     // is the universe?", "How much does a Tesla cost?", "Is coffee safe for
     // kids?"): another subject, so no built-in answer (the core then says it
     // needs a key for that one).
-    if (offTopic(t)) return { ranked: [], flagged: new Set() };
+    if (offTopic(t)) return { ranked: [], flagged: new Set(), off: true };
     // Tax is only a seller's question on AppVault ("Do I pay tax on crypto?").
-    if (have.has("tax") && path !== "/appvault") return { ranked: [], flagged: new Set() };
+    if (have.has("tax") && path !== "/appvault") return { ranked: [], flagged: new Set(), off: true };
     // 1.40.0: "Can you recommend a good accountant for my cafe?": a recommendation of something
     // that isn't this site's, whatever words it shares.
     if (/\b(recommend\w*|can you suggest|could you suggest|know (a|any) good|any good \w+ (for|near|in))\b/.test(t)
-      && !/\b(apps?|tools?|software|programs?|genesis|orbyt|orbit|appvault|rankup|cyberlogix|omniarmor|forms?|steps?|projects?|ideas?|listings?)\b/.test(t)) return { ranked: [], flagged: new Set() };
+      && !/\b(apps?|tools?|software|programs?|genesis|orbyt|orbit|appvault|rankup|cyberlogix|omniarmor|forms?|steps?|projects?|ideas?|listings?)\b/.test(t)) return { ranked: [], flagged: new Set(), off: true };
     // "Who are the best investors?": a recommendation this site can't give.
     if (/\b((who|which|what) (are|is)|what'?s|whats) (the|a) (best|top|good|biggest|richest|most \w+)\b(?! (route|place|option|person|people|contact|e-?mail|form))/.test(t)
-      && !["contactUs", "fileKind", "listFee", "currency", "untick", "offline", "genesisName", "orbytName", "vaultName", "appName", "appWord", "project", "listing", "page"].some((c) => have.has(c))) return { ranked: [], flagged: new Set() };
+      && !["contactUs", "fileKind", "listFee", "currency", "untick", "offline", "genesisName", "orbytName", "vaultName", "appName", "appWord", "project", "listing", "page"].some((c) => have.has(c))) return { ranked: [], flagged: new Set(), off: true };
     // 1.39.0: "I'm 70 and not very technical, will I manage?" asks whether
     // it's easy, not whether you're allowed: the age answer only for being
     // old or young enough, or an age limit.
@@ -2743,6 +2965,13 @@
         const sc = scores.get(id);
         if (sc) sc.n += 2; else scores.set(id, { n: 2, regex: false, order: 998 });
       }
+    }
+    // 1.42.0: a buyer gets only a buyer's money answers, and a seller only a
+    // seller's (perspectiveOf): never a payout for "where does my money go when I pay".
+    const side = path === "/appvault" ? perspectiveOf(t) : "";
+    if (side) {
+      for (const id of side === "buyer" ? SELLER_ONLY : BUYER_ONLY) scores.delete(id);
+      if (side === "seller" && have.has("buyerSide")) scores.delete("checkout");
     }
     const ranked = [...scores.entries()].filter(([id, sc]) => sc.n > 0 && answerFor(id))
       .sort((a, b) => b[1].n - a[1].n || a[1].order - b[1].order);
@@ -2769,20 +2998,20 @@
     const r = rankOf(text);
     if (r.rule) return { id: r.rule[0], answer: r.rule[1], band: "strong" };
     const { ranked, flagged } = r;
-    if (!ranked.length) return null;
+    if (!ranked.length) return wordsDecide(text, r);
     const [bestId, best] = ranked[0];
     const others = ranked.filter(([id]) => answerFor(id) !== answerFor(bestId));
     const next = others[0];
     const margin = next ? best.n - next[1].n : best.n;
     // A marked answer that leads with nothing else in sight: no answer (a guess would be wrong).
-    if (flagged.has(bestId) && !others.some(([id]) => !flagged.has(id))) return null;
+    if (flagged.has(bestId) && !others.some(([id]) => !flagged.has(id))) return wordsDecide(text, r);
     // A marked answer that still leads, or two that a conflict made close: ask which.
     if (flagged.size && (flagged.has(bestId) || (next && flagged.has(next[0]) && margin < 3))) {
       const ids = [bestId, ...others.map(([id]) => id)].filter((id) => !flagged.has(id) || id === bestId);
       return { choose: flagged.has(bestId) ? [...ids.slice(1), bestId] : ids, fallback: null };
     }
     // Backed by concepts only: a clear winner, or nothing (not sure: no guess).
-    if (!best.regex && best.n < 3) return null;
+    if (!best.regex && best.n < 3) return wordsDecide(text, r);
     // 1.41.0: a tie between two answers that each fit is medium: ask which.
     if (!best.regex && next && next[1].n >= best.n) {
       return { choose: [bestId, ...others.filter(([, sc]) => sc.n >= best.n).map(([id]) => id)], tie: true, band: "medium" };
@@ -2792,6 +3021,30 @@
     // 1.40.0: and never for a question asked as a choice ("one-off or monthly?").
     const sure = (best.regex || !next || margin >= 3) && !eitherOr(text);
     return { id: bestId, answer: sure ? answerFor(bestId) : hedged(answerFor(bestId)), close: !best.regex && next && margin < 3 ? others.map(([id]) => id) : null, band: "strong" };
+  }
+  // 1.42.0: when the rules find nothing, the answers' own words (WORDS,
+  // wordsPick): a clear winner, without a Yes or No; or two or three close
+  // ones, asked back. Never for another subject (r.off), never an answer a
+  // conflict marked, and only with two telling words matched.
+  const WORDS_MIN = 6;
+  let wordsOff = false;
+  function wordsDecide(text, r) {
+    if (r.off || wordsOff) return null;
+    // Only for a question that names something of this site's (a tool, an app, a project, a step, a key...).
+    const have = conceptsOf(text);
+    // ("App" or "this page" alone isn't enough: "what's the best email app?"; an app bought or sold is.)
+    const named = ANCHORS.some((c) => have.has(c) && !LOOSE.includes(c) && c !== "appWord" && c !== "page");
+    if (!named && !(have.has("appWord") && (have.has("buy") || have.has("sell")))) return null;
+    // A task for Pilot to do ("write my business plan for me", "plan my wedding") isn't a question about the site.
+    if (/^((can|could|will|would) you |please )?(write|make|create|plan|draw|design|build|generate|do|find|give) (me |us )?(my|our|a|an|the|me|some)\b/.test(text)) return null;
+    const picks = wordsPick(text).filter((p) => !r.flagged.has(p.id));
+    const top = picks[0];
+    if (!top || top.hits < 2 || top.score < WORDS_MIN) return null;
+    // Its rivals: other answers with two telling words too.
+    const rest = picks.filter((p) => answerFor(p.id) !== answerFor(top.id) && p.hits >= 2);
+    if (!rest.length || top.score >= 1.5 * rest[0].score) return { id: top.id, answer: hedged(answerFor(top.id)), band: "medium", words: true };
+    const near = [top.id, ...rest.filter((p) => p.score >= 0.6 * top.score).map((p) => p.id)];
+    return { choose: [...new Set(near)], band: "medium", words: true };
   }
   // One part of a question: [id, answer] or null (a part is never asked back).
   function intentOf(text) {
@@ -2851,7 +3104,10 @@
       // 1.39.0: words only a concept's phrase gives meaning ("without wifi",
       // "on the plane"): on their own they're other subjects ("is my wifi password safe?").
       for (const w of ["wifi", "internet", "plane", "connection", "signal", "airplane", "flight", "pensioner", "elderly", "savvy",
-        "sterling", "hygiene", "butcher", "butchers", "canteen", "canteens", "takeaway", "takeaways"]) siteWords.delete(w);
+        "sterling", "hygiene", "butcher", "butchers", "canteen", "canteens", "takeaway", "takeaways",
+        // 1.42.0: the kinds of idea anyIdeaAsk names ("could I plan a cake business with it"): with Genesis named they count; alone, other subjects.
+        "cake", "club", "charity", "fundraiser", "stall", "band", "book", "podcast", "garden", "gardening", "youth", "community", "hustle",
+        "wedding", "party", "scout", "scouts", "guides"]) siteWords.delete(w);
     }
     return t.split(/[^a-z']+/).map((w) => w.replace(/'s$|'/g, "")).some((w) => w.length > 2 && !/\d/.test(w) && !knownWord(w));
   }
@@ -2905,7 +3161,7 @@
     if (looseCache.has(w)) return looseCache.get(w);
     if (!siteWords) foreignOf("");
     let got = w;
-    if (!knownWord(w)) {
+    if (!knownWord(w) && !KNOWN.has(w)) {
       const score = (v) => [v[0] === w[0] ? 0 : 1, slipKind(w, v), RANK.get(v)];
       const near = LOOSE_WORDS.filter((v) => slipKind(w, v)).map((v) => [v, score(v)])
         .sort((x, y) => x[1][0] - y[1][0] || x[1][1] - y[1][1] || x[1][2] - y[1][2]);
@@ -2937,7 +3193,9 @@
     // 1.39.0: reaching MTRX Horizyn, unticking a step, Genesis offline, "not good with computers", AppVault's fees.
     "contactUs", "untick", "offline", "techSkill", "listFee", "investIn", "refund", "bizNeed", "install", "broken", "proName", "setPrice",
     // 1.40.0
-    "bundle", "kidsOk", "tooOld", "scamAsk", "nick", "piracy", "updates", "confirmMail", "stopMail", "aiAsk"];
+    "bundle", "kidsOk", "tooOld", "scamAsk", "nick", "piracy", "updates", "confirmMail", "stopMail", "aiAsk",
+    // 1.42.0
+    "aboutUs", "pocketAsk", "sparkStageAsk", "closeTab", "makeCode", "prereqAsk"];
   // Anchors other subjects share: investing, a subscription, "premium", a licence.
   const LOOSE = ["invest", "sub", "pro", "key", "sharesBuy", "refund", "install", "broken", "setPrice",
     // 1.40.0: words other subjects share ("any updates?", "is my dog too old?", "confirm my booking").
@@ -2960,11 +3218,31 @@
     && /\b(passwords?|files|documents|photos|pictures|valuables|crypto|bitcoin|fallout|vault[- ]?boy|vault[- ]?tec|bank vault|safe deposit|wallpapers?|locations?|jewell?ery|money|cash|savings|gold|coins)\b/.test(t);
   const BANK_APP = (t) => /\b(bank|banking|bank's|banks)( \w+)? app\b|\bonline banking\b/.test(t)
     && !/\b(bought|purchas\w*|appvault|licen[cs]e|sell\w*|listed|selling|my own)\b/.test(t);
-  const trap = (t) => HOME_FRIDGE(t) || (SEO.test(t) && !APP_NAME.test(t)) || VAULT_TRAP(t) || BANK_APP(t);
+  // 1.42.0: one of this site's names in another sense: a game's rank, a
+  // games console, a book of the Bible or a band, a satellite's orbit, a spark
+  // plug, a vault in a game. In general: a product name beside a context word
+  // from another world (SENSE_WORLD) and none of this site's topic words
+  // (SITE_TOPIC; "any ideas?" is only a way of asking); or the name in a set
+  // phrase of that other sense (SENSE_PHRASE), whatever else is said.
+  const SENSE_NAME = /\b(rank(ing)? ?up|ranking|genesis|orbit\w*|orbyt|vault\w*|sparks?|showcase|armou?r|cyber|pilot|horizon|pro)\b/;
+  const SENSE_WORLD = /\b(fortnite|valorant|minecraft|roblox|call of duty|warzone|league of legends|overwatch|apex|fifa|gta|fallout|borderlands|skyrim|zelda|pokemon|xbox|playstation|ps[2345]|nintendo|steam|consoles?|sega|mega ?drive|emulat\w*|cartridges?|roms?|game ?boy|ranked|elo|mmr|levels?|xp|simulator|satellites?|planets?|moon|earth|sun|space ?(ship|craft|station)?|nasa|iss|gravity|rockets?|astronauts?|universe|big bang|cosmos|bible|scripture|verse|chapter|church|band|album|songs?|lyrics|tour\w*|concerts?|tickets?|phil collins|peter gabriel|plugs?|engine|car|cars|mower|gum|chewing|cinema|cinemas|film|films|movie|movies|linkedin|tinder|instagram|tiktok|bank vault|safe deposit|vault hunters?|vault boy|motorbike|knight|medieval|body|security course|courses|degree|certificat\w*|airline|flight|aircraft|cockpit|plane|nfl|nba|ufc|kick ?off|tonight|tv|telly|episode|netflix|weather)\b/;
+  const SITE_TOPIC = /\b(apps?|sell\w*|buy\w*|bought|price|listings?|projects?|ideas?|plans?|steps?|investors?|builders?|sellers?|licen[cs]es?|keys?|upload\w*|refunds?|accounts?|free|cost|early access|chores?|fridges?|freezers?|kitchen|safety checks?|restaurant|cafe|startups?|pitch|mtrx|horizyn|appvault|this site|your site|here)\b/;
+  const SENSE_PHRASE = /\bsega genesis\b|\bgenesis (emulator|console|games?|controller|cartridge|roms?|mini|band|album|tour\w*|lyrics|songs?|chapter|verse)\b|\bgenesis \d+[:.]\d+|\bbook of genesis\b|\b(in|into|stable|low|earth'?s?|geostationary|lunar) orbit\b|\borbit(s|ing|ed)? (around |the |round )*(earth|sun|moon|planets?|stars?)\b|\bspark ?plugs?\b|\bvault (hunters?|boy|tec|door|101|111)\b|\bbank vault\b|\borbit (gum|trimmer|strimmer)\b|\bshowcase (cinemas?|de luxe)\b|\bbody armou?r\b|\bcyber ?security\b|\bautopilot\b|\bpilot'?s licen[cs]e\b|\bpro (football|soccer|rugby|cricket|basketball|baseball|golf|tennis|wrestling|boxing|darts|snooker|league|players?|athletes?|wrestlers?)\b/;
+  // 1.42.0: early access to someone else's new thing.
+  const OTHER_EARLY = /\bearly access to (the |a )?(new|next|latest) (iphone|phone|samsung|galaxy|pixel|xbox|playstation|ps5|switch|console|film|movie|album|season|series|car|tesla)\b/;
+  const SENSE_TRAP = (t) => SENSE_NAME.test(t) && (SENSE_PHRASE.test(t) || (SENSE_WORLD.test(t) && !SITE_TOPIC.test(t.replace(/\bany ideas\b/g, " "))));
+  // 1.42.0: a shop's questions ("do you sell fridges?"), and a bank's ("is my bank account safe?").
+  const FRIDGE_SHOP = (t) => /\b(do|does|can|could) (you|you guys|mtrx|cyberlogix|anyone here|i buy) (sell|stock|make|fix|repair|deliver|install|rent|get)?( me)?( any| a| new)? (fridges?|freezers?|ovens?|cookers?|appliances|dishwashers?|washing machines?)\b/.test(t)
+    && !/\b(apps?|alarms?|alerts?|warn\w*|sensors?|monitor\w*|software)\b/.test(t);
+  const BANK_SAFE = (t) => /\bmy (bank|bank account|savings|money in the bank)\b( \w+){0,3} (safe|secure|hacked|protected)\b|\bis (my )?(bank|bank account)\b( \w+){0,2} (safe|secure)\b/.test(t)
+    && !/\b(stripe|connect\w*|sell\w*|payouts?|paid|sales?|appvault|orbyt|card|buy\w*|bought|here|this site|you|your)\b/.test(t);
+  const trap = (t) => OTHER_EARLY.test(t) || FRIDGE_SHOP(t) || BANK_SAFE(t) || HOME_FRIDGE(t) || (SEO.test(t) && !APP_NAME.test(t)) || VAULT_TRAP(t) || BANK_APP(t) || SENSE_TRAP(t);
   function offTopic(typed) {
     if (!typed || LABELS.has(plainLabel(typed))) return false;
     const t = readText(typed);
     if (trap(t)) return true;
+    // 1.42.0: one of the apps or projects on this page, named ("bought invoice snap and it crashes"): about this site.
+    if (namedHere(typed)) return false;
     const named = new RegExp(`\\b${NAME}\\b`).test(t);
     const foreign = foreignOf(t);
     // 1.40.0: another service by name ("do I need an account to use
@@ -3063,6 +3341,11 @@
       tooOld: "Am I too old?",
       eaFree: "Is early access free?", bundleTerms: "Can I stop the bundle any time?", platforms: "Which phones will the apps run on?",
       both: "Can I show it and sell it?",
+      // 1.42.0
+      pocket: "Does RankUp keep a pocket money record?", anyIdea: "Is Genesis only for apps?", noInstall: "Do I need to install anything?",
+      classUse: "Can a class use Genesis?", sparkStage: "What's the Spark stage for?", threeTools: "Genesis, Orbyt, AppVault: which does what?",
+      avPlatforms: "Will an app run on my device?", checkout: "Where does my money go when I buy?", myVault: "Where are the apps I bought?",
+      figures: "Do you share your figures?", noJoin: "Do I have to join anything?",
     },
     "/genesis": {
       steps: "How many steps are there?", skip: "Can I skip or hide steps?", sparkWhat: "What's a spark?", firstStep: "What's my next step?",
@@ -3115,6 +3398,14 @@
     const text = readText(typed);
     const parts = partsOf(text);
     if (parts.length > 1) {
+      wholeSide = perspectiveOf(text);
+      try { return partsResolve(text, parts); } finally { wholeSide = ""; }
+    }
+    return wholeResolve(text);
+  }
+  // A question in parts: each part's answer (resolve).
+  function partsResolve(text, parts) {
+    {
       const found = [];
       let subject = "";
       // 1.39.0: the thing an answer was about is the subject of the next
@@ -3167,6 +3458,10 @@
         return { id: f.id, answer: (ctx) => f.answer({ ...ctx, label: all ? text : f.words }) };
       }
     }
+    return wholeResolve(text);
+  }
+  // A question read whole (resolve).
+  function wholeResolve(text) {
     // 1.41.0: two different topics asked as a choice ("should I cancel it or share it?").
     const pair = pairOf(text);
     if (pair) return pair;
@@ -3192,7 +3487,12 @@
     const at = text.lastIndexOf(" or ");
     if (at < 0) return null;
     const left = text.slice(0, at).trim();
-    const right = text.slice(at + 4).trim();
+    let right = text.slice(at + 4).trim().replace(/[?.!]+$/, "");
+    // 1.42.0: a one-word choice ("on orbyt or appvault") is the other side in the same words.
+    const SITE_THING = /^(genesis|orbyt|orbit|appvault|vault|pro|rankup|cyberlogix|omniarmor|showcase)$/;
+    if (right.split(" ").length === 1 && left.split(" ").length >= 3 && SITE_THING.test(right) && SITE_THING.test(left.split(" ").pop())) {
+      right = left.split(" ").slice(0, -1).concat(right).join(" ");
+    }
     if (left.split(" ").length < 2 || right.split(" ").length < 2) return null;
     if (/^(not|no|what|something|anything|so|maybe|whatever|nah|nothing|otherwise|else|even|just|only|whether|if)\b/.test(right)) return null;
     const opener = (/^((?:\w+ ){0,2}?(?:i|we|you|it|they))\b/.exec(left) || ["", ""])[1];
@@ -3213,6 +3513,227 @@
     }
     if (labels.length < 2) return null;
     return { id: "choose", answer: () => { for (const l of labels) OFFERED.add(plainLabel(l)); return { text: NOT_SURE, choices: labels }; } };
+  }
+
+  // ---------------------------------------------------------------- 1.42.0: each answer's own words
+  // The rules above learned the wordings they were shown, and missed new ones
+  // whose words they had never been given ("my business partner wants to
+  // work on it from his house while I'm on it too"). So every answer also
+  // has a word list, built by tools/pilot_words.js from the answer's own text,
+  // its chooser button, and the tuning questions written for it (WORDS,
+  // below), as simple stems ("charging", "charged" and "charges" are
+  // "charg"). When the rules find nothing, the known words are scored
+  // against those lists, each word by how few answers have it (a word
+  // every answer has says nothing): a clear winner is answered without a
+  // Yes or No; a close call is asked back ("I'm not sure which you mean:").
+  // Questions about other subjects never get here (offTopic), and a
+  // question needs two telling words for any of this.
+  const STOP = new Set(("a an the and or but if so to of for on in at by with from up out off as is are was were be been being am "
+    + "do does did done doing have has had having i me my mine myself we us our you your yours he him his she her it its they them "
+    + "their this that these those there here what which who whom whose when where why how can could will would shall should may "
+    + "might must just also too very really actually please hi hey hello thanks thank ok okay yes no not dont don't im i'm ive i've "
+    + "it's what's whats there's thats that's than then any some all each every one ones thing things stuff get gets got getting "
+    + "know like want wants wanted go going gonna wanna let lets let's say tell told think xname about into onto over again still "
+    + "yet already now even only lot lots bit much many more most other another such same sure way well right new good bad").split(" "));
+  // Some forms no ending says ("paid" is "pay").
+  const IRREGULAR = { paid: "pay", bought: "buy", sold: "sell", sent: "send", built: "build", made: "make", kept: "keep", lost: "lose",
+    gave: "give", given: "give", took: "take", taken: "take", wrote: "write", written: "write", shown: "show", seen: "see", saw: "see",
+    children: "child", kids: "kid", kiddo: "kid", people: "person", folks: "person", men: "man", women: "woman", ran: "run", won: "win",
+    stole: "steal", stolen: "steal", left: "leave", met: "meet", chose: "choos", chosen: "choos", fell: "fall", felt: "feel" };
+  function stemOf(word) {
+    let w = word.replace(/'s$|'/g, "");
+    if (IRREGULAR[w]) return IRREGULAR[w];
+    if (w.length > 4 && w.endsWith("ies")) return `${w.slice(0, -3)}y`;
+    if (w.length > 5 && w.endsWith("ing")) w = w.slice(0, -3);
+    else if (w.length > 4 && w.endsWith("ed")) w = w.slice(0, -2);
+    else if (w.length > 4 && /(sh|ch|x|ss|z)es$/.test(w)) w = w.slice(0, -2);
+    else if (w.length > 3 && w.endsWith("s") && !/(ss|us|is)$/.test(w)) w = w.slice(0, -1);
+    else if (w.length > 5 && w.endsWith("ly")) w = w.slice(0, -2);
+    if (/([b-df-hj-np-tv-z])\1$/.test(w) && !/(ll|ss|ff|zz)$/.test(w)) w = w.slice(0, -1);
+    if (w.length > 3 && w.endsWith("e")) w = w.slice(0, -1);
+    return w;
+  }
+  // The telling words of some (plain) words, as stems.
+  const stemsOf = (t) => String(t || "").toLowerCase().replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").split(/[^a-z']+/)
+    .filter((w) => w.length > 2 && !STOP.has(w) && !STOP.has(w.replace(/'s$/, ""))).map(stemOf).filter((s) => s.length > 2 && !STOP.has(s));
+  // Every answer on this page, and its words as said with no question.
+  const answerIds = () => [...new Set((TOPICS[path] || []).map(([id]) => id).concat(Object.keys(MORE)))].filter((id) => answerFor(id));
+  function answerText(id) {
+    const a = answerFor(id);
+    let got = "";
+    try { got = typeof a === "function" ? a({ label: "" }) : a; } catch (_) { got = ""; }
+    return typeof got === "string" ? got : "";
+  }
+  // <pilot-words> Written by tools/pilot_words.js (node tools/pilot_words.js): don't edit by hand.
+  // Each answer: [words of two or more questions written for it, other telling words of its questions and its own text].
+  const WORDS = {
+    account: ["login freebi password sign need account requir purchas buy mak download business someth befor use genesis anyth fre","creat profil usernam using register around buyer look sell email upload anywher connect edit lose licenc subscription manag key through browser privat sal strip start sit builder send link appvault see own"],
+    age: ["lov shouldnt old year age daughter allow gam click son around kid websit use buy saf sell post sit card genesis put list own anyth plan see orbyt idea","adult alon alright fifteen granddaughter hover invention minimum young internet school startup without join charg access ups permission either younger guardian"],
+    anyIdea: ["genesis","garden organis retir club littl business help plan idea event stall decid job servic fit talk pick hid launch small anyon pric someth step day start work own person fre"],
+    appAbout: ["availabl play rankup cyberlogix restaurant launch exact freezer omniarmor kid stor chor mak","simpl boss ipad actual argu break dish great bakery releas call android explain count daughter ready household non routin deadlin checklist development safety alarm hear join fridg access early day open horizyn mtrx"],
+    appPrice: ["android iphon computer chor run rankup phon work sit","aged english nightmar product sorry everywher hous singl soon wonder basical becaus around honest stor alarm theyr set arent development hear cant access giv pric early day cost open"],
+    appWhen: ["availabl play rankup cyberlogix restaurant launch exact freezer omniarmor kid stor chor mak","simpl boss ipad actual argu break dish great bakery releas call android explain count daughter ready household non routin deadlin checklist development safety alarm hear join fridg access early day open horizyn mtrx"],
+    approved: ["ago till long approval hour liv approv befor list tak show","reject submit normal visibl listing isnt post someon after check send person project wait text set connect edit web fil goe onc until chang public manag buyer account sal strip link sell email see horizyn pay mtrx"],
+    apps: ["today soon use com","exist salon owner part everywher click wonder basical becaus beta ready download finish anyth work plan pilot extra hear question optional answer review cyberlogix access pro rankup omniarmor pitch early turn partner day open builder appvault sell investor pay fre show idea orbyt genesis project"],
+    appvault: ["gam sell appvault person orbyt","orbit differenc between stor copy charg build through differ plus claim web minus ownership equity els fee licenc make mov run pric brows cut card download key buyer finish month never partner sal strip tim money sit builder buy link noth investor own use tak"],
+    appvaultFee: ["tak","profit appvault sell mtrx genesis claim minus ownership equity els fee cut card sal cost strip open builder noth own horizyn keep fre show list orbyt project"],
+    askLimit: ["reset leave limit question ask box day answer genesis stop tim fre","dayly unlimit helper break used honest reply someth befor daily longer setting few arent hour choos word grown stor giv pro key month help need send anyth own"],
+    avPlatforms: ["","galaxy samsung linux abov mac mark window ipad platform devic android filter iphon web run brows card phon browser see use list"],
+    both: ["later both today pick sell finish put appvault investor orbyt start show genesis","pitch plan idea project either whil fill form feedback onc stay partner build sal tak horizyn fre mtrx"],
+    browseFree: ["","charg brows someon anyth investor using includ between deal feedback optional publish review anyon mov pitch account look through contact cost befor money builder noth see pay fre show orbyt project"],
+    build: ["groom guy build dog business writ mak genesis pay","websit help person mtrx futur yourself direct founder doesnt never partner shar contact plan investor tak horizyn keep fre show idea orbyt project"],
+    bundle: ["bundl kitchen per safety","shop checklist together alarm payment fridg business pric omniarmor cost trial inspection location pharmacy temperatur caf restaurant soon includ whil development fill freezer school cyberlogix pro month check day open see fre"],
+    bundleTerms: ["bundl tie kitchen whenever per safety stop contact","quit roll lock shop checklist together alarm cancel payment fridg business pric omniarmor month cost term location set arent whether sign isnt cyberlogix doesnt ask open tim befor sit anyth see orbyt"],
+    checkout: ["","buyer money checkout detail reach goe licenc make pag seller brows card key account never privat sal strip builder buy link appvault own tak horizyn pay mtrx"],
+    classUse: ["project","youth class teacher whol club year genesis view student younger import devic parent computer under fil press publish cant stay download account shar browser open start send plan see own use fre show idea orbyt"],
+    contact: ["lik behind hold messag happen founder reach contact investor without delet stop person someon list through project orbyt","green loop ring angel kettl team touch club invest talk next public pitch turn privat send sender direct deal reply address join answer brows manag writ doesnt never partner com tim builder"],
+    contactUs: ["speak human partnership support actual touch somebody reach company someon talk email contact person mtrx","arrang customer media offic responsibl social telephon sensor best hold team mail problem number address real quickest mtrxhorizyn hom within invest form reply question pag writ help partner day com builder buy investor use horizyn"],
+    copy: ["nick steal someon company copy idea put list project","dangerous copi stranger trust onlin somebody honest isnt equity post after stop person keep mtrx show confidential display happy includ remov ownership deal listing join until anyon public cut doesnt shar mak anyth see own tak horizyn orbyt"],
+    cost: ["wonder brother different review fre pitch long put cost investor brows two messag charg pay list orbyt money anyth look project tak builder see show idea","candl skat catch approval backer shop around founder listing feedback refund post business pric someon check lat strong usual write fix full hour within"],
+    currency: ["euro","currency charg convert australian canadian pound whatever dollar checkout bank pick pric brows card buyer sal strip builder appvault use tak horizyn pay mtrx list"],
+    deleted: ["accidental history accident delet mistak clear back project plan","forever whol press lose after help browser idea brought restor latest backup bring cloud import anywher choos saf under fil next copy cant pro download com tim send noth use genesis"],
+    eaConfirm: ["cam sign through email","confirmation waitlist confirm access early turn never noth list junk didnt folder spam address press isnt delet until after finish check day com open send link"],
+    eaFree: ["access early later sign join charg cost fre list","mind newsletter catch unsubscrib whenever chang stop money anyth email commit decid click leav pick never day open link pay"],
+    early: ["early access sign rankup launch join omniarmor list","tester releas everyth beta daughter hear find youd leav pick cyberlogix day open email"],
+    easy: ["clu walk cod school dog genesis use someon help need anyth idea","complicat tech chrom young chromebook install requir daughter year phon browser email plan project easy begin few thre exampl word computer typ question try lin small tick answer turn writ nam account step first start tim mak noth"],
+    edit: ["spot typo fix updat chang remov after post later messag hid list pric turn stop nam sal project","spell ther take mistak description spam upload edit down websit version delet send link investor person hidden text quick yourself connect fil until anyon public manag buyer check privat strip befor email"],
+    email: ["number everyon stor email card address saf typ see investor seller sit privat show person keep list project","addy nervous personal random info visitor mail visibl backer public phon look partner shar idea orbyt privacy text total detail becaus reply licenc messag manag someon writ key buyer doesnt never contact"],
+    equity: ["land slic startup investment company shar equity tak money mtrx orbyt own idea use","privileg suppos youll percentag owed backer rais someth investor keep list genesis project whatever ownership els mov stay cut never through browser sal mak appvault noth horizyn fre"],
+    example: ["idea","suggest stuck school someth help need genesis project annoy easier pal remind houseplant forget week exampl later try small giv start mak plan see own person keep"],
+    export: ["print teacher laptop everyon mum bring read week plan brother phon computer mov two without next post send business look shar privat project see partner work genesis use email person","accountant across sister swap switch export cooky forget tablet write devic onlin clear everyth together nobody carry themselv tidy backup"],
+    feature: ["featur top pay project","homepag choos person show favourit category search platform description clear filter newest approv nobody pick lin stag find pric buyer nam doesnt help look partner first builder appvault sell investor horizyn mtrx list orbyt"],
+    fee: ["seller tak fee sal buyer appvault pay keep","compar appl besid percentag away cancel charg sell claim minus ownership equity els cut card cost strip open builder noth own horizyn fre mtrx show list orbyt project"],
+    figures: ["look person put use mak money sell investor genesis project orbyt","definit grandad visit revenu wifi chromebook school last nobody websit whether listing without year fridg chang valuation figur profit user invest talk publish doesnt shar sit horizyn mtrx"],
+    fileTypes: ["upload fil big typ","biggest format allow appimag archiv deb dmg exe installer msi pkg refus rpm tar zip apk whatever instead web onc els giv manag buyer check privat befor anyth link sell email own list"],
+    finished: ["happen step last finish after","beta genesis world fill ready button form reach both next buyer partner build through contact sal strip start builder appvault sell investor tak horizyn pay keep fre mtrx show idea orbyt project"],
+    finishedOnly: ["beta half finish prototyp post version need build sell list idea project","literal enough make early someth befor noth work orbyt welcom fil onc stag buyer check appvault see fre show"],
+    firstStep: ["sav next first project idea plan","yesterday final overwhelm task treat begin said worri somewher half down year lose chang subscription writ exampl try step browser start work see"],
+    fit: ["paperwork restaurant temperatur bakery track safety top kid chor freezer anyth fridg run help small check keep need","calibrat canteen childminder died electrician food health holiday mess nursery pharmacist roofer rung staff useful warm sound fami household routin deadlin call fit checklist count development instead alarm hear cyberlogix business access"],
+    form: ["orbyt mtrx","crowdfund fancy groomer market plac littl prototyp form founder talk find someon phon look partner build recommend resell sound conversation offer showcas connect invest investment pick try join lin company back mov business run access brows early someth shar day through contact first open start need money builder"],
+    free: ["catch somewher cost anyth genesis use pro fre need pay","export register trust beta sign phon finish first pilot extra grown feedback onc optional publish answer review stay pitch month account help browser ask start befor noth person show idea orbyt project"],
+    genesis: ["start mak genesis","daughter idea easy thre exampl try launch spark lin small tick stay turn writ nam account step browser tim need plan fre"],
+    genesisOwn: ["read typ anyon see idea writ mtrx plan own genesis project","automatical steal stranger brother laptop stor charg shar privat investor keep ever few happy leav arent choos ownership word later question equity lin answer stag public cut nam account never browser ask send tak horizyn show list orbyt"],
+    genesisSell: ["onc sell stag mak build money finish idea genesis","ready quick fill form lin els public seller after buyer nam check through sal strip appvault noth tak horizyn pay mtrx project"],
+    genesisShow: ["investor show plan idea project","front load find finish money person younger guardian quick fill parent reach publish public after never check partner contact builder email keep fre list orbyt"],
+    greet: ["","below fit pilot form typ try without next seller key step help appvault own pay fre show idea genesis project"],
+    hide: ["paus hid week whil down delet tak list project orbyt","invisibl summer forever offlin possibl instead later keep leave hidden press year lose until messag manag turn privat com send link noth email use show"],
+    howMany: ["look person put use mak money sell investor genesis project orbyt","definit grandad visit revenu wifi chromebook school last nobody websit whether listing without year fridg chang figur visitor track newest straight arent count pilot approv today goe sign anyon messag brows manag account doesnt shar contact privat sal first"],
+    howPitch: ["websit put pitch list link idea project","skat submit fancy groomer market approval bakery wher shop plac fill littl prototyp form long founder http guardian short confidential display description box thre parent button under press optional publish lin tick stag pag nam never look ask noth email own use show"],
+    idea: ["walk clu dog cod help idea someon start mak genesis","cool garden organis retir final overwhelm treat begin said worri basical club daughter year subscription never futur easy great direct thre founder launch spark lin small tick stay turn writ nam step partner build browser contact tim plan investor keep"],
+    invest: ["becom chat rout angel best itself invest company back investor mtrx horizyn put money buy","shareholder possibl launch cyberlogix look shar befor conversation offer instead within investment reply talk real brows day contact start sit builder noth use person orbyt project"],
+    investorCheck: ["investor check orbyt","verifi verify meet scam detail happen spam bank invest real stop contact send person idea introduc succ careful advic proper sender allow tru agre password theyr deal reply whether address goe isnt join els anyon messag public brows manag someth turn doesnt look partner ask com tim"],
+    keep: ["fee cut sal tak sell keep","besid cancel seller after buyer cost appvault mtrx minus exampl payment els charg pric card month strip befor noth own horizyn fre"],
+    key: ["key licenc purchas lose computer download buy stop find pay work person","licens macbook pirat reinstall friend pass round fami mistak wher onlin laptop isnt without post buyer fail valid old end whether try onc payment until subscription month never privat ask com strip tim mak builder send link appvault"],
+    keyShare: ["friend pirat pass round brother key licenc stop giv without copy person use pay","flatmat split ladder fami purchas word both cancel month shar matter valid end around whether fil refund until cant check ask com tim builder appvault work own"],
+    listFee: ["dev solo fee seller month put list","charg someon download anyth els card sal cost strip noth sell own tak horizyn pay fre mtrx"],
+    lookFilter: ["fund filter investor look project see money","cofounder sort theyr invest startup investment after need show further narrow abov choos founder feedback onc stag partner contact builder use list"],
+    lostLink: ["edit delet link lose email manag back cant chang find list","mail anywher updat messag after help privat need send project went inbox search mtrxhorizyn used yourself button address anyon public nam com keep orbyt"],
+    made: ["tru legit behind honest company run look","offenc seem team actual laptop real make business contact mtrx independent softwar parent pilot small cyberlogix rankup omniarmor writ sit appvault horizyn orbyt genesis"],
+    many: ["thre put project tim idea plan list","limit post business show spac switch progress plac hour between sav under press pag manag step check day browser privat open start link own use tak orbyt"],
+    moveOn: ["skip apply rid step order singl wher stag exact prototyp button post mov need finish hid spark build next tick befor idea list own project","ahead complet irrelevant jump literal enough task shop half away remov launch chang early someth doesnt feel best lock fit later back stay browser com"],
+    myVault: ["","both find everyth purchas cancel cant licenc download key month privat open buy send link appvault email use fre list"],
+    nickname: ["instead under real make nam put list project","pseudonym allow different investor nicknam display form reach typ doesnt never contact builder email use person show"],
+    noInstall: ["","chrom install requir browser need anyth genesis dat internet offlin tablet chromebook laptop sav phon account open start noth work keep fre idea project"],
+    noJoin: ["login password sign need account mak use genesis anyth","using register requir around look befor email everyon hear join cyberlogix access rankup omniarmor early day open start appvault noth horizyn fre mtrx idea orbyt"],
+    noPay: ["fund through investor charg orbyt brows shar gam buy messag money pay sit someon sell anyth look person project","kickstarter stak kettl crowdfund backer rais basical club bank startup around founder listing copy cost send offer showcas investment between deal feedback optional publish review mov pitch buyer finish partner contact"],
+    noSync: ["edit hous possibl together founder both laptop liv two business plan partner work tim","simultaneous cofounder sync friend different whil between person genesis latest unless import yourself anywher newest under fil press back make turn download browser open send noth tak project"],
+    notGenesis: ["logo design cod websit genesis mak","brand draw program spit video pictur itself writ build work plan either setting word grown question launch spark small tick answer cant turn key doesnt step help through ask start own person horizyn mtrx idea project"],
+    notGenesisOk: ["make genesis project","notion used somewher post need show bring yourself fill form public doesnt check shar com befor own person list idea"],
+    offline: ["internet wifi without use genesis work","offlin chromebook school phon need plan connection backup cloud install leav onlin whil sav lose tick answer pag pro writ key step browser ask open noth keep project"],
+    orbytCut: ["land slic percentag investment company shar tak orbyt money mtrx","privileg suppos youll fund owed backer rais startup equity investor keep list idea project different direct between deal feedback optional publish els review mov cut pitch finish partner through contact sal befor appvault noth sell horizyn pay fre show"],
+    orbytName: ["orbyt","crowdfund fancy groomer market plac littl prototyp founder find phon look build cost anyth noth work conversation showcas direct within reply real try company mov messag business access brows cut early partner day through contact first open start money builder buy investor own use person tak horizyn keep mtrx"],
+    orbytText: ["orbyt","crowdfund fancy groomer market plac littl prototyp founder find phon look build cost anyth noth work conversation showcas direct within reply real try company mov messag business access brows cut early partner day through contact first open start money builder buy investor own use person tak horizyn keep mtrx"],
+    own: ["own idea appvault sell use keep mtrx list","mean after shar genesis copi claim confidential display happy includ rul remov cod ownership deal listing hid equity join copy delet els until anyon stay public cut manag doesnt sal tim mak anyth link noth see person tak horizyn show orbyt project"],
+    paid: ["tax requir bank account strip sell sal need seller pay money start befor","mandatory besid paypal connect copy after first receipt vat apply dashboard theyr wrong straight gon minus goe refund fee charg card someth buyer look ask builder own tak horizyn keep mtrx"],
+    payWith: ["accept method paypal saf payment card pay","appl info number bank privat keep separat checkout detail offer reach pag brows never through strip appvault own horizyn mtrx"],
+    pilot: ["real pilot person","robot corner helper setting leav explain straight choos grown typ question answer company pag key never help browser sit send anyth noth own horizyn mtrx idea orbyt genesis"],
+    pitchHelp: ["pitch writ help","short character houseplant forget exact pilot exampl later under lin chang nam doesnt ask start tim plan person keep idea genesis"],
+    platforms: ["android iphon computer chor run rankup phon work sit","aged english nightmar product sorry everywher hous singl soon wonder basical becaus around honest stor alarm theyll dat non tablet install arent development today hear access early doesnt day browser first com open appvault noth horizyn mtrx orbyt genesis"],
+    pocket: ["chor android hous iphon rankup kid dad computer phon run anyth help work sit","earn grandson lazy teenager housework aged english nightmar pocket product round sorry wont argu dish everywher photo proof record screen child tap owed set development approv grown hear access early day open money keep show"],
+    privacy: ["advertiser flog information spammer data wait saf anyon join email sell shar sit list","personal ever cooky track legit spam address sign year company plan horizyn keep mtrx show ads privacy visitor read devic leav showcas straight littl pilot choos word reply goe answer messag stay pag public key account"],
+    proCancel: ["pro cancel end stop subscription genesis pay","anytim bail grab penalty unsubscrib button payment without next month plan part itself last under until chang stay pag manag turn key browser first strip open tim email own fre"],
+    proPrice: ["year pro whol per pric","annual cheaper month cost genesis itself grown cancel optional tim see pay fre"],
+    proRefund: ["refund pro","back money genesis hand law mtrxhorizyn touch full happen straight away hom end button last address cancel payment next until make subscription pag manag stop help through com strip tim noth email tak pay"],
+    proRenew: ["renew automatical pro month","manual itself payment until subscription charg card stop cost need money keep genesis take end last cancel year stay pag manag strip open tim noth plan own pay fre"],
+    proVs: ["professional catch worth pro mean developer somewher fiv cost explain genesis fre month per anyth need use giv isnt money pay pric build","credit bail grab penalty differenc ever export register trust used everyth iphon beta exact down honest four longer plus tidy backup cloud import week websit word extra"],
+    projects: ["sav next first project idea plan","yesterday final overwhelm task treat begin said worri somewher half down year lose chang subscription writ exampl try pag browser start work see keep show genesis"],
+    promise: ["use mak money sell genesis person project","guarante definit grandad revenu wifi chromebook school investment last websit whether without year fridg chang make push promis touch description clear newest nobody listing pick lin anyon cant brows nam doesnt help look partner first investor horizyn mtrx show orbyt"],
+    public: ["nick steal someon company copy idea put list project","dangerous copi stranger trust onlin somebody honest isnt equity post after stop person keep mtrx show confidential display happy includ remov ownership deal listing join until anyon public cut doesnt shar mak anyth see own tak horizyn orbyt"],
+    refund: ["refund job mistak back order buy money doesnt someon buyer phon work","policy crash owed click problem said sort talk cancel open support dashboard wrong rul remov gon purchas answer licenc seller someth key stop first ask com strip builder link appvault horizyn mtrx"],
+    reinstall: ["developer updat bring version buy pay","twic releas extra both find charg after cost newest approv computer cant licenc download key privat open send link appvault email use fre list"],
+    remove: ["down tak project","forever delet list orbyt instead press hid lose until manag privat send link noth email show"],
+    resend: ["ladder reinstall laptop word anywher download find lose computer buy cant link key licenc email never pay","didnt macbook wher purchas back buyer help send appvault cam folder password used spam typ subscription account check privat need noth use"],
+    reviewAbout: ["reckon wast review pitch dollar mat long post money cost","worth till servic approval feedback refund pric befor need show list strong usual write agre fix full checkout hour ready within grown whether goe isnt optional payment publish without next cant subscription writ nam step day through privat first strip"],
+    reviewTime: ["review back pitch","fast long promis usual full hour within extra later feedback refund optional publish day first befor tak pay fre show project"],
+    reviewWho: ["human read review pitch real writ person","follow instruction automatic servic agre checkout rul instead extra grown goe feedback optional publish cant nam check first befor send email horizyn pay fre mtrx show idea project"],
+    risky: ["nick whol saf put someon idea privat plan show investor project","world dangerous copi visibl everyon steal stranger trust onlin somebody instead honest isnt company copy business risky confidential happy includ ownership listing reach hid equity delet anyon stay public cut manag never look shar contact tim builder anyth link"],
+    safe: ["virus scam saf steal check post card someon download idea","malwar wreck guarante info nick legit number somebody spam whol investment isnt business stop privat send calm fully sha inbox test promis take agre wrong checkout detail happy rul edit down gon choos purchas deal reply whether listing reach fil"],
+    sales: ["","payout dashboard minus payment fee card manag privat sal strip open link sell see keep show"],
+    saved: ["tab clos los history wip clear cooky everyth data forget write sav happen delet stor plan browser lose project genesis","incognito refresh remember shut tomorrow automatic accident automatical yesterday tablet somewher half laptop computer press next backup cloud devic anywher arent under copy until stay pro download account privat com"],
+    scam: ["featur normal number sort guy cod fee someon messag ask account through list pay orbyt","blok boost upfront meet card money investor project careful advic proper sender wont mtrxhorizyn agre password worri detail becaus bank address anyon mov manag turn doesnt never check help contact privat com tim befor builder"],
+    sell: ["mac requir sell beta strip finish account someth need start befor plan genesis","programm spar mandatory window student dollar offer iphon away make seller step work category platform quick description upload connect direct web lin giv pag pric public manag after buyer month nam never check privat sal tim link"],
+    setPrice: ["currency euro set pric charg away month giv fre","cheapest giveaway maximum decid possibl choos later chang seller noth keep mtrx list australian canadian pound dollar pick manag check privat sal tim befor link sell own tak horizyn show"],
+    shares: ["shar through buy sit orbyt project","fund rais startup money sell investor outsid advic part proper offer investment between deal isnt payment cant cut partner contact builder noth tak horizyn mtrx show"],
+    skip: ["skip apply rid step order singl wher stag exact button mov hid spark next tick befor finish need own idea","ahead complet irrelevant jump task shop away remov launch chang doesnt build through first plan hidden fit under press back stay browser com tim project"],
+    sparkStage: ["","point spark stag solv sentenc problem nobody talk pick question launch small els nam step check build day first start plan use person idea genesis project"],
+    sparkWhat: ["spark today","daily mean streak question answer flow lin small stag writ nam day first keep idea genesis project"],
+    stage: ["prototyp post need build finish idea list project","literal enough half early someth noth work orbyt clear filter pick launch stag look partner first investor show"],
+    start: ["walk clu begin dog cod help idea someon genesis","garden organis retir final overwhelm treat said worri basical club explain year subscription never first start easy thre exampl try launch spark lin small tick stay turn writ nam account step browser tim need plan fre project"],
+    steps: ["step","total whol long back stag plan list job different fit order exampl hid try launch spark small tick build start own idea"],
+    story: ["chart confus seem child random sensor softwar restaurant chor company exact mak kid fridg business run sit horizyn mtrx","husband kind connection behind scam fami great sentenc legit explain plac startup websit between real cyberlogix important slip family matter household routin deadlin call checklist together count freezer hom top safety"],
+    subscription: ["cancel month subscription charg end card buy sell befor need keep","anymor cancell shift swap tidy whenever away sign after buyer stop plan subscriber subscrib last whether payment until licenc pric key through ask strip tim appvault work tak horizyn pay fre mtrx"],
+    summary: ["exact sit orbyt genesis","sentenc short legit explain plac today spark lose answer help appvault horizyn keep mtrx enquiry bottom family quickest unless category search streak enough platform quick theyr everyth filter showcas development direct hom ready thre web invest minus exampl extra reply hear goe press feedback question try"],
+    support: ["broken crash talk help buy contact keep","maker planner whoever pocket wont developer problem order reach someon doesnt build open work support dashboard fix wrong rul remov gon refund answer cant licenc make run pag seller someth key first ask com strip builder link appvault email horizyn mtrx"],
+    talkFirst: ["build first","better user down talk writ after person idea lay simplest decid sentenc problem wrong deal goe real version try spark step day browser ask start befor mak anyth plan fre genesis"],
+    threeTools: ["","tool thre turn after finish step partner sal start builder buy appvault sell plan investor tak horizyn fre mtrx show idea orbyt genesis project"],
+    time: ["long tak","till normal visibl approval hour post list minut usual full few fill within extra goe refund onc optional review public pitch check day com email horizyn mtrx show project"],
+    tips: ["short pitch writ help look mak see person list project","buddy draft interest stand study student bakery nobody listing find investor demo learnt notic plain scroll understand youv progress far description filter newest honest founder talk both pick version feedback onc optional publish lin review stag giv pag someon nam"],
+    tooOld: ["","upper permission age break guardian limit old parent nobody small tick anyon stay seller brows after buyer account step start tim mak sit use show idea genesis project"],
+    unsub: ["","mind newsletter unsubscrib whenever later sign chang access early stop email list bottom privacy mail click read button address delet pag link work own tak"],
+    untick: ["step tick","unclick undo accidental accident skip back need untick tap lock progress mistak box straight updat both stay browser com open noth work project"],
+    updates: ["developer updat bring version buy pay","twic releas extra charg after cost alway subscrib whenever whil newest approv last purchas fil licenc download month check first tim builder send link appvault keep"],
+    versus: ["differenc between gam appvault orbyt sell","orbit different copy charg through person els mov buyer finish sal strip money noth use tak horizyn pay keep fre mtrx show project"],
+    what: ["buy","away appvault differ plus claim web minus ownership equity els fee licenc make run pric brows cut card download key finish month never partner sal strip tim sit builder link noth sell investor own tak horizyn keep fre mtrx show orbyt project"],
+    when: ["cash arriv somebody long bank sal money after pay seller see buy account","payout paypal week connect reach copy until someon first strip befor sell schedul hold dashboard straight minus goe fee card manag never open send link own horizyn keep mtrx show"],
+  };
+  // </pilot-words>
+  // Each page's word lists, scored: {id: {stem: weight}} and how telling each stem is (fewer answers, more telling).
+  let wordIndex = null;
+  function indexOfWords() {
+    if (wordIndex) return wordIndex;
+    const lists = new Map();
+    for (const id of answerIds()) {
+      const w = WORDS[id];
+      if (!w) continue;
+      const m = new Map();
+      for (const s of w[1].split(" ").filter(Boolean)) m.set(s, 1);
+      for (const s of w[0].split(" ").filter(Boolean)) m.set(s, 2);
+      lists.set(id, m);
+    }
+    const df = new Map();
+    for (const m of lists.values()) for (const s of m.keys()) df.set(s, (df.get(s) || 0) + 1);
+    const n = lists.size || 1;
+    const idf = new Map([...df.entries()].map(([s, k]) => [s, Math.log(1 + n / k)]));
+    wordIndex = { lists, idf };
+    return wordIndex;
+  }
+  // The answers some words point to, best first: [{id, score, hits}] (hits: how many telling words matched).
+  function wordsPick(t) {
+    const { lists, idf } = indexOfWords();
+    const asked = [...new Set(stemsOf(t))];
+    const out = [];
+    for (const [id, m] of lists) {
+      let score = 0;
+      let hits = 0;
+      for (const s of asked) {
+        if (!m.has(s)) continue;
+        const k = idf.get(s) || 0;
+        score += m.get(s) * k;
+        if (k >= 1.5) hits += 1;
+      }
+      if (score > 0) out.push({ id, score, hits });
+    }
+    return out.sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : 1));
   }
 
   // `match` (core 1.4.2): more words a typed question may use for each of

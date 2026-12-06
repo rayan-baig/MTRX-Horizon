@@ -359,6 +359,41 @@ def test_a_listing_checks_every_field_and_the_three_ticks(client, mail):
     assert rows("appvault_listings") == []
 
 
+def test_the_same_app_sent_twice_from_the_same_email_is_one_listing(client, mail):
+    """1.42.0 (round-20 review): the same name and email sent twice made two
+    pending listings. While the first is waiting, the same name from the
+    same email (any case, any spaces around it) is said to be waiting
+    already: no second listing and no second email. Another name, or the
+    same name from someone else, is a listing of its own, and once the first
+    is approved or deleted the name can be sent again."""
+    from horizon import appvault
+    first = submit(client)
+    assert first.status_code == 200 and not first.json().get("duplicate"), first.text
+    emails = len(mail)
+    again = submit(client, name="  pocket PLANNER ", email=BUILDER.upper())
+    assert again.status_code == 200, again.text
+    assert again.json()["duplicate"] is True and "already waiting" in again.json()["message"], again.json()
+    assert BUILDER not in again.text
+    assert len(rows("appvault_listings")) == 1 and len(mail) == emails
+    # Someone else, or another app: listings of their own (3 a visitor an hour, so the count starts again).
+    from horizon import db
+
+    def fresh(**change):
+        with db.connect() as conn:
+            conn.execute("DELETE FROM attempts WHERE kind LIKE 'av_submit%'")
+        answer = submit(client, **change)
+        assert answer.status_code == 200, answer.text
+        return answer.json()
+    assert not fresh(email="someone.else@example.com").get("duplicate")
+    assert not fresh(name="Pocket Planner Two").get("duplicate")
+    assert len(rows("appvault_listings")) == 3
+    # Approved, the first isn't waiting any more: the same name again is a new listing (the check decides).
+    mine = [r for r in rows("appvault_listings") if r["email"] == BUILDER and r["name"] == "Pocket Planner"][0]
+    assert appvault.act(mine["id"], "approve")[0]
+    assert not fresh().get("duplicate")
+    assert len(rows("appvault_listings")) == 4
+
+
 def test_a_listing_waits_for_the_owner_then_shows_with_something_to_deliver(client, mail):
     listing_id, token = listed(client, mail)
     assert [m for m in mail if m["to"] == BUILDER][0]["subject"].startswith("AppVault:")

@@ -170,7 +170,7 @@
 /genesis | can i use genesis on my phone | offline|easy|export|unknown |
 /genesis | bro is pro worth it | proVs|pro |
 /orbyt | my partner wants to know if investors can see her email address if she lists her idea | email | No
-/orbyt | do people actually look at these listings | howMany|noticed|tips |
+/orbyt | do people actually look at these listings | howMany|tips |
 /orbyt | can i put a link to my website on my listing | howPitch|unknown |
 /orbyt | ngl i dont trust putting my idea online, could someone nick it | public|ownIdea |
 /orbyt | what age do you have to be to list | age |

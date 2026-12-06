@@ -347,6 +347,9 @@
         $("av-received").hidden = false;
         $("av-received").scrollIntoView({ block: "center", behavior: "instant" });
         $("av-received-line").textContent = data.message || "Received.";
+        // 1.42.0: the same app was already waiting (sent twice): said so.
+        const title = document.querySelector("#av-received .v-sent-title");
+        if (title) title.textContent = data.duplicate ? "Already waiting." : "Received.";
         return;
       }
       refused(sell, res, data, "That didn't send. Please try again.");

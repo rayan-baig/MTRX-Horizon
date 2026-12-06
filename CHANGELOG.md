@@ -4,6 +4,47 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.42.0 (6 December 2026)
+
+**Pilot reads more wordings it was never shown, and knows whose side a money question is on.**
+
+- **Pilot, word lists from the answers:** each built-in answer now has a list of the words that
+  point to it, written by `tools/pilot_words.js` from the answer's own text and the tuning questions
+  (never the held-out sets). When no rule fits, Pilot weighs the question's words against those
+  lists; a clear winner is answered (without a Yes or No), a close call gets a chooser.
+  `node tools/pilot_words.js --check` (run by the tests) says when the lists are out of date.
+- **Pilot, buyer or seller:** "when I pay", "as a buyer", "my purchase" and the like mark the
+  buyer's side, "my sales", "as a seller", "my listing" the seller's; on AppVault the other side's
+  money answers are left out. Paying for an app now says where the money goes (to the builder,
+  through Stripe's checkout; MTRX Horizyn takes 5%).
+- **Pilot, have to and must:** "do I have to pay for Pro / buy a Pitch Review / connect Stripe for
+  a free app / join early access" is a "No" with the right answer; a "what/where/how" question gets
+  no Yes or No.
+- **Pilot, "X or Y" and both:** "investors and to sell my app" is "you can do both"; a one-word
+  second half is read as the first half's kind of thing only for the site's own names.
+- **Pilot, traps:** one of the site's names beside another world's words and none of the site's
+  topics (pro football, a games console, early access to a new phone, a shop's fridges, a bank
+  account's safety) gets no built-in answer. Kinds of idea (a cake business, a club, a stall) are
+  no longer mended into other words.
+- **Pilot, the round-20 answers:** money at checkout; a crashing app's refund (the builder); My
+  AppVault for apps bought; one key per purchase; each app's platforms; emailing a plan to someone
+  without putting it online (Download); a closed tab (saved in this browser); "compulsory" steps
+  (No: move on when it feels right); any idea, not only apps; nothing to install; a teacher and a
+  class (no class view); Genesis doesn't write code; the Spark stage; what's ready today; revenue
+  (no figures); fridge alarms with a safety checklist (the Kitchen Safety Bundle); which of the
+  three tools does what; RankUp's pocket money record; who made the site; no email to look around;
+  a listing waiting for its check. Also: "what's the catch", spam, a broken page, a guessed fee,
+  a mail that never arrived, a newsletter, messaging a builder, a price you decide.
+- **Pilot's chooser:** its buttons are at least 44px tall on phones and touch screens.
+- **Genesis:** a step-tick toast no longer covers a card's heading or its opening line (the Launch
+  checklist's, at 375x667): it checks from just above to just below itself, and at the bottom of
+  the screen it never sits on a heading.
+- **AppVault:** the same app sent twice from the same email while the first is still waiting makes
+  no second listing and no second email; the form says it's already waiting.
+- **Tests:** the round-19 and round-20 reviewers' questions, a new tuning set (80) and a sixth
+  held-out set (40, counted three times, never looked at); browser checks for the chooser's height
+  and the checklist toast; a test for the duplicate listing.
+
 ## 1.41.0 (6 December 2026)
 
 **Pilot asks when a question pulls two ways, and the phone pages read as one.**

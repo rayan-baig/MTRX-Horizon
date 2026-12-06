@@ -1,0 +1,84 @@
+# Pilot paraphrase benchmark: a thirteenth tuning set (1.42.0), 80 questions in new voices (a retired gardener, a canteen, a youth club, a VC,
+# second-language writers, terse ones; traps on the product names; buyers and sellers on AppVault), written with heldout6.txt
+# before 1.42.0 tuning and split from it at random (seed 21).
+# page | question | want | polarity
+/ | my nan wants to know if any of this costs money | costHome|genesisFree |
+/ | what exactly is mtrx horizyn, in one sentence | made|story|summary |
+/ | we run a school canteen, anything to help with the temperature checks | cyber|omni|bundle|fit |
+/ | does rankup let me approve the chores before they count | rankupAbout|app |
+/ | hows the bundle priced, per site or what | bundle |
+/ | omniarmor - is it out or still being made | omni|notOut |
+/ | who do i speak to about a partnership with my sensor company | contactUs |
+/ | is my email safe with you if i join the list | privacy |
+/ | can kids use the site on their own | homeAge|age |
+/ | which app is for a pharmacy with vaccine fridges | cyber |
+/ | how do i find out when rankup is released | early|notOut|app |
+/ | do i need an account to use the site | account | No
+/ | my daughter wants to make an app, where should she start | startIdea|idea|homeAge|age |
+/ | is there an app to stop my kids arguing about whose turn it is to do the dishes | rankupAbout|app|fit |
+/ | where can i buy body armour | - |
+/ | cyber security course recommendations | - |
+/ | the genesis of the universe explained | - |
+/ | whats 17 times 23 | - |
+/ | how do i sign up for early access | early |
+/ | is pilot a real person | pilot |
+/genesis | hello, I am retired and have idea for a gardening club. Genesis can help me organise? | anyIdea|startIdea|idea |
+/genesis | how do i back up my projects | export |
+/genesis | can i move my plan from my phone to my pc | export |
+/genesis | what does pro give me exactly | pro|proVs |
+/genesis | how do I stop paying for pro | proCancel |
+/genesis | how many questions can i ask genesis for free | askLimit |
+/genesis | is an app required, or does it run in chrome | noInstall |
+/genesis | can genesis design my logo | notGenesis | No
+/genesis | will genesis build the website for me | notGenesis | No
+/genesis | i deleted a project by mistake, can i get it back | deleted |
+/genesis | do i have to do the steps in order | skip|moveOn | No
+/genesis | can i add my own step | skip |
+/genesis | whats todays spark about | spark|sparkWhat |
+/genesis | my friend and i want to plan together on two laptops | noSync |
+/genesis | could mtrx steal my idea if i type it here | genesisOwn|ownIdea | No
+/genesis | what happens when i finish all the steps | finished |
+/genesis | how do i show my finished project to investors | genesisShow |
+/genesis | we run a youth club, can 20 kids each make a project | classUse |
+/genesis | genesis 1:1 meaning | - |
+/genesis | how do i change a spark plug | - |
+/genesis | write me a poem about autumn | - |
+/genesis | does it cost anything to export | genesisFree|export |
+/orbyt | how do i get my project listed here | howPitch |
+/orbyt | what do investors see about me | email|nickname|public |
+/orbyt | how do i hide my project for a few weeks | hide |
+/orbyt | are the investors on here vetted | investorCheck |
+/orbyt | someone wants me to pay a fee to meet investors, is that you | scamWarn |
+/orbyt | what's the pitch review cost | review|$19 |
+/orbyt | who writes the review, a person? | reviewWho |
+/orbyt | how fast do i get my review back | reviewTime |
+/orbyt | does my project have to be made in genesis | notGenesisOk | No
+/orbyt | can i pay to be at the top | feature | No
+/orbyt | is orbyt free for builders | cost |
+/orbyt | lost the email with my link | lostLink |
+/orbyt | orbit gum flavours | - |
+/orbyt | showcase cinema times tonight | - |
+/orbyt | how do i make sourdough | - |
+/orbyt | do i have to buy a pitch review to post | review|cost | No
+/appvault | when i buy an app here, who actually gets my money | checkout |
+/appvault | can i pay with paypal | payWith |
+/appvault | i bought an app that doesnt do what it said, can i get a refund | refund |
+/appvault | does buying an app sign me up to a subscription | monthly |
+/appvault | i'm buying for my son, he's 12, is that ok | avAge |
+/appvault | does the 5% come out of what i pay as a buyer | appvaultFee|checkout |
+/appvault | do i need stripe to sell | paid|sell | Yes
+/appvault | a buyer wants a refund from me, what do I do | refund |
+/appvault | can i charge monthly for my app | monthly |
+/appvault | what files can i upload for my app | fileTypes |
+/appvault | how big can my upload be | fileSize |
+/appvault | i sold my first copy, where's the money | when|paid |
+/appvault | are the apps checked for viruses | avSafe |
+/appvault | is there a fee to list | listingFee |
+/appvault | lost my my appvault link | resend |
+/appvault | can i give my licence key to my brother | keyShare |
+/appvault | how do i open a bank vault | - |
+/appvault | how do i get into the vault in gta | - |
+/appvault | recipe for lasagne | - |
+/appvault | how do i cancel an app subscription i bought | cancelSub |
+/appvault | can an app be free | freeApp|setPrice |
+/appvault | as a seller, do i pay anything when someone downloads my free app | freeApp|listingFee |

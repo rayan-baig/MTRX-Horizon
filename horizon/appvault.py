@@ -210,6 +210,10 @@ WRONG_LINK = "That manage link isn't right, or the listing has been deleted."
 WRONG_ME = "That My AppVault link isn't right. Ask for a new one below."
 RECEIVED = ("Thanks. Your listing is waiting for a quick check, and we've emailed you a private link to manage it: "
             "upload your app, connect Stripe and see your sales. It goes public once it's approved.")
+# 1.42.0: the same app sent twice from the same email while the first is still waiting.
+ALREADY_WAITING = ("That app is already waiting for a check, sent from this email, so nothing new was listed. "
+                   "Its private manage link is in the email we sent when you first listed it: use it to upload "
+                   "your app or change anything.")
 MAIL_FAILED = ("We couldn't send the email with your private manage link just now, so nothing was listed. "
                "Please try again later.")
 GONE = "That app isn't on AppVault any more."
@@ -815,6 +819,16 @@ def submit(who: str, body: dict) -> tuple[int, dict]:
         return 429, {"error": BUSY}
     _allow("av_submit", who)
     _allow("av_submit_day", who)
+    # 1.42.0: sent twice (a double press, or again later): one listing, not
+    # two. The same name from the same email, still waiting and not deleted,
+    # is the one already there; no second listing and no second email.
+    with db.connect() as conn:
+        twice = conn.execute(
+            "SELECT 1 FROM appvault_listings WHERE status = 'pending' AND deleted_at IS NULL "
+            "AND lower(trim(email)) = lower(?) AND lower(trim(name)) = lower(?) LIMIT 1",
+            (row["email"].strip(), row["name"].strip())).fetchone()
+    if twice:
+        return 200, {"ok": True, "duplicate": True, "message": ALREADY_WAITING}
     now = time.time()
     listing_id = secrets.token_urlsafe(9)
     with db.connect() as conn:
