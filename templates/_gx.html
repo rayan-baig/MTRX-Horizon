@@ -1,0 +1,5 @@
+{#- 1.43.0: the page's motion (sections rising into view, cards leaning
+    toward the pointer, numbers counting up) and its 3D picture, if it has
+    one: static/js/gx.js, which fetches static/js/gx-3d.js only once the page
+    has loaded. Nothing moves where the visitor asked for less motion. -#}
+<script src="{{ asset('js/gx.js') }}" defer></script>

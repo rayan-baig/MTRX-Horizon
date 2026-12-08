@@ -921,3 +921,48 @@
 .g-move-title { font-size: clamp(26px, 6vw, 36px); }
 .g-move-big ol { display: grid; gap: 12px; margin: 0; padding-left: 22px; }
 .g-move-small { margin-top: 8px; color: var(--muted); font-size: 13.5px; }
+
+/* ---------- 1.43.0: Genesis's crystals, in 3D ---------- */
+/* Where the star was on a phone (beside the title); on a computer, behind
+   the example plan's top corner, the plan floating in front of it. */
+.g-hero { isolation: isolate; }
+.g-hero-3d { position: absolute; z-index: 0; width: 88px; height: 88px; right: 4px; top: 2px; }
+.g-hero:has(.g-hero-3d) .g-hero-art .g-spark { display: none; }
+@media (min-width: 901px) {
+  /* A first visit: the crystals have a column of their own between the
+     words and the example plan, so they never sit on either. */
+  .g-hero:not(.g-hero-back):not(.g-hero-small) {
+    --obj: clamp(160px, 17vw, 250px);
+    grid-template-columns: minmax(0, 1fr) var(--obj) minmax(280px, 370px); column-gap: clamp(16px, 2vw, 28px);
+  }
+  .g-hero:not(.g-hero-back):not(.g-hero-small) > .g-hero-3d:not(.g-hero-art):not(.g-sample) {
+    position: relative; top: auto; right: auto; grid-column: 2; grid-row: 1; align-self: center;
+    width: var(--obj); height: var(--obj);
+  }
+  .g-hero:not(.g-hero-back):not(.g-hero-small) .g-sample { grid-column: 3; }
+  .g-hero-small .g-hero-3d { width: 150px; height: 150px; right: 10px; top: -4px; }
+  /* Coming back: in the gap between the greeting and the next steps, where
+     there is one (from 1100px); narrower, the steps fill that space. */
+  .g-hero-back .g-hero-3d { display: none; }
+}
+@media (min-width: 1100px) {
+  .g-hero-back .g-hero-3d {
+    display: block; width: clamp(140px, 14vw, 200px); height: clamp(140px, 14vw, 200px); top: 6px;
+    right: calc(clamp(24px, 4vw, 44px) + 440px + 14px);
+  }
+}
+/* A phone: the crystals sit in the title's row, clear of its words and of
+   the line under it. Coming back, beside "Welcome back" where there is room
+   for them (from 360px); narrower, that line fills the card. */
+@media (max-width: 720px) {
+  .g-hero-3d { width: 64px; height: 64px; top: 2px; right: 4px; }
+  .g-hero-back .g-hero-3d { width: 56px; height: 56px; top: 0; }
+}
+@media (max-width: 359px) {
+  .g-hero-back .g-hero-3d { display: none; }
+}
+/* The example plan's bar fills in once it is in view. */
+@media (prefers-reduced-motion: no-preference) {
+  .g-sample-bar i { animation: g-fill 1.2s .5s var(--ease-ui, ease-out) both; transform-origin: left center; }
+}
+@keyframes g-fill { from { scale: 0 1; } }

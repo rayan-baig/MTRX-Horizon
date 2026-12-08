@@ -176,3 +176,24 @@
 /* 1.36.0: room between the thank-you page's lines, the key and its button. */
 #av-t-body > * { margin: 0 0 12px; }
 #av-t-body > .av-key-row { margin-bottom: 6px; }
+
+/* ---------- 1.43.0: AppVault's cube, in 3D ---------- */
+/* A tablet's hero has one column: the cube sits at its right. */
+@media (min-width: 721px) and (max-width: 900px) {
+  .av-hero .v-hero-art { position: absolute; right: 18px; top: 50%; margin: 0; translate: 0 -50%; }
+  .av-hero .v-hero-art .v-hero-3d { width: 170px; height: 170px; }
+  .av-hero .v-hero-copy { padding-right: 160px; }
+}
+@media (min-width: 901px) {
+  /* As Orbyt: the cube in its own column between the words and the example. */
+  .av-hero { --obj: clamp(140px, 12vw, 152px); grid-template-columns: minmax(0, 1fr) var(--obj) minmax(280px, 330px); }
+}
+@media (max-width: 720px) {
+  .av-hero .v-hero-art { top: 4px; right: 8px; }
+}
+/* The narrowest phones: "AppVault" fills the title's row, so the cube is
+   smaller, in the row above it beside "The app library". */
+@media (max-width: 340px) {
+  .av-hero .v-hero-art { top: -4px; }
+  .av-hero .v-hero-art .v-hero-3d { width: 40px; height: 40px; margin: 0; }
+}

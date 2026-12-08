@@ -47,12 +47,15 @@
   </details>
 </header>
 
+{%- from "_gx_stage.html" import gx_stage, gx_tile -%}
 <main class="genesis" id="genesis" data-ai="{{ 'on' if ai else 'off' }}" data-base="{{ base }}" data-where="{{ where }}" data-move="{{ move }}" data-orbyt="{{ app_url('orbyt') }}" data-appvault="{{ app_url('appvault') }}" data-ask="{{ asset('js/genesis-ask.js') }}" data-free-day="{{ free_day }}" data-free-hour="{{ free_hour }}">
   <noscript><p class="panel g-noscript">Genesis runs in your browser, so it needs JavaScript turned on.</p></noscript>
 
   <div id="g-list-view">
     <section class="g-hero panel">
       <div class="g-hero-art" aria-hidden="true"><span class="g-spark"></span></div>
+      {#- 1.43.0: Genesis's signature: glass crystals assembling into one shape. -#}
+      {{ gx_stage("genesis", "g-hero-3d", sizes="(max-width: 900px) 80px, 300px") }}
       <div class="g-hero-copy">
         <p class="eyebrow g-eyebrow">MTRX Horizyn</p>
         <h1 class="g-title">Genesis</h1>
@@ -346,6 +349,7 @@
 <script src="{{ asset('js/genesis.js') }}" defer></script>
 {#- Pilot after Genesis, so Genesis draws first; Ask Genesis picks up a Pilot
     key the moment Pilot starts ("pilot-ready"). #}
+{% include "_gx.html" %}
 {% include "_pilot.html" %}
 {#- 1.35.0: the phone menu (closes on a tap outside, a link or Escape). -#}
 <script src="{{ asset('js/app-menu.js') }}" defer></script>

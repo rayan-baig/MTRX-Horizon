@@ -31,6 +31,35 @@ What each column means:
 found", and the home page has no early access form (with them off it measured 2.14 s, 198 KB,
 15 requests, shift 0).
 
+## 3D and motion (7 December 2026, version 1.43.0)
+
+The same first-visit phone test (`tools/measure_pages.py`, one run each), before (1.42.1) and
+after (1.43.0):
+
+| Page | LCP before | LCP after | KB before | KB after | Requests before | Requests after | Shift |
+|---|---|---|---|---|---|---|---|
+| `/` | 2.36 s | 2.12 s | 359 KB | 538 KB | 24 | 34 | 0.26 (as before) |
+| `/genesis` | 2.25 s | 1.94 s | 352 KB | 393 KB | 19 | 22 | 0.04 |
+| `/orbyt` | 2.12 s | 2.01 s | 354 KB | 398 KB | 26 | 29 | 0.05 |
+| `/appvault` | 1.91 s | 1.94 s | 344 KB | 387 KB | 21 | 24 | 0.15 (as before) |
+| `/apps` | 1.68 s | 1.74 s | 310 KB | 418 KB | 19 | 26 | 0.02 |
+
+- **First view no slower.** The picture each page waits for is still one WebP (Home's is the
+  horizon poster, 44 KB on a phone); the 3D code is fetched only after the page has loaded.
+- **The extra code:** `gx.js` on every public page, about 3 KB compressed; `gx-3d.js`, about
+  17 KB compressed, only on pages with a 3D scene and only once it is wanted. Well under the
+  200 KB budget (`tests/test_gx.py` holds it).
+- **The extra bytes are pictures below the first screen:** each app's small still (13 to 19 KB),
+  and on Home the real screens in the laptop and phones (about 25 KB each; phones get a 29 KB
+  copy of the laptop's). They load after the page has drawn and never move anything.
+- **Frames a second** (3 s after the scene has settled, Playwright's Chromium drawing WebGL in
+  software, on a shared machine: a slow computer without a graphics card, so a worst case):
+  phones (375 px) 60 everywhere; computers (1440 px) 35 to 58 (Home about 35, Genesis, Orbyt
+  and AppVault 35 to 43, an app's page about 57; `/apps`, with no scene, 58). Two things keep it there: a panel holding
+  a scene no longer blurs what is behind it (that alone was half the frames), and a scene that
+  can't keep up draws fewer pixels, down to half. Real visitors without a graphics card never
+  run the scene at all: they keep the poster.
+
 ## Pilot (20 November 2026, version 1.12.0)
 
 Pilot, the assistant (docs/PILOT.md), adds one small deferred script to each public page. It

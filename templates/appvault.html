@@ -53,12 +53,17 @@
   </details>
 </header>
 
+{%- from "_gx_stage.html" import gx_stage, gx_tile -%}
 <main class="vortex appvault" id="appvault" data-selling="{{ '1' if selling else '' }}" data-mail="{{ '1' if mail else '' }}" data-no-mail="{{ no_mail }}" data-fee="{{ fee }}"
   data-home="{{ app_url('appvault') }}" data-genesis="{{ app_url('genesis') }}" data-max-mb="{{ max_mb }}">
   <noscript><p class="panel v-noscript">Searching, buying and the forms on this page need JavaScript turned on.
     You can still read about each app below.</p></noscript>
 
   <section class="v-hero panel av-hero">
+    {#- 1.43.0: AppVault's signature: a glass cube of app tiles that slide out. -#}
+    <div class="v-hero-art" aria-hidden="true">
+      {{ gx_stage("appvault", "v-hero-3d", sizes="(max-width: 900px) 80px, 320px") }}
+    </div>
     <div class="v-hero-copy">
       <p class="eyebrow v-eyebrow">The app library</p>
       <h1 class="v-title"><span>AppVault</span></h1>
@@ -383,6 +388,7 @@
 <script src="{{ asset('js/genesis-store.js') }}" defer></script>
 <script src="{{ asset('js/appvault-form.js') }}" defer></script>
 <script src="{{ asset('js/appvault.js') }}" defer></script>
+{% include "_gx.html" %}
 {% include "_pilot.html" %}
 {#- 1.35.0: the phone menu (closes on a tap outside, a link or Escape). -#}
 <script src="{{ asset('js/app-menu.js') }}" defer></script>

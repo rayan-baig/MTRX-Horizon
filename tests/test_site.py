@@ -134,7 +134,7 @@ def test_demo_build_links_each_app_and_leaves_out_the_knock(tmp_path, monkeypatc
     assert "RankUp is in development." in home  # RankUp was not given
     assert "knock.js" not in home and "<html" not in home
     # The home page's own script goes along; the lock's never does.
-    assert sorted(p.name for p in (out / "static" / "js").iterdir()) == ["home.js"]
+    assert sorted(p.name for p in (out / "static" / "js").iterdir()) == ["gx-3d.js", "gx.js", "home.js"]
     page = (out / "cyberlogix" / "index.html").read_text()
     assert page.startswith("<!doctype html>") and "MTRX Horizyn</a>" in page
     assert 'href="/legal"' not in page
@@ -233,7 +233,7 @@ def test_projects_on_the_home_page_are_the_real_list(client):
     cards = page.count("<article class=\"app-card ")
     assert len(stats.PROJECTS) == 6 == cards, cards
     assert (f'<a class="fact fact-projects" href="#projects">' in page
-            and f'<span class="fact-k">Apps</span><b class="fact-v">{len(stats.PROJECTS)}</b>' in page)
+            and f'<span class="fact-k">Apps</span><b class="fact-v" data-count>{len(stats.PROJECTS)}</b>' in page)
     assert _projects_line(page) == "3 ready, 3 in development"
     assert "Genesis &amp; Orbyt live" not in page and "This site (Genesis" not in page
     assert '<p class="project-sum">6 apps: 3 ready, 3 in development.</p>' in sheet
@@ -1224,7 +1224,10 @@ def test_the_app_cards_and_learn_more_show_real_screens(client):
         # 1.33.0: no screen on the card (Genesis, Orbyt and AppVault have none
         # to match); its "See screens" opens the viewer with the big ones.
         card = page.split(f'data-app="{key}"', 1)[1].split("</article>", 1)[0]
-        assert "-screen-" not in card and card.count("<img ") == 1
+        # 1.43.0: beside the icon, the app's own object (the same small
+        # still on every card), still no screen.
+        assert "-screen-" not in card and card.count("<img ") == 2
+        assert f'<img class="gx-tile app-obj" src="/static/img/gx/{key}-tile.webp"' in card
         learn = page.split(f'id="learn-{key}"', 1)[1].split("</section>", 1)[0]
         for n in (1, 2):
             assert f'src="/static/img/{key}-screen-{n}.webp"' in learn and 'width="320" height="591"' in learn
@@ -1404,6 +1407,9 @@ def test_every_app_has_the_same_card(client):
         # Nothing loud or one-off on any card: no artwork, tags, screens or filled colour buttons.
         for gone in ("app-art", "tags", "app-shot", "btn-solid", "is-soon", "green", "violet", "blue"):
             assert gone not in whole, (key, gone)
+        # 1.43.0: every card has its app's object, the same size and kind of picture.
+        assert whole.count('class="gx-tile app-obj"') == 1, key
+        assert f'src="/static/img/gx/{key}-tile.webp" alt="" width="120" height="120" loading="lazy"' in whole, key
     # Open goes where each app is (its own address once moved: app_url).
     assert re.search(r'data-app="genesis".*?class="btn btn-card btn-card-main" href="/genesis"', apps, re.S)
     assert re.search(r'data-app="orbyt".*?class="btn btn-card btn-card-main" href="/orbyt"', apps, re.S)

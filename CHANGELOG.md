@@ -4,6 +4,45 @@ The newest version is at the top. The number in `VERSION` is shown at the
 bottom of the home page and the console, and by `/healthz`, so you can tell
 which version is live.
 
+## 1.43.0 (7 December 2026)
+
+**The site comes alive in 3D: a glowing horizon on Home, each app's own object, real screens and gentle motion.**
+
+- **Home:** the picture at the top is a glowing horizon in real 3D with Genesis, Orbyt, AppVault,
+  CyberLogix AI, OmniArmor.ai and RankUp orbiting it. It turns slowly, leans a little toward a mouse
+  pointer and drifts as you scroll; the headline and buttons stay on top of it and readable.
+- **Each app has its own object**, made for the site: Genesis's crystals that assemble, Orbyt's planet
+  with its rings, AppVault's glass shelves of apps, CyberLogix AI's glass fridge, OmniArmor.ai's shield
+  and RankUp's coin and badge. They are on the app cards on Home (a small still picture that floats and
+  leans toward the pointer), at the top of the Genesis, Orbyt and AppVault pages (alive in 3D), on the
+  apps list, and at the top of each app's page.
+- **Real screens on Home:** a new "Real screens (pretend data)" row shows the site's own pages in a
+  laptop and phones: Genesis with a pretend project, Orbyt's and AppVault's lists, and the hands-on
+  demos of CyberLogix AI, OmniArmor.ai and RankUp. They are pictures of the real pages, with made-up
+  data (tools/gx_shots.py takes them again).
+- **Motion:** sections rise in as you scroll to them, numbers count up, buttons and cards lift a little
+  under the mouse, and moving between pages fades instead of flashing (in browsers that can).
+- **Fast first:** every 3D picture starts as a still of the same scene (made by tools/gx_posters.py), in
+  the very box the 3D will use, so nothing jumps. The 3D code (about 17 KB gzipped, written for the site,
+  nothing from another site) is fetched only after the page has loaded, one 3D scene a page, paused
+  when it is scrolled away or the tab is hidden. A computer that can't keep up gets fewer pixels
+  drawn, and the panels around a scene no longer blur what is behind them (that cost half the frames).
+- **Never on the words:** on Genesis, Orbyt and AppVault (computers) the object has a column of its own
+  between the words and the example, so it never covers a line or reaches the panel's edge; on phones
+  it sits in the title's row, smaller where the title fills it. Each app's page leaves its object room
+  on tablets, and Home's orbit keeps clear of "sale.".
+- **Fixes on the way:** on a tablet (721 to 900 px wide) Home's headline lost "sale." off its edge;
+  it is a little smaller there now and fits.
+- **Less motion:** where you asked your device for less motion, turned on calm mode, save data, have a
+  small device, or a computer without a graphics card (or without 3D at all), the still picture stays
+  and nothing moves. On phones the 3D never takes a tap or a scroll and never covers the words or
+  buttons, and Home's cards stay put (Pilot rests in the gaps between them).
+- **Tests:** every 3D box has its still picture, the 3D code is fetched only after the page and only
+  when wanted, less motion keeps the still pictures, nothing comes from another site, the extra code
+  stays within its budget, the horizon pauses off screen, a computer drawing in software keeps the
+  still picture, no page scrolls sideways at 320 or 375 px, and no 3D object covers a line of words, a
+  button or a link, or is cut off, at 1024, 1280, 1440, 1920, 375 and 320 px.
+
 ## 1.42.1 (6 December 2026)
 
 **A few fixes: Orbyt duplicates, some wrong Pilot answers, and two layout details.**

@@ -65,26 +65,30 @@ def test_what_a_phone_fetched_once_it_keeps(client, everything_on):
 
 
 def test_the_home_page_asks_for_its_big_picture_straight_away(client):
-    """The picture at the top is named in the stylesheet, so the phone would
-    find it late. The page asks for it at once, and for the very file the
-    stylesheet uses on that screen: any other address would be fetched twice."""
+    """The picture at the top (1.43.0: the poster of the 3D horizon) is asked
+    for at once, and for the very file the page shows on that screen: any
+    other address would be fetched twice."""
     page = client.get("/").text
     head = page.split("</head>", 1)[0]
     preloads = dict((m[1], m[0]) for m in re.findall(
         r'<link rel="preload" href="(/static/img/[^"]+)" as="image"[^>]* media="([^"]+)"', head))
-    assert preloads == {"(max-width: 720px)": "/static/img/hero-phone.webp",
-                        "(min-width: 721px)": "/static/img/hero-wide.webp"}
+    assert preloads == {"(max-width: 720px)": "/static/img/gx/horizon-phone.webp",
+                        "(min-width: 721px)": "/static/img/gx/horizon-wide.webp"}
+    hero = page.split('<div class="hero-art gx-stage"', 1)[1].split("</picture>", 1)[0]
+    assert '<source media="(max-width: 720px)" srcset="/static/img/gx/horizon-phone.webp"' in hero
+    assert 'class="gx-poster" src="/static/img/gx/horizon-wide.webp"' in hero
+    # The phone's box has the phone poster's shape, so nothing is cropped away.
     css = (STATIC / "css/site.css").read_text(encoding="utf-8")
     phone = css.split("@media (max-width: 720px) {\n  /* A phone may scroll", 1)[1].split("\n}\n", 1)[0]
-    assert 'url("/static/img/hero-phone.webp")' in phone
-    assert 'url("/static/img/hero-wide.webp")' in css.split(".page .hero-art {", 1)[1].split("}", 1)[0]
+    w, h = webp_size(STATIC / "img/gx/horizon-phone.webp")
+    assert f"aspect-ratio: {w} / {h}" in phone
 
 
 def test_phones_get_pictures_sized_for_phones():
-    wide, phone = STATIC / "img/hero-wide.webp", STATIC / "img/hero-phone.webp"
+    wide, phone = STATIC / "img/gx/horizon-wide.webp", STATIC / "img/gx/horizon-phone.webp"
     (ww, wh), (pw, ph) = webp_size(wide), webp_size(phone)
-    # The same picture, the same shape, at a phone's size and under half the bytes.
-    assert abs(ww / wh - pw / ph) < 0.01 and 750 <= pw < ww
+    # A phone's own poster, its screen's shape, and well under half the bytes.
+    assert 750 <= pw < ww and ph < wh
     assert phone.stat().st_size * 2 < wide.stat().st_size
     for app in ("rankup", "cyberlogix", "omniarmor"):
         big, small = STATIC / f"img/{app}-art.webp", STATIC / f"img/{app}-art-sm.webp"

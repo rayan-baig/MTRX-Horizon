@@ -71,10 +71,12 @@ def copy_static(out: Path):
     css = (ROOT / "static" / "css" / "site.css").read_text()
     css = css.replace('url("/static/img/', 'url("../img/').replace('url("/static/fonts/', 'url("../fonts/')
     (out / "static" / "css" / "site.css").write_text(css)
-    # The home page's own script, and only that: knock.js, the lock's way
+    # The home page's own scripts, and only those: knock.js, the lock's way
     # in, never leaves the real site.
     (out / "static" / "js").mkdir(parents=True)
-    shutil.copy(ROOT / "static" / "js" / "home.js", out / "static" / "js" / "home.js")
+    # 1.43.0: and its motion and 3D horizon (gx.js fetches gx-3d.js).
+    for name in ("home.js", "gx.js", "gx-3d.js"):
+        shutil.copy(ROOT / "static" / "js" / name, out / "static" / "js" / name)
 
 
 def as_document(html: str, link_position: str = "left:12px;bottom:12px") -> str:

@@ -138,6 +138,7 @@
   </details>
 </header>
 
+{%- from "_gx_stage.html" import gx_stage, gx_tile -%}
 <main class="vortex" id="vortex" data-genesis="{{ app_url('genesis') }}">
   <noscript><p class="panel v-noscript">The forms on this page need JavaScript turned on to send.
     {% if contact %}You can also write to <a href="mailto:{{ contact }}">{{ contact }}</a>.{% endif %}</p></noscript>
@@ -146,8 +147,9 @@
       project, keep 100% of it, and people contact them directly
       (horizon/showcase.py). MTRX Horizyn takes no cut and no money moves. -#}
   <section class="v-hero panel">
+    {#- 1.43.0: Orbyt's signature: a bright core with planets on tilted orbits. -#}
     <div class="v-hero-art" aria-hidden="true">
-      <span class="v-swirl"><i class="v-ring r1"></i><i class="v-ring r2"></i><i class="v-ring r3"></i><i class="v-core"></i></span>
+      {{ gx_stage("orbyt", "v-hero-3d", sizes="(max-width: 900px) 80px, 320px") }}
     </div>
     {#- On a computer, what a listing looks like: a made-up example. -#}
     <figure class="v-example">
@@ -692,6 +694,7 @@
 <script src="{{ asset('js/showcase-form.js') }}" defer></script>
 <script src="{{ asset('js/showcase.js') }}" defer></script>
 <script src="{{ asset('js/vortex.js') }}" defer></script>
+{% include "_gx.html" %}
 {% include "_pilot.html" %}
 {#- 1.35.0: the phone menu (closes on a tap outside, a link or Escape). -#}
 <script src="{{ asset('js/app-menu.js') }}" defer></script>

@@ -11,6 +11,8 @@
 {% set key = none %}
 {% include "_apps_top.html" %}
 {% from "_app_icon.html" import app_icon %}
+{% from "_gx_stage.html" import gx_tile %}
+{%- set gx_keys = ("genesis", "orbyt", "appvault", "cyberlogix", "omniarmor", "rankup") %}
 <main class="apps-wrap">
   <h1 class="apps-title">Try every app</h1>
   <p class="apps-sub">Tap one to see what it does. Each has a hands-on demo with pretend data.</p>
@@ -23,13 +25,13 @@
   <ul class="side-grid">
     {% for a in apps if a.kind == 'tool' %}
     <li><a class="side-tile c-{{ a.color }}" href="{{ site_url('/apps/' ~ a.key) }}">
-      {{ app_icon(a, 36) }}
+      {% if a.key in gx_keys %}{{ gx_tile(a.key, "side-art", 64) }}{% else %}{{ app_icon(a, 36) }}{% endif %}
       <span><b>{{ a.name }}</b><span>{{ a.one }}</span><small class="side-price">Free</small></span>
     </a></li>
     {% endfor %}
     {% for a in apps if a.kind == 'market' %}
     <li><a class="side-tile c-{{ a.color }}" href="{{ site_url('/apps/' ~ a.key) }}">
-      {{ app_icon(a, 36) }}
+      {% if a.key in gx_keys %}{{ gx_tile(a.key, "side-art", 64) }}{% else %}{{ app_icon(a, 36) }}{% endif %}
       <span><b>{{ a.name }}</b><span>{{ a.one }}</span><small class="side-price">{{ fee }}% fee on sales</small></span>
     </a></li>
     {% endfor %}
@@ -40,6 +42,7 @@
     {% for a in apps if a.get('group') == group %}
     <li><a class="apps-tile c-{{ a.color }}" href="{{ site_url('/apps/' ~ a.key) }}">
       <span class="apps-ico">{{ app_icon(a, 48) }}</span>
+      {% if a.key in gx_keys %}{{ gx_tile(a.key, "apps-art", 96) }}{% endif %}
       <b>{{ a.full }}</b>
       <span>{{ a.one }}</span>
       <i class="apps-go" aria-hidden="true">→</i>
@@ -56,6 +59,7 @@
   <span class="foot-copy">© 2026 MTRX HORIZYN. All rights reserved.</span>
   {% include "_foot_links.html" %}
 </footer>
+{% include "_gx.html" %}
 {% include "_pilot.html" %}
 </body>
 </html>

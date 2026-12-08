@@ -178,3 +178,44 @@
 @media (max-width: 720px) {
   .apps-home { display: inline-flex; align-items: center; min-height: 40px; padding-inline: 4px; }
 }
+
+/* ---------- 1.43.0: each app's signature object ---------- */
+/* The tiles: the object's still, floating; the builders' pills show it in
+   place of the flat icon. */
+.side-tile .side-art { flex: none; width: 64px; height: 64px; margin: -10px -4px -10px -8px; }
+.apps-art { position: absolute; top: 8px; right: 40px; width: 96px; height: 96px; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .side-art, .apps-art { animation: gx-float 7s ease-in-out infinite alternate; }
+  .side-grid > li:nth-child(2) .side-art, .apps-grid > li:nth-child(2) .apps-art { animation-delay: -2.3s; }
+  .side-grid > li:nth-child(3) .side-art, .apps-grid > li:nth-child(3) .apps-art { animation-delay: -4.6s; }
+  .apps-tile, .side-tile { transition: border-color .2s, transform .5s var(--ease-ui), box-shadow .3s, background .2s; }
+  .apps-tile:hover, .side-tile:hover { box-shadow: 0 20px 40px -22px color-mix(in srgb, var(--accent) 70%, transparent); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .apps-tile, .side-tile { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+  .apps-tile.is-tilt, .side-tile.is-tilt { transition: transform .12s linear, border-color .2s, box-shadow .3s, background .2s; }
+}
+/* An app's page: the object, live, at the top right of its card. */
+.intro { position: relative; }
+.intro-3d { position: absolute; z-index: 0; top: 18px; right: 6px; width: 240px; height: 240px; }
+.intro.is-side .intro-3d { top: 6px; right: 0; }
+.intro > :not(.intro-3d), .intro-card > :not(.intro-3d) { position: relative; z-index: 1; }
+.intro.is-side .intro-card { position: relative; }
+@media (max-width: 720px) {
+  .intro-3d { width: 112px; height: 112px; top: 14px; right: 0; }
+  .intro.is-side .intro-3d { top: 2px; right: -4px; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .apps-tile:hover { transform: perspective(900px) translateY(-2px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+}
+/* A computer: beside the card, in the empty space to its right. */
+@media (min-width: 1100px) {
+  .intro:not(.is-side) .intro-3d { right: -250px; top: 40px; width: 280px; height: 280px; }
+  .intro.is-side .intro-3d { right: -24px; top: -10px; width: 260px; height: 260px; }
+}
+/* A tablet or a small computer: no room beside the card, so the object is
+   smaller in its top corner and the words above the steps leave it room. */
+@media (min-width: 721px) and (max-width: 1099px) {
+  .intro:not(.is-side) .intro-3d { width: 180px; height: 180px; top: 8px; right: 0; }
+  .intro:not(.is-side) > .intro-name, .intro:not(.is-side) > .intro-one, .intro:not(.is-side) > .intro-who { padding-right: 170px; }
+}

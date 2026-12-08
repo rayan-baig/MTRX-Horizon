@@ -1,0 +1,13 @@
+{#- 1.43.0: a product's signature object (static/js/gx-3d.js). The poster,
+    a still of the very scene, fills the box first; with `live`, gx.js
+    brings it alive in 3D once the page has loaded (one live scene a page).
+    Decorative: the words around it say what it is. -#}
+{%- macro gx_stage(name, cls="", live=true, eager=true, sizes="(max-width: 720px) 96px, 320px") -%}
+<div class="gx-stage{% if cls %} {{ cls }}{% endif %}" data-gx="{{ name }}"{% if live %} data-gx-live data-gx-src="{{ asset('js/gx-3d.js') }}"{% endif %} aria-hidden="true">
+  <img class="gx-poster" src="/static/img/gx/{{ name }}-hero.webp" srcset="/static/img/gx/{{ name }}-tile.webp 192w, /static/img/gx/{{ name }}-hero.webp 640w" sizes="{{ sizes }}" alt="" width="640" height="640" decoding="async"{% if not eager %} loading="lazy"{% endif %}>
+</div>
+{%- endmacro -%}
+{#- The small still alone, for cards and tiles. -#}
+{%- macro gx_tile(name, cls="", size=120) -%}
+<img class="gx-tile{% if cls %} {{ cls }}{% endif %}" src="/static/img/gx/{{ name }}-tile.webp" alt="" width="{{ size }}" height="{{ size }}" loading="lazy" decoding="async">
+{%- endmacro -%}

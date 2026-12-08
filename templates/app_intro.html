@@ -10,10 +10,13 @@
 <body class="legal-page apps-page">
 {% include "_apps_top.html" %}
 {% from "_app_icon.html" import app_icon %}
+{% from "_gx_stage.html" import gx_stage %}
 {#- The very simple page: one sentence, three steps, one picture, two buttons. -#}
 <main class="intro c-{{ item.color }}{% if item.kind in ('tool', 'market') %} is-side{% endif %}">
   {% if item.kind == 'tool' %}<div class="intro-card"><span class="side-badge">Free tool on this site</span>
   {%- elif item.kind == 'market' %}<div class="intro-card"><span class="side-badge">On this site · {{ fee }}% fee on sales</span>{% endif %}
+  {#- 1.43.0: the app's signature object, as on its own site. -#}
+  {% if key in ("genesis", "orbyt", "appvault", "cyberlogix", "omniarmor", "rankup") %}{{ gx_stage(key, "intro-3d", sizes="(max-width: 720px) 112px, 240px") }}{% endif %}
   <div class="intro-ico">{{ app_icon(dict(item, key=key), 72) }}</div>
   <h1 class="intro-name">{{ item.name }}</h1>
   <p class="intro-one">{{ item.one }}</p>
@@ -51,6 +54,7 @@
   <span class="foot-copy">© 2026 MTRX HORIZYN. All rights reserved.</span>
   {% include "_foot_links.html" %}
 </footer>
+{% include "_gx.html" %}
 {% include "_pilot.html" %}
 </body>
 </html>

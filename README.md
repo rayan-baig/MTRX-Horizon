@@ -863,6 +863,27 @@ first with `set -a; . ./.env; set +a`.
 Then open `http://localhost:8000`. `MTRX_DEV=1` lets cookies work over plain
 `http://localhost`. Never set it on the real site.
 
+## 3D and motion (1.43.0)
+
+The horizon at the top of Home and each app's own object (Genesis, Orbyt, AppVault, CyberLogix AI,
+OmniArmor.ai, RankUp) are drawn in 3D by `static/js/gx-3d.js`: hand-written WebGL, every shape made
+from numbers in the file, no library and nothing from another site (the security policy allows
+none). `static/js/gx.js`, on every public page, does the rest of the motion (sections rising in,
+cards leaning toward the mouse, numbers counting up) and fetches `gx-3d.js` only once the page has
+loaded and its 3D box is near the screen. One 3D scene a page.
+
+- **Posters first.** Each 3D box shows a still of its own scene (`static/img/gx/*.webp`) in the very
+  box the 3D will fill; the 3D starts on that same moment, so the change can't be seen. Where the
+  visitor asked for less motion, turned on calm mode, saves data, has a small device, or draws WebGL
+  in software (no graphics card) or not at all,
+  the poster is all there is. After changing a scene, draw them again:
+  `python tools/gx_posters.py` (needs Playwright and a Chromium, as `tools/measure_pages.py`).
+- **Real screens.** The laptop and phones on Home show the site's own pages with pretend data:
+  `python tools/gx_shots.py` starts the site with a throwaway database, seeds it and photographs
+  Genesis, Orbyt, AppVault and the apps' demos into `static/img/gx/shot-*.webp`.
+- The pages use the macros in `templates/_gx_stage.html` (`gx_stage` for a 3D box, `gx_tile` for a
+  small still) and include `templates/_gx.html` for the script.
+
 ## Tests
 
 In the same virtual environment:

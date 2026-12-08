@@ -14,12 +14,12 @@
 <meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="{{ base }}/">
-{#- The picture at the top is the biggest thing on the page, and the
-    stylesheet names it, so a phone would only ask for it once the
-    stylesheet had arrived. Asked for now, it arrives with the stylesheet.
-    Each screen asks only for its own size (site.css picks the same one). -#}
-<link rel="preload" href="/static/img/hero-phone.webp" as="image" type="image/webp" media="(max-width: 720px)" fetchpriority="high">
-<link rel="preload" href="/static/img/hero-wide.webp" as="image" type="image/webp" media="(min-width: 721px)" fetchpriority="high">
+{#- The picture at the top is the biggest thing on the page. 1.43.0: it is
+    the company's horizon, a still of the 3D scene (static/js/gx-3d.js) in
+    the very box the scene will use; each screen asks only for its own size,
+    straight away, and the <picture> below names the same two files. -#}
+<link rel="preload" href="/static/img/gx/horizon-phone.webp" as="image" type="image/webp" media="(max-width: 720px)" fetchpriority="high">
+<link rel="preload" href="/static/img/gx/horizon-wide.webp" as="image" type="image/webp" media="(min-width: 721px)" fetchpriority="high">
 {% if early %}<link rel="stylesheet" href="{{ asset('css/grow.css') }}">{% endif %}
 </head>
 <body class="home">
@@ -43,6 +43,7 @@
 {#- The live panel shows only once an app has reported real numbers. -#}
 {%- set live = n.total_users is not none -%}
 {%- from "_early_form.html" import early_form, early_promise -%}
+{%- from "_gx_stage.html" import gx_tile -%}
 {#- What's new: shown on the page (on a phone) and in the bell's pop-up,
     from this one list (horizon/news.py: dated, linked, newest first, and
     checked against the changelogs). -#}
@@ -127,7 +128,16 @@
 {% if demo %}<p class="demo-note">Demo: each Open button opens that app's own working demo, filled with made-up sample data.</p>{% endif %}
 <main id="top">
   <section class="hero">
-    <div class="hero-art" role="img" aria-label="The MTRX Horizyn city under a ringed planet"></div>
+    {#- 1.43.0: the company's signature: a glowing horizon with Genesis,
+        Orbyt, AppVault, CyberLogix AI, OmniArmor.ai and RankUp orbiting it.
+        The poster is drawn first; gx.js brings the same scene alive in 3D
+        once the page has loaded (never with less motion asked for). -#}
+    <div class="hero-art gx-stage" data-gx="horizon" data-gx-live data-gx-src="{{ asset('js/gx-3d.js') }}" role="img" aria-label="A glowing horizon with the MTRX Horizyn apps orbiting it">
+      <picture>
+        <source media="(max-width: 720px)" srcset="/static/img/gx/horizon-phone.webp" width="960" height="345">
+        <img class="gx-poster" src="/static/img/gx/horizon-wide.webp" alt="" width="1280" height="800" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
     <div class="hero-copy">
       <p class="eyebrow">Welcome to MTRX Horizyn</p>
       {#- 1.34.0: the headline names what the three tools that work today
@@ -202,6 +212,7 @@
       {% for key, name, line, ready, href in cards %}
       <article class="app-card accent-{{ key }}" data-app="{{ key }}" data-status="{{ 'ready' if ready else 'dev' }}" aria-labelledby="app-{{ key }}">
         <span class="app-icon"{% if key in ("rankup", "cyberlogix", "omniarmor") %} data-knock="{{ key }}"{% endif %}><img src="/static/img/{{ key }}-icon.svg" alt="" width="44" height="44"></span>
+        {{ gx_tile(key, "app-obj") }}
         <div class="app-name">
           <h3 id="app-{{ key }}"><a class="app-title" href="/apps/{{ key }}">{{ name }}</a></h3>
           <p class="app-status{% if ready %} is-ready{% endif %}">{{ "Ready today" if ready else "In development" }}</p>
@@ -224,6 +235,31 @@
       {% endfor %}
     </div>
     {% endfor %}
+  </section>
+
+  {#- 1.43.0: real screens in device frames, taken from this site's own
+      pages and the apps' demos, all with pretend data (tools/gx_shots.py). -#}
+  {%- set card_names = {} -%}
+  {%- for _g, _h, cards in groups %}{% for c in cards %}{% set _ = card_names.update({c[0]: c[1]}) %}{% endfor %}{% endfor -%}
+  {%- set devices = ([("genesis", "A plan, step by step"), ("orbyt", "The showcase"), ("appvault", "The app library")] if not demo else []) + [
+      ("cyberlogix", "The fridge demo"), ("omniarmor", "The checklist demo"), ("rankup", "The chores demo")] %}
+  <section class="gx-shots" aria-labelledby="gx-shots-k">
+    <h2 class="apps-k" id="gx-shots-k">Real screens (pretend data)</h2>
+    <div class="gx-shots-row">
+      {%- for key, what in devices %}{% set name = card_names[key] %}
+      {%- if key == "genesis" %}
+      <figure class="gx-device gx-laptop accent-{{ key }}">
+        <div class="gx-frame"><div class="gx-screen"><img src="/static/img/gx/shot-{{ key }}.webp" srcset="/static/img/gx/shot-{{ key }}-sm.webp 768w, /static/img/gx/shot-{{ key }}.webp 1280w" sizes="(max-width: 720px) 84vw, (max-width: 1100px) 66vw, 620px" alt="{{ name }} on a laptop: {{ what | lower }}" width="1280" height="800" loading="lazy" decoding="async"></div><span class="gx-base" aria-hidden="true"></span></div>
+        <figcaption><b>{{ name }}</b>{{ what }}</figcaption>
+      </figure>
+      {%- else %}
+      <figure class="gx-device gx-phone accent-{{ key }}">
+        <div class="gx-frame"><div class="gx-screen"><img src="/static/img/gx/shot-{{ key }}.webp" alt="{{ name }} on a phone: {{ what | lower }}" width="390" height="802" loading="lazy" decoding="async"></div></div>
+        <figcaption><b>{{ name }}</b>{{ what }}</figcaption>
+      </figure>
+      {%- endif %}
+      {%- endfor %}
+    </div>
   </section>
 
   <section class="bottom{% if not live %} solo{% endif %}">
@@ -266,7 +302,7 @@
             says how many work today. #}
         <li><a class="fact fact-projects" href="#projects">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c1-4 3-6 6-7m-3 3 3 3m-2.5-6.5C11 7 15 3 21 3c0 6-4 10-8.5 11.5z"/><circle cx="15" cy="9" r="1.5"/></svg>
-          <span class="fact-k">Apps</span><b class="fact-v">{{ plist | length }}</b><span class="fact-s">{{ projects_line(plist) }}</span></a></li>
+          <span class="fact-k">Apps</span><b class="fact-v" data-count>{{ plist | length }}</b><span class="fact-s">{{ projects_line(plist) }}</span></a></li>
         {%- if n.users_online is not none %}
         {#- Real numbers only: active users once an app reports them. #}
         <li><a class="fact fact-users" href="#activity">
@@ -555,6 +591,7 @@
 {%- endif %}
 
 <script src="{{ asset('js/home.js') }}" defer></script>
+{% include "_gx.html" %}
 {% if early %}<script src="{{ asset('js/early-access.js') }}" defer></script>{% endif %}
 {% if not demo %}<script src="{{ asset('js/knock.js') }}" defer></script>{% endif %}
 {% if not demo %}{% include "_pilot.html" %}{% endif %}

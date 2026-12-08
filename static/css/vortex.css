@@ -838,3 +838,32 @@
   .v-app-head h3 { grid-column: 2; align-self: end; }
   .v-app-open, .v-app-soon { grid-column: 2; justify-self: start; align-self: start; margin-left: 0; }
 }
+
+/* ---------- 1.43.0: Orbyt's and AppVault's objects, in 3D ---------- */
+/* Where the swirl was: beside the title on a phone; on a computer, behind
+   the example's top corner, the example floating in front of it. */
+.v-hero-art .v-hero-3d { width: 300px; height: 300px; }
+@media (max-width: 720px) {
+  .v-hero-art .v-hero-3d { width: 84px; height: 84px; margin: -4px; }
+}
+@media (max-width: 360px) {
+  .v-hero-art .v-hero-3d { width: 60px; height: 60px; }
+  /* Clear of the line under the title. */
+  .v-hero:not(.av-hero) .v-hero-art { top: 38px; }
+}
+@media (min-width: 901px) {
+  /* A column of its own between the words and the example, so the object
+     never sits on either, and never reaches the panel's edge. */
+  .v-hero {
+    --obj: clamp(160px, 17vw, 250px);
+    grid-template-columns: minmax(0, 1fr) var(--obj) minmax(300px, 380px); column-gap: clamp(16px, 2vw, 28px);
+  }
+  .v-hero > .v-hero-copy { grid-column: 1; grid-row: 1; }
+  .v-hero > .v-hero-art {
+    position: relative; top: auto; right: auto; translate: none; transform: none; opacity: 1; margin: 0;
+    grid-column: 2; grid-row: 1; align-self: center; justify-self: center;
+  }
+  .v-hero > .v-example { grid-column: 3; grid-row: 1; }
+  .v-hero-art .v-hero-3d { width: var(--obj); height: var(--obj); }
+  .v-example { background: rgba(8, 10, 30, 0.86); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
