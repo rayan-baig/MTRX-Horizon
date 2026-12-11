@@ -1,9 +1,9 @@
 import Foundation
 
-/// Looks for QOR Quasar sound files the person downloaded, so they can be
+/// Looks for Thyonix Labs sound files the person downloaded, so they can be
 /// added with one click: .tlpack files, and web pages with the pack baked in
-/// ("QOR Quasar - My Sounds….html", "qor-quasar….html", the older
-/// "Thyonix Labs - My Sounds….html" and "thyonix-labs….html", or any other
+/// ("Thyonix Labs - My Sounds….html", "thyonix-labs….html", also
+/// "QOR Quasar - My Sounds….html" and "qor-quasar….html", or any other
 /// .html with the `labs-baked-pack` script). Only the folders it is given are
 /// read, never their subfolders.
 public enum LabsFinder {
@@ -15,14 +15,14 @@ public enum LabsFinder {
         public var result: LabsImportResult
     }
 
-    /// How downloaded sound pages start, new name first.
+    /// How downloaded sound pages are named.
     public static let knownPrefixes = ["qor quasar - my sounds", "qor-quasar", "thyonix labs - my sounds", "thyonix-labs"]
 
     static func isHTML(_ lower: String) -> Bool {
         lower.hasSuffix(".html") || lower.hasSuffix(".htm")
     }
 
-    /// A name QOR Quasar (or Thyonix Labs, before the rename) gives its downloads.
+    /// A name a Labs download has.
     public static func isKnownName(_ name: String) -> Bool {
         let lower = name.lowercased()
         if lower.hasPrefix(".") { return false }

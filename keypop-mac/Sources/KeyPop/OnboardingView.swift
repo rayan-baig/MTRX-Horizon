@@ -98,7 +98,7 @@ struct OnboardingView: View {
                 Text("Your memes").font(.headline)
                 Text(count > 0
                      ? "\(count) sound\(count == 1 ? "" : "s") ready. Every key plays one of them."
-                     : "Add your QOR Quasar file or some MP3s. Every key will play one of them.")
+                     : "Add your Thyonix Labs file or some MP3s. Every key will play one of them.")
                     .font(.callout)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

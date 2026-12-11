@@ -3,7 +3,7 @@ import Foundation
 /// "Memes on every key": which of the person's own sounds each typing key
 /// plays. Never random and never a built-in click:
 ///
-/// - A sound that has a key (from the QOR Quasar file, or set in Your
+/// - A sound that has a key (from the Thyonix Labs file, or set in Your
 ///   Sounds) always plays on that key.
 /// - Every other typing key gets one of the sounds, dealt out in turn like
 ///   cards, so each sound gets about the same number of keys and a key

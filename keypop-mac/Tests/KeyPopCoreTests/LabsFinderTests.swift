@@ -27,7 +27,7 @@ final class LabsFinderTests: XCTestCase {
     }
 
     func testFileNames() {
-        // The new name...
+        // "QOR Quasar" names...
         XCTAssertTrue(LabsFinder.isKnownName("QOR Quasar - My Sounds.html"))
         XCTAssertTrue(LabsFinder.isKnownName("QOR Quasar - My Sounds (3).html"))
         XCTAssertTrue(LabsFinder.isKnownName("qor quasar - my sounds copy.HTML"))
@@ -35,7 +35,7 @@ final class LabsFinderTests: XCTestCase {
         XCTAssertTrue(LabsFinder.isKnownName("qor-quasar-my-sounds.htm"))
         XCTAssertFalse(LabsFinder.isKnownName("QOR Quasar - My Sounds.mp3"))
         XCTAssertFalse(LabsFinder.isKnownName("my qor-quasar.html"))
-        // ...and the one from before the rename.
+        // ...and "Thyonix Labs" names.
         XCTAssertTrue(LabsFinder.isKnownName("Thyonix Labs - My Sounds.html"))
         XCTAssertTrue(LabsFinder.isKnownName("Thyonix Labs - My Sounds (2).html"))
         XCTAssertTrue(LabsFinder.isKnownName("thyonix-labs.html"))
@@ -74,9 +74,9 @@ final class LabsFinderTests: XCTestCase {
         XCTAssertEqual(found.result.items.count, 7)
     }
 
-    func testFindsTheNewName() throws {
+    func testFindsTheQorQuasarName() throws {
         let downloads = try folder("Downloads")
-        // A QOR Quasar page: the same pack with the new "app" name.
+        // A "QOR Quasar" page: the same pack with "qor-quasar" as its app.
         let html = String(decoding: try fixture("labs-sample.html"), as: UTF8.self)
             .replacingOccurrences(of: #""app":"thyonix-labs""#, with: #""app":"qor-quasar""#)
         XCTAssertTrue(html.contains(#""app":"qor-quasar""#), "the fixture has an app field to rename")

@@ -66,7 +66,7 @@ struct HomeView: View {
             if soundCount > 0 {
                 Text("\(soundCount) sound\(soundCount == 1 ? "" : "s") ready")
             } else if controller.scanningForLabs {
-                Text("Looking for your QOR Quasar sounds…")
+                Text("Looking for your Thyonix Labs sounds…")
             } else {
                 Text("No sounds yet. Add your memes to hear them when you type.")
                     .fixedSize(horizontal: false, vertical: true)
@@ -112,7 +112,7 @@ struct HomeView: View {
     }
 }
 
-/// "Found your QOR Quasar sounds (17). Add them?"
+/// "Found your Thyonix Labs sounds (17). Add them?"
 struct LabsOfferView: View {
     @ObservedObject var controller: AppController
     let close: () -> Void
@@ -144,12 +144,12 @@ struct LabsOfferView: View {
                 Image(systemName: "sparkles")
                     .font(.system(size: 32))
                     .foregroundColor(.accentColor)
-                Text("Found your QOR Quasar sounds (\(offer.count)). Add them?")
+                Text("Found your Thyonix Labs sounds (\(offer.count)). Add them?")
                     .font(.title2)
                     .bold()
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text("From “\(offer.fileName)”. Each one plays on its key from QOR Quasar, and every other key plays one of them too.")
+            Text("From “\(offer.fileName)”. Each one plays on its key from Thyonix Labs, and every other key plays one of them too.")
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {

@@ -12,7 +12,7 @@ cd "$ROOT"
 
 VERSION="$(tr -d '[:space:]' < VERSION)"
 BUILD_NUMBER="${BUILD_NUMBER:-${GITHUB_RUN_NUMBER:-$(git rev-list --count HEAD 2>/dev/null || echo 1)}}"
-BUNDLE_ID="com.qorquasar.keypop"
+BUNDLE_ID="com.thyonix.keypop"
 DIST="$ROOT/dist"
 APP="$DIST/KeyPop.app"
 DMG="$DIST/KeyPop-$VERSION-mac.dmg"
@@ -73,7 +73,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>Made by QOR Quasar</string>
+    <string>Made by Thyonix Labs</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
 </dict>

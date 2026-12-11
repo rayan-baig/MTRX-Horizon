@@ -49,7 +49,7 @@ public enum JSONValue: Decodable, Equatable {
     }
 }
 
-/// A QOR Quasar pad of the built-in packs (no audio here: just which key
+/// A Thyonix Labs pad of the built-in packs (no audio here: just which key
 /// each pad uses, so imported sounds land on the same keys as in Labs).
 public struct LabsPad: Equatable, Sendable {
     public var id: String
@@ -169,9 +169,9 @@ public struct LabsImportResult: Equatable {
             let s = items.count == 1 ? "sound" : "sounds"
             lines.append("Added \(items.count) \(s) from “\(packName)”.")
             if keyed == items.count {
-                lines.append("Every one is on the same key as in QOR Quasar.")
+                lines.append("Every one is on the same key as in Thyonix Labs.")
             } else if keyed > 0 {
-                lines.append("\(keyed) are on the same keys as in QOR Quasar; the rest play on other keys in Memes on every key mode, or you can give them a key in Your Sounds.")
+                lines.append("\(keyed) are on the same keys as in Thyonix Labs; the rest play on other keys in Memes on every key mode, or you can give them a key in Your Sounds.")
             } else {
                 lines.append("They have no keys of their own yet. In Memes on every key mode they still play on every key, or you can give them keys in Your Sounds.")
             }
@@ -201,9 +201,9 @@ public enum LabsImportError: Error, Equatable {
     public var message: String {
         switch self {
         case .notLabsFile:
-            return "This isn't a QOR Quasar sound file. Choose a .tlpack file or your downloaded “QOR Quasar - My Sounds.html”."
+            return "This isn't a Thyonix Labs sound file. Choose a .tlpack file or your downloaded “Thyonix Labs - My Sounds.html”."
         case .noPackInHTML:
-            return "This web page has no sounds inside. In QOR Quasar, open Sounds and use “Download my copy”, then choose that file."
+            return "This web page has no sounds inside. In Thyonix Labs, open Sounds and use “Download my copy”, then choose that file."
         case .notJSON:
             return "This sound pack is damaged and can't be read."
         case .emptyPack:
@@ -212,12 +212,12 @@ public enum LabsImportError: Error, Equatable {
     }
 }
 
-/// Reads QOR Quasar sound packs: a .tlpack (JSON) or the Labs single-file
+/// Reads Thyonix Labs sound packs: a .tlpack (JSON) or the Labs single-file
 /// HTML with the pack baked into
 /// `<script type="application/json" id="labs-baked-pack">`.
 public enum LabsImporter {
     public static let bakedScriptID = "labs-baked-pack"
-    /// The pack's "app" field: the new name, and the one from before the rename.
+    /// The pack's "app" field: either of these.
     public static let appNames: Set<String> = ["qor-quasar", "thyonix-labs"]
     public static let maxAudioBytes = 12 * 1024 * 1024
     public static let maxPackPads = 30
@@ -302,7 +302,7 @@ public enum LabsImporter {
         }
         var warnings: [String] = []
         if root["version"]?.number != 1 {
-            warnings.append("This pack was made by a newer QOR Quasar; some parts may be missing.")
+            warnings.append("This pack was made by a newer Thyonix Labs; some parts may be missing.")
         }
         let packName = root["name"]?.string.map { String($0.prefix(60)) } ?? "Sound pack"
 

@@ -35,10 +35,10 @@ saves, logs or sends what you type. It only uses each key to pick a sound.
 
 ## 4. Add your memes (one click)
 
-If your **QOR Quasar - My Sounds.html** file is in **Downloads**, **Desktop**
+If your **Thyonix Labs - My Sounds.html** file is in **Downloads**, **Desktop**
 or **Documents**, KeyPop finds it and asks:
 
-> Found your QOR Quasar sounds (17). Add them?
+> Found your Thyonix Labs sounds (17). Add them?
 
 Press the big **Add** button. KeyPop turns on by itself. Now type anywhere:
 every key plays one of your memes. Keys from Labs keep their sound (Q, W, E…),
@@ -63,23 +63,6 @@ it's off.
 behind the notch. Just open KeyPop again (from Applications or Launchpad): the
 KeyPop window always comes back. Until KeyPop is set up it also has an icon
 in the Dock (Settings → **Show KeyPop in the Dock** keeps it there).
-
-## Updating from KeyPop 1.0
-
-Thyonix Labs is now called **QOR Quasar**, and KeyPop got a new name inside
-(`com.qorquasar.keypop`). Your Mac treats it as a new app, so:
-
-1. Drag the new KeyPop into Applications and choose **Replace**.
-2. Allow **Accessibility** and **Input Monitoring** again (step 3 above).
-3. In **System Settings → Privacy & Security → Accessibility** (and **Input
-   Monitoring**), if there is an old **KeyPop** that is switched on but does
-   nothing, select it and press **–** to remove it.
-4. Want KeyPop to start at login? Switch it on again in KeyPop's **Settings**.
-   If **System Settings → General → Login Items** shows KeyPop twice, remove
-   the older one.
-
-Your sounds and settings stay. Both old Thyonix Labs files and new QOR
-Quasar files can be added.
 
 ## Good to know
 

@@ -52,7 +52,7 @@ jobs:
             lipo -archs "$app/Contents/MacOS/KeyPop" | tee archs.txt
             grep -q x86_64 archs.txt && grep -q arm64 archs.txt
             /usr/libexec/PlistBuddy -c "Print :LSUIElement" "$app/Contents/Info.plist" | grep -q true
-            test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Contents/Info.plist")" = "com.qorquasar.keypop"
+            test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Contents/Info.plist")" = "com.thyonix.keypop"
             test "$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$app/Contents/Info.plist")" = "$VERSION"
             test -s "$app/Contents/Resources/KeyPop.icns"
             codesign --verify --deep --strict --verbose=2 "$app"

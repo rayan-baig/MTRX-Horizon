@@ -109,7 +109,7 @@ public enum PlayMode: String, CaseIterable, Codable, Hashable, Sendable {
 
     public var explanation: String {
         switch self {
-        case .memes: return "Every key plays one of your own sounds. Keys from your QOR Quasar file keep theirs; every other key always plays the same one of your memes. No clicks."
+        case .memes: return "Every key plays one of your own sounds. Keys from your Thyonix Labs file keep theirs; every other key always plays the same one of your memes. No clicks."
         case .perKey: return "Keys you gave a sound play it. Other keys play the built-in sound (or stay quiet)."
         case .random: return "Every key plays a random sound from your sounds."
         case .oneSound: return "Every key plays the same sound."

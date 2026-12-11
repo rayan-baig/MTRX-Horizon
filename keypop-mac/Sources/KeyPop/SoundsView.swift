@@ -33,7 +33,7 @@ struct SoundsView: View {
                 .bold()
             Spacer()
             Button("Add Sounds…") { controller.addSoundsPanel() }
-            Button("Import QOR Quasar File…") { controller.importLabsPanel() }
+            Button("Import Thyonix Labs File…") { controller.importLabsPanel() }
         }
         .padding(12)
     }
@@ -47,7 +47,7 @@ struct SoundsView: View {
             Text("No sounds yet")
                 .font(.title3)
                 .bold()
-            Text("Click **Add Sounds…** and choose MP3s, M4As or WAVs (or a whole folder),\nor choose your downloaded “QOR Quasar - My Sounds.html” to get every sound on the same keys.")
+            Text("Click **Add Sounds…** and choose MP3s, M4As or WAVs (or a whole folder),\nor choose your downloaded “Thyonix Labs - My Sounds.html” to get every sound on the same keys.")
                 .multilineTextAlignment(.center)
                 .foregroundColor(.secondary)
             Spacer()
