@@ -1,0 +1,545 @@
+#if os(macOS)
+import AppKit
+import ApplicationServices
+import UniformTypeIdentifiers
+import KeyPopCore
+
+/// The heart of the app: settings, the key monitor, the sounds and the
+/// Accessibility check. Everything here runs on the main thread.
+@MainActor
+final class AppController: ObservableObject {
+    @Published var settings: Settings {
+        didSet { settingsChanged(from: oldValue) }
+    }
+    @Published private(set) var library: SoundLibrary
+    @Published private(set) var trusted: Bool
+    @Published private(set) var failedSoundIDs: Set<String> = []
+    @Published private(set) var loadingSounds = false
+    @Published private(set) var isRecordingShortcut = false
+    @Published private(set) var shortcutProblem: String?
+    @Published var startAtLogin: Bool {
+        didSet { if !syncingLoginItem { applyLoginItem() } }
+    }
+    @Published private(set) var loginItemNeedsApproval = false
+    @Published private(set) var loginItemProblem: String?
+
+    /// Called when the menu bar icon should be redrawn.
+    var onStateChange: (() -> Void)?
+    /// Called when the Accessibility window should be shown.
+    var onNeedsOnboarding: (() -> Void)?
+
+    let engine = SoundEngine()
+    let store: SoundStore
+    private let defaults = UserDefaults.standard
+    private let hotKey = HotKey()
+    private var picker = SoundPicker()
+    private var rng = SystemRandomNumberGenerator()
+    private var globalMonitor: Any?
+    private var localMonitor: Any?
+    private var recorderMonitor: Any?
+    private var accessTicker: Ticker?
+    private var restTicker: Ticker?
+    private var playable: [UserSound] = []
+    private var loadGeneration = 0
+    private var syncingLoginItem = false
+
+    static let accessibilitySettingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
+
+    init() {
+        let store = SoundStore()
+        self.store = store
+        settings = Settings.load(from: UserDefaults.standard)
+        library = store.loadLibrary()
+        trusted = AXIsProcessTrusted()
+        startAtLogin = LoginItem.isEnabled
+        hotKey.onPress = { [weak self] in
+            self?.toggleEnabled()
+        }
+        accessTicker = Ticker { [weak self] in
+            self?.checkAccess()
+        }
+        restTicker = Ticker { [weak self] in
+            self?.stopEngineIfOff()
+        }
+    }
+
+    // MARK: Lifecycle
+
+    func start() {
+        engine.configure(volume: settings.volume, limiter: settings.limiter,
+                         maxVoices: settings.maxVoices, longSounds: settings.longSounds)
+        registerHotKey()
+        syncLoginItem()
+        accessTicker?.start(every: 1.0)
+        reloadUserSounds()
+        if settings.enabled { applyEnabled(sound: true) }
+        if !settings.onboardingSeen || !trusted {
+            onNeedsOnboarding?()
+            if !settings.onboardingSeen { settings.onboardingSeen = true }
+        }
+        onStateChange?()
+    }
+
+    func shutdown() {
+        removeMonitors()
+        hotKey.unregister()
+        accessTicker?.stop()
+        restTicker?.stop()
+        engine.stop()
+    }
+
+    // MARK: On / off
+
+    func toggleEnabled() {
+        settings.enabled.toggle()
+    }
+
+    func setEnabled(_ on: Bool) {
+        if settings.enabled != on { settings.enabled = on }
+    }
+
+    private func applyEnabled(sound: Bool) {
+        restTicker?.stop()
+        if settings.enabled {
+            engine.start()
+            if sound { engine.playChime() }
+            if trusted {
+                installMonitors()
+            } else {
+                onNeedsOnboarding?()
+            }
+        } else {
+            removeMonitors()
+            engine.stopAllVoices()
+            if sound { engine.playOffChime() }
+            // Let the "off" sound finish, then rest the audio hardware.
+            restTicker?.once(after: 1.0)
+        }
+    }
+
+    private func stopEngineIfOff() {
+        if !settings.enabled { engine.stop() }
+    }
+
+    private func settingsChanged(from old: Settings) {
+        settings.save(to: defaults)
+        if old.volume != settings.volume { engine.setVolume(settings.volume) }
+        if old.limiter != settings.limiter { engine.setLimiter(settings.limiter) }
+        if old.maxVoices != settings.maxVoices { engine.setMaxVoices(settings.maxVoices) }
+        if old.longSounds != settings.longSounds { engine.longSounds = settings.longSounds }
+        if old.normalize != settings.normalize { reloadUserSounds() }
+        if old.shortcut != settings.shortcut || old.shortcutEnabled != settings.shortcutEnabled { registerHotKey() }
+        if old.enabled != settings.enabled { applyEnabled(sound: true) }
+        onStateChange?()
+    }
+
+    // MARK: Accessibility
+
+    /// Asks macOS for Accessibility access and opens the right Settings page.
+    func requestAccessibility() {
+        let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
+        trusted = AXIsProcessTrustedWithOptions(options)
+        _ = NSWorkspace.shared.open(AppController.accessibilitySettingsURL)
+    }
+
+    /// Polled every second: notices when access is granted (or taken away),
+    /// so the key monitor starts without a restart.
+    private func checkAccess() {
+        let now = AXIsProcessTrusted()
+        guard now != trusted else { return }
+        trusted = now
+        if now {
+            if settings.enabled { installMonitors() }
+        } else {
+            removeMonitors()
+        }
+        onStateChange?()
+    }
+
+    // MARK: Listening to keys
+
+    private func installMonitors() {
+        removeMonitors()
+        globalMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown]) { [weak self] event in
+            self?.handleKey(event)
+        }
+        // KeyPop's own windows (the global monitor never sees those).
+        localMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { [weak self] event in
+            self?.handleKey(event)
+            return event
+        }
+    }
+
+    private func removeMonitors() {
+        if let m = globalMonitor { NSEvent.removeMonitor(m) }
+        if let m = localMonitor { NSEvent.removeMonitor(m) }
+        globalMonitor = nil
+        localMonitor = nil
+    }
+
+    var isListening: Bool { globalMonitor != nil }
+
+    /// One key press. The key is used only to choose a sound, then forgotten:
+    /// nothing about it is stored, logged or sent.
+    private func handleKey(_ event: NSEvent) {
+        guard settings.enabled, !isRecordingShortcut else { return }
+        if settings.ignoreRepeats && event.isARepeat { return }
+        if !settings.pausedApps.isEmpty,
+           let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+           settings.isPaused(bundleID: front) {
+            return
+        }
+        let key = KeyID.from(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers)
+        let choice = picker.choose(key: key, settings: settings, sounds: playable, using: &rng)
+        engine.play(choice)
+    }
+
+    // MARK: Shortcut
+
+    private func registerHotKey() {
+        hotKey.unregister()
+        shortcutProblem = nil
+        guard settings.shortcutEnabled, !isRecordingShortcut else { return }
+        if !hotKey.register(settings.shortcut) {
+            shortcutProblem = "\(settings.shortcut.displayString) is already used by another app. Pick another shortcut."
+        }
+    }
+
+    func beginRecordingShortcut() {
+        guard !isRecordingShortcut else { return }
+        isRecordingShortcut = true
+        hotKey.unregister()
+        recorderMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { [weak self] event in
+            guard let self = self else { return event }
+            return self.recordShortcut(event) ? nil : event
+        }
+    }
+
+    func cancelRecordingShortcut() {
+        endRecordingShortcut()
+    }
+
+    private func recordShortcut(_ event: NSEvent) -> Bool {
+        if event.keyCode == KeyID.KeyCode.escape {
+            endRecordingShortcut()
+            return true
+        }
+        let shortcut = Shortcut(keyCode: event.keyCode, modifiers: ShortcutModifiers(event.modifierFlags))
+        guard shortcut.isValid else {
+            NSSound.beep() // needs ⌃, ⌥ or ⌘
+            return true
+        }
+        endRecordingShortcut()
+        settings.shortcut = shortcut
+        settings.shortcutEnabled = true
+        return true
+    }
+
+    private func endRecordingShortcut() {
+        if let m = recorderMonitor { NSEvent.removeMonitor(m) }
+        recorderMonitor = nil
+        isRecordingShortcut = false
+        registerHotKey()
+    }
+
+    // MARK: Start at login
+
+    private func applyLoginItem() {
+        loginItemProblem = nil
+        do {
+            try LoginItem.set(startAtLogin)
+        } catch {
+            loginItemProblem = "Couldn't change this: \(error.localizedDescription)"
+        }
+        syncLoginItem()
+    }
+
+    func syncLoginItem() {
+        syncingLoginItem = true
+        startAtLogin = LoginItem.isEnabled || LoginItem.needsApproval
+        loginItemNeedsApproval = LoginItem.needsApproval
+        syncingLoginItem = false
+    }
+
+    // MARK: Pause in apps
+
+    func runningAppChoices() -> [PausedApp] {
+        let mine = Bundle.main.bundleIdentifier
+        var seen = Set<String>()
+        return NSWorkspace.shared.runningApplications.compactMap { app -> PausedApp? in
+            guard app.activationPolicy == .regular, let id = app.bundleIdentifier, id != mine,
+                  !settings.isPaused(bundleID: id), seen.insert(id).inserted else { return nil }
+            return PausedApp(bundleID: id, name: app.localizedName ?? id)
+        }.sorted { $0.name.lowercased() < $1.name.lowercased() }
+    }
+
+    func addPausedApp(_ app: PausedApp) {
+        settings.addPausedApp(app)
+    }
+
+    func removePausedApp(_ bundleID: String) {
+        settings.removePausedApp(bundleID: bundleID)
+    }
+
+    func choosePausedApp() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.application]
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        panel.allowsMultipleSelection = true
+        panel.message = "Choose apps where KeyPop should stay quiet"
+        panel.prompt = "Pause in these apps"
+        NSApp.activate(ignoringOtherApps: true)
+        guard panel.runModal() == .OK else { return }
+        for url in panel.urls {
+            guard let id = Bundle(url: url)?.bundleIdentifier else { continue }
+            let name = FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
+            settings.addPausedApp(PausedApp(bundleID: id, name: name))
+        }
+    }
+
+    // MARK: Your sounds
+
+    private func saveLibrary() {
+        store.save(library)
+        refreshPlayable()
+    }
+
+    private func refreshPlayable() {
+        playable = library.sounds.filter { engine.hasUserSound(id: $0.id) }
+    }
+
+    /// Decodes every sound file on a background queue, then swaps them in.
+    func reloadUserSounds() {
+        loadGeneration += 1
+        let generation = loadGeneration
+        let jobs = library.sounds.map {
+            SoundJob(id: $0.id, url: store.url(for: $0), trimStart: $0.trimStart, trimEnd: $0.trimEnd, gain: $0.gain)
+        }
+        let normalize = settings.normalize
+        loadingSounds = true
+        DispatchQueue.global(qos: .userInitiated).async {
+            var ok: [String: PreparedAudio] = [:]
+            var failed = Set<String>()
+            for job in jobs {
+                if let prepared = AudioDecoding.prepare(job, normalize: normalize) {
+                    ok[job.id] = prepared
+                } else {
+                    failed.insert(job.id)
+                }
+            }
+            let loaded = ok
+            let broken = failed
+            Task { @MainActor in
+                self.finishLoading(generation: generation, loaded: loaded, failed: broken)
+            }
+        }
+    }
+
+    private func finishLoading(generation: Int, loaded: [String: PreparedAudio], failed: Set<String>) {
+        guard generation == loadGeneration else { return }
+        engine.setUserSounds(loaded)
+        failedSoundIDs = failed
+        loadingSounds = false
+        refreshPlayable()
+    }
+
+    /// "Add sounds...": audio files, folders of them, or a Thyonix Labs file.
+    func addSoundsPanel() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = true
+        panel.allowedContentTypes = [.audio] + AppController.labsContentTypes
+        panel.message = "Choose sounds (MP3, M4A, WAV, AIFF, CAF), a folder of sounds, or your Thyonix Labs file"
+        panel.prompt = "Add"
+        NSApp.activate(ignoringOtherApps: true)
+        guard panel.runModal() == .OK else { return }
+        let labsFiles = panel.urls.filter { AppController.isLabsFile($0) }
+        let others = panel.urls.filter { !AppController.isLabsFile($0) }
+        for url in labsFiles { importLabsFile(url) }
+        if !others.isEmpty { addSounds(from: others) }
+    }
+
+    static let labsContentTypes: [UTType] =
+        [.html, .json] + [UTType(filenameExtension: "tlpack", conformingTo: .data)].compactMap { $0 }
+
+    static func isLabsFile(_ url: URL) -> Bool {
+        ["tlpack", "html", "htm", "json"].contains(url.pathExtension.lowercased())
+    }
+
+    func addSounds(from urls: [URL]) {
+        let files = expandAudioFiles(urls)
+        guard !files.isEmpty else {
+            showAlert("No sounds found", "KeyPop can use MP3, M4A, WAV, AIFF and CAF files.")
+            return
+        }
+        var added = 0
+        for url in files.prefix(300) {
+            let name = Labels.fromFilename(url.lastPathComponent, index: library.sounds.count)
+            guard let fileName = try? store.copyIn(url, name: name) else { continue }
+            library.add(UserSound(id: UUID().uuidString, name: name, fileName: fileName))
+            added += 1
+        }
+        saveLibrary()
+        reloadUserSounds()
+        if added == 0 { showAlert("Couldn't add those sounds", "KeyPop couldn't copy them into its Sounds folder.") }
+    }
+
+    private func expandAudioFiles(_ urls: [URL]) -> [URL] {
+        let fm = FileManager.default
+        var out: [URL] = []
+        for url in urls {
+            var isDir: ObjCBool = false
+            guard fm.fileExists(atPath: url.path, isDirectory: &isDir) else { continue }
+            if isDir.boolValue {
+                let items = fm.enumerator(at: url, includingPropertiesForKeys: nil,
+                                          options: [.skipsHiddenFiles, .skipsPackageDescendants])
+                while let item = items?.nextObject() as? URL {
+                    if KeyPopCore.AudioFormat.isAddable(fileExtension: item.pathExtension) { out.append(item) }
+                }
+            } else if KeyPopCore.AudioFormat.isAddable(fileExtension: url.pathExtension) {
+                out.append(url)
+            }
+        }
+        return out.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
+    }
+
+    /// "Import Thyonix Labs file...": a .tlpack or the Labs single-file HTML.
+    func importLabsPanel() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = AppController.labsContentTypes
+        panel.message = "Choose your “Thyonix Labs - My Sounds.html” or a .tlpack file"
+        panel.prompt = "Import"
+        NSApp.activate(ignoringOtherApps: true)
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        importLabsFile(url)
+    }
+
+    func importLabsFile(_ url: URL) {
+        let data: Data
+        do {
+            data = try Data(contentsOf: url, options: .mappedIfSafe)
+        } catch {
+            showAlert("Couldn't open that file", error.localizedDescription)
+            return
+        }
+        let result: LabsImportResult
+        do {
+            result = try LabsImporter.parse(data)
+        } catch let error as LabsImportError {
+            showAlert("That's not a Thyonix Labs sound file", error.message)
+            return
+        } catch {
+            showAlert("Couldn't read that file", error.localizedDescription)
+            return
+        }
+        var imported: [UserSound] = []
+        for item in result.items {
+            guard let fileName = try? store.write(item.audio, name: item.label, ext: item.format.fileExtension) else { continue }
+            imported.append(UserSound(id: UUID().uuidString, name: item.label, fileName: fileName, key: item.key,
+                                      gain: item.gain, trimStart: item.trimStart, trimEnd: item.trimEnd,
+                                      labs: item.origin))
+        }
+        let replaced = library.mergeLabsImport(imported)
+        for old in replaced { store.delete(fileName: old.fileName) }
+        saveLibrary()
+        reloadUserSounds()
+        if !imported.isEmpty && settings.mode == .oneSound { settings.mode = .perKey }
+        showAlert(imported.isEmpty ? "No sounds added" : "Sounds added", result.summary)
+    }
+
+    func rename(_ id: String, to name: String) {
+        if library.rename(id: id, to: name) { saveLibrary() }
+    }
+
+    func assignKey(_ key: KeyID?, to id: String) {
+        library.assign(key: key, to: id)
+        saveLibrary()
+    }
+
+    func removeSound(_ id: String) {
+        guard let sound = library.remove(id: id) else { return }
+        store.delete(fileName: sound.fileName)
+        engine.removeUserSound(id: id)
+        failedSoundIDs.remove(id)
+        settings.forgetUserSound(id: id)
+        saveLibrary()
+    }
+
+    func preview(_ id: String) {
+        engine.start()
+        engine.play(.user(id))
+        scheduleRestIfOff()
+    }
+
+    func preview(pack: BuiltInPack) {
+        engine.start()
+        engine.play(.builtIn(pack, .key(0)))
+        scheduleRestIfOff()
+    }
+
+    private func scheduleRestIfOff() {
+        guard !settings.enabled else { return }
+        restTicker?.once(after: 20)
+    }
+
+    func revealSoundsFolder() {
+        NSWorkspace.shared.activateFileViewerSelecting([store.soundsFolder])
+    }
+
+    func showAlert(_ title: String, _ text: String) {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = text
+        alert.addButton(withTitle: "OK")
+        alert.runModal()
+    }
+}
+
+/// Calls an action from a Timer (a repeating check, or once after a delay).
+final class Ticker: NSObject {
+    private let action: () -> Void
+    private var timer: Timer?
+
+    init(_ action: @escaping () -> Void) {
+        self.action = action
+        super.init()
+    }
+
+    func start(every interval: TimeInterval) {
+        stop()
+        timer = Timer.scheduledTimer(timeInterval: interval, target: self, selector: #selector(fire),
+                                     userInfo: nil, repeats: true)
+    }
+
+    func once(after delay: TimeInterval) {
+        stop()
+        timer = Timer.scheduledTimer(timeInterval: delay, target: self, selector: #selector(fire),
+                                     userInfo: nil, repeats: false)
+    }
+
+    func stop() {
+        timer?.invalidate()
+        timer = nil
+    }
+
+    @objc private func fire() {
+        action()
+    }
+}
+
+extension ShortcutModifiers {
+    init(_ flags: NSEvent.ModifierFlags) {
+        var m: ShortcutModifiers = []
+        if flags.contains(.control) { m.insert(.control) }
+        if flags.contains(.option) { m.insert(.option) }
+        if flags.contains(.shift) { m.insert(.shift) }
+        if flags.contains(.command) { m.insert(.command) }
+        self = m
+    }
+}
+#endif

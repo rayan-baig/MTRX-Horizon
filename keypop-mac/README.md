@@ -1,0 +1,80 @@
+# KeyPop
+
+A tiny Mac menu-bar app by Thyonix Labs. While it's on, every key you press,
+in any app, plays a sound.
+
+**Install it:** see [INSTALL.md](INSTALL.md). Short version:
+
+1. Open the dmg and drag KeyPop to Applications.
+2. Open it, then go to **System Settings → Privacy & Security → Open Anyway**, once.
+3. Allow **Accessibility**.
+4. Click the menu bar keyboard and turn it on.
+5. Add your sounds by choosing your Thyonix Labs file or MP3s.
+
+## What it does
+
+- **Menu bar only.** A keyboard icon: filled when on, outline when off.
+  Turn it on or off from the menu or with **⌃⌥K** (you can change or switch
+  off the shortcut in Settings). A short chime plays when it turns on.
+- **Built-in sounds**, all made in code (no recordings): Soft Thock, Clicky
+  Blue, Typewriter (with a bell on Return), Bubble Pop and Retro 8-bit.
+  Space, Return and Delete have their own sounds.
+- **Your sounds.** Add MP3, M4A, WAV, AIFF or CAF files (or a folder). They
+  are copied into `~/Library/Application Support/KeyPop/Sounds`. In **Your
+  Sounds** you can rename, play, remove, and give each one a key.
+- **Thyonix Labs packs.** Choose a `.tlpack` file or your downloaded
+  "Thyonix Labs - My Sounds.html" and every sound lands on the same key as in
+  Labs. (Keys that use a Labs built-in sound stay in Labs. Browser recordings
+  in WebM/Ogg format can't be played by macOS; upload an MP3 for those in Labs.
+  Volume and trim come across; other Labs effects don't.)
+- **Play modes:**
+  - **Per key**: keys with a sound play it; other keys play the built-in sound, or stay quiet.
+  - **Random**: every key plays a random one of your sounds.
+  - **One sound**: every key plays the same sound.
+  - **Click + memes**: letters click; Space, Return and Delete play a random one of your sounds.
+- **Playback** with AVAudioEngine: every sound is decoded ahead of time, and
+  a pool of voices (6 by default) keeps it quick. Long clips can **stop when
+  another key plays** or **overlap**. Volume slider, loudness normalisation
+  and a limiter.
+- **Stay quiet in these apps**, **Start at login** (off by default), and held
+  keys don't repeat the sound unless you want them to.
+
+## Privacy
+
+KeyPop needs Accessibility access to notice key presses in other apps. It
+uses each key press only to choose which sound to play, then forgets it.
+**It never stores, logs or sends which keys you press**, and it doesn't use
+the internet. Your settings and sound list are kept on your Mac only.
+
+Password fields don't make sounds: while you type in one, macOS turns on
+"secure input" and hides those keys from every app, KeyPop included.
+
+## Building it
+
+You need a Mac with Xcode 15 or newer.
+
+```sh
+cd keypop-mac
+swift test                 # tests for KeyPopCore (they also run on Linux)
+./scripts/make-app.sh      # dist/KeyPop.app and dist/KeyPop-<version>-mac.dmg
+dist/KeyPop.app/Contents/MacOS/KeyPop --self-test   # checks decoding on this Mac
+```
+
+`make-app.sh` builds one universal binary (Apple Silicon and Intel), draws
+the icon, writes the Info.plist (menu-bar only, `com.thyonix.keypop`),
+ad-hoc signs the app and makes a drag-to-Applications dmg. The version is in
+[VERSION](VERSION). The GitHub workflow `.github/workflows/keypop-mac.yml`
+does the same on a Mac runner, checks the result and uploads the dmg as the
+`keypop-mac-dmg` artifact.
+
+### Layout
+
+- `Sources/KeyPopCore`: the logic with no AppKit or AVFoundation: Thyonix Labs
+  pack and HTML reading, key-to-sound choices for each mode, voice
+  allocation, settings, sound synthesis and sample maths.
+- `Sources/KeyPop`: the app (menu bar, key monitor, audio engine, windows).
+- `Tests/KeyPopCoreTests`: XCTest. The fixtures are synthetic packs written
+  by Thyonix Labs' own pack code (`scripts/make-test-fixtures.mjs`), with
+  generated tones only.
+
+Made by Thyonix Labs.
