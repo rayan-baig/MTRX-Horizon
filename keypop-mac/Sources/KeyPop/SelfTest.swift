@@ -71,7 +71,7 @@ enum SelfTest {
 
         // 4. Settings survive a save and load through UserDefaults, and 1.0
         //    settings move to "Memes on every key" once.
-        if let suite = UserDefaults(suiteName: "com.thyonix.keypop.selftest") {
+        if let suite = UserDefaults(suiteName: "com.qorquasar.keypop.selftest") {
             var s = Settings()
             s.mode = .clickAndMemes
             s.volume = 0.3
@@ -82,7 +82,7 @@ enum SelfTest {
             let migrated = Settings.load(from: suite)
             check(migrated.mode == .memes && migrated.enabled && migrated.volume == 0.5,
                   "1.0 settings switch to Memes on every key")
-            suite.removePersistentDomain(forName: "com.thyonix.keypop.selftest")
+            suite.removePersistentDomain(forName: "com.qorquasar.keypop.selftest")
         }
 
         // 5. Memes on every key, with a synthetic Labs file found in a folder.
@@ -92,8 +92,8 @@ enum SelfTest {
         return failures == 0 ? 0 : 1
     }
 
-    /// A synthetic Thyonix Labs pack (generated tones only) baked into a
-    /// "Thyonix Labs - My Sounds.html", found by the folder scan, imported and
+    /// A synthetic QOR Quasar pack (generated tones only) baked into a
+    /// "QOR Quasar - My Sounds.html", found by the folder scan, imported and
     /// mapped onto every typing key.
     private static func memesSelfTest(dir: URL, wav: Data, check: (Bool, String) -> Void) {
         let keys = ["q", "w", "e", "r"]
@@ -103,7 +103,7 @@ enum SelfTest {
             ["packId": "mine", "padId": $0["id"] as? String ?? "", "mime": "audio/wav", "data": wav.base64EncodedString()]
         }
         let pack: [String: Any] = [
-            "app": "thyonix-labs", "kind": "tlpack", "version": 1, "name": "Self-test memes", "defaultPackId": "mine",
+            "app": "qor-quasar", "kind": "tlpack", "version": 1, "name": "Self-test memes", "defaultPackId": "mine",
             "packs": [["id": "mine", "name": "Mine", "pads": pads]],
             "sounds": sounds,
         ]
@@ -115,16 +115,16 @@ enum SelfTest {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let jsonText = String(decoding: json, as: UTF8.self).replacingOccurrences(of: "<", with: "\\u003c")
         let html = "<!doctype html><html><head><meta charset=\"utf-8\">\n    <script type=\"application/json\" id=\"labs-baked-pack\">\(jsonText)</script></head><body></body></html>"
-        try? Data(html.utf8).write(to: folder.appendingPathComponent("Thyonix Labs - My Sounds (1).html"))
-        try? Data("<!doctype html><html><body>notes</body></html>".utf8).write(to: folder.appendingPathComponent("thyonix-labs-notes.html"))
-        try? Data(html.utf8).write(to: folder.appendingPathComponent("song.html"))
+        try? Data(html.utf8).write(to: folder.appendingPathComponent("QOR Quasar - My Sounds (1).html"))
+        try? Data("<!doctype html><html><body>notes</body></html>".utf8).write(to: folder.appendingPathComponent("qor-quasar-notes.html"))
+        try? Data("<!doctype html><html><body>homework</body></html>".utf8).write(to: folder.appendingPathComponent("homework.html"))
 
         guard let found = LabsFinder.findNew(in: [folder], imported: []) else {
-            check(false, "the folder scan finds the Thyonix Labs file")
+            check(false, "the folder scan finds the QOR Quasar file")
             return
         }
-        check(found.url.lastPathComponent == "Thyonix Labs - My Sounds (1).html" && found.result.items.count == 5,
-              "the folder scan finds the Thyonix Labs file (\(found.result.items.count) sounds)")
+        check(found.url.lastPathComponent == "QOR Quasar - My Sounds (1).html" && found.result.items.count == 5,
+              "the folder scan finds the QOR Quasar file (\(found.result.items.count) sounds)")
         let origins = Set(found.result.items.map { $0.origin })
         check(LabsFinder.findNew(in: [folder], imported: origins) == nil, "sounds already added are not offered again")
 

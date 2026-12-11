@@ -1,9 +1,11 @@
 import Foundation
 
-/// Looks for Thyonix Labs files the person downloaded, so they can be added
-/// with one click: "Thyonix Labs - My Sounds….html", "thyonix-labs….html"
-/// (with the pack baked in) and .tlpack files. Only the folders it is given
-/// are read, never their subfolders.
+/// Looks for QOR Quasar sound files the person downloaded, so they can be
+/// added with one click: .tlpack files, and web pages with the pack baked in
+/// ("QOR Quasar - My Sounds….html", "qor-quasar….html", the older
+/// "Thyonix Labs - My Sounds….html" and "thyonix-labs….html", or any other
+/// .html with the `labs-baked-pack` script). Only the folders it is given are
+/// read, never their subfolders.
 public enum LabsFinder {
     /// Bigger files are not Labs packs (a pack holds at most 30 sounds of 12 MB).
     public static let maxFileBytes = 500 * 1024 * 1024
@@ -13,15 +15,30 @@ public enum LabsFinder {
         public var result: LabsImportResult
     }
 
-    /// Whether a file name looks like a Labs download.
-    public static func isCandidateName(_ name: String) -> Bool {
-        let lower = name.lowercased()
-        if lower.hasSuffix(".tlpack") { return !lower.hasPrefix(".") }
-        guard lower.hasSuffix(".html") || lower.hasSuffix(".htm") else { return false }
-        return lower.hasPrefix("thyonix labs - my sounds") || lower.hasPrefix("thyonix-labs")
+    /// How downloaded sound pages start, new name first.
+    public static let knownPrefixes = ["qor quasar - my sounds", "qor-quasar", "thyonix labs - my sounds", "thyonix-labs"]
+
+    static func isHTML(_ lower: String) -> Bool {
+        lower.hasSuffix(".html") || lower.hasSuffix(".htm")
     }
 
-    /// Files in these folders (not in subfolders) with a Labs-like name, newest first.
+    /// A name QOR Quasar (or Thyonix Labs, before the rename) gives its downloads.
+    public static func isKnownName(_ name: String) -> Bool {
+        let lower = name.lowercased()
+        if lower.hasPrefix(".") { return false }
+        if lower.hasSuffix(".tlpack") { return true }
+        return isHTML(lower) && knownPrefixes.contains { lower.hasPrefix($0) }
+    }
+
+    /// Files worth opening: .tlpack files and web pages (a page only counts
+    /// if the `labs-baked-pack` script is inside).
+    public static func isCandidateName(_ name: String) -> Bool {
+        let lower = name.lowercased()
+        return !lower.hasPrefix(".") && (lower.hasSuffix(".tlpack") || isHTML(lower))
+    }
+
+    /// .tlpack and .html files in these folders (not in subfolders): the
+    /// known download names first, then the rest, each newest first.
     public static func candidates(in folders: [URL], fileManager: FileManager = .default) -> [URL] {
         let keys: [URLResourceKey] = [.isRegularFileKey, .contentModificationDateKey, .fileSizeKey]
         var found: [(url: URL, date: Date)] = []
@@ -35,7 +52,11 @@ public enum LabsFinder {
                 found.append((url, values?.contentModificationDate ?? .distantPast))
             }
         }
-        found.sort { a, b in a.date != b.date ? a.date > b.date : a.url.path < b.url.path }
+        found.sort { a, b in
+            let ka = isKnownName(a.url.lastPathComponent), kb = isKnownName(b.url.lastPathComponent)
+            if ka != kb { return ka }
+            return a.date != b.date ? a.date > b.date : a.url.path < b.url.path
+        }
         return found.map { $0.url }
     }
 

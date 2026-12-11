@@ -66,7 +66,7 @@ public struct KeyID: RawRepresentable, Hashable, Codable, Comparable, Sendable {
         return KeyID("code-\(keyCode)")
     }
 
-    /// The key a Thyonix Labs pad uses ("q", or " " for the space bar).
+    /// The key a QOR Quasar pad uses ("q", or " " for the space bar).
     public static func fromLabs(_ key: String) -> KeyID? {
         guard key.utf16.count == 1 else { return nil }
         if key == " " { return .space }

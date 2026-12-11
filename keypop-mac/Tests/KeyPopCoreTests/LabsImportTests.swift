@@ -1,7 +1,7 @@
 import XCTest
 @testable import KeyPopCore
 
-/// Fixtures were written by Thyonix Labs' own makeTlpack/bakeHtml
+/// Fixtures were written by QOR Quasar's own makeTlpack/bakeHtml
 /// (scripts/make-test-fixtures.mjs) with generated audio only.
 func fixture(_ name: String) throws -> Data {
     let url = URL(fileURLWithPath: #filePath)
@@ -84,6 +84,25 @@ final class LabsImportTests: XCTestCase {
         }
         XCTAssertThrowsError(try LabsImporter.parse(Data("{not json".utf8))) { error in
             XCTAssertEqual(error as? LabsImportError, .notJSON)
+        }
+    }
+
+    func testBothAppNamesAreAccepted() throws {
+        let tlpack = String(decoding: try fixture("labs-sample.tlpack"), as: UTF8.self)
+        XCTAssertTrue(tlpack.contains(#""app":"thyonix-labs""#))
+        // The old name (before the rename to QOR Quasar)...
+        checkSamplePack(try LabsImporter.parse(Data(tlpack.utf8)))
+        // ...and the new one, as a .tlpack and baked into a page.
+        let renamed = tlpack.replacingOccurrences(of: #""app":"thyonix-labs""#, with: #""app":"qor-quasar""#)
+        checkSamplePack(try LabsImporter.parse(Data(renamed.utf8)))
+        let html = String(decoding: try fixture("labs-sample.html"), as: UTF8.self)
+            .replacingOccurrences(of: #""app":"thyonix-labs""#, with: #""app":"qor-quasar""#)
+        XCTAssertTrue(html.contains(#""app":"qor-quasar""#))
+        checkSamplePack(try LabsImporter.parse(Data(html.utf8)))
+        // Other apps are not packs.
+        let other = tlpack.replacingOccurrences(of: #""app":"thyonix-labs""#, with: #""app":"qor-quasar-x""#)
+        XCTAssertThrowsError(try LabsImporter.parse(Data(other.utf8))) { error in
+            XCTAssertEqual(error as? LabsImportError, .notLabsFile)
         }
     }
 

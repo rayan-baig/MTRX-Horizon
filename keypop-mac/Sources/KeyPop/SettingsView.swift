@@ -224,7 +224,7 @@ private struct AboutSection: View {
     var body: some View {
         Section("About") {
             Text("KeyPop \(AppInfo.version)")
-            Text("Made by Thyonix Labs")
+            Text("Made by QOR Quasar")
                 .foregroundColor(.secondary)
             Text("KeyPop never stores, logs or sends what you type. Every built-in sound is made in code.")
                 .font(.callout)

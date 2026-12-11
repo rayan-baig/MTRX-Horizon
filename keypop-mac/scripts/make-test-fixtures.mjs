@@ -1,5 +1,5 @@
 // Regenerates the synthetic test fixtures in Tests/KeyPopCoreTests/Fixtures
-// with Thyonix Labs' own pack code, so KeyPop's parser is tested against
+// with QOR Quasar's own pack code (made when it was called Thyonix Labs), so KeyPop's parser is tested against
 // exactly what Labs writes. All audio here is generated (sine tones and fake
 // headers); no real recordings are used.
 //

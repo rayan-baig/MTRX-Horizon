@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where an imported sound came from in a Thyonix Labs pack.
+/// Where an imported sound came from in a QOR Quasar pack.
 public struct LabsOrigin: Codable, Hashable, Sendable {
     public var packId: String
     public var padId: String
@@ -174,7 +174,7 @@ public enum FileNames {
     }
 }
 
-/// Friendly names for sounds, matching Thyonix Labs' labelFromFilename.
+/// Friendly names for sounds, matching QOR Quasar's labelFromFilename.
 public enum Labels {
     /// "door-knock_Xk3Pq9a.mp3" → "Door Knock".
     public static func fromFilename(_ file: String, index: Int = 0) -> String {

@@ -1,6 +1,6 @@
 # KeyPop
 
-A tiny Mac app by Thyonix Labs. While it's on, every key you press, in any
+A tiny Mac app by QOR Quasar. While it's on, every key you press, in any
 app, plays one of **your memes**.
 
 **Install it:** see [INSTALL.md](INSTALL.md). Short version:
@@ -8,8 +8,8 @@ app, plays one of **your memes**.
 1. Open the dmg and drag KeyPop to Applications.
 2. Open it, then go to **System Settings → Privacy & Security → Open Anyway**, once.
 3. Allow **Accessibility** and **Input Monitoring** (the welcome window ticks each one off).
-4. KeyPop finds your downloaded Thyonix Labs file and asks
-   "Found your Thyonix Labs sounds (17). Add them?" Press **Add**.
+4. KeyPop finds your downloaded QOR Quasar file and asks
+   "Found your QOR Quasar sounds (17). Add them?" Press **Add**.
 5. Type anywhere. Every key plays a meme.
 
 ## What it does
@@ -21,10 +21,12 @@ app, plays one of **your memes**.
   fairly between them. No sounds yet? Keys stay quiet and the menu says
   **Add your memes…**.
 - **One-click Labs import.** KeyPop looks in Downloads, Desktop and Documents
-  (not in folders inside them) for "Thyonix Labs - My Sounds….html",
-  "thyonix-labs….html" or `.tlpack` files and offers to add them. It looks by
-  itself once per launch, only while you have no sounds; **Find My Thyonix
-  Labs Sounds…** in the menu looks again. Your Mac may ask once whether
+  (not in folders inside them) for "QOR Quasar - My Sounds….html",
+  "qor-quasar….html" (or the older "Thyonix Labs - My Sounds….html" and
+  "thyonix-labs….html"), any other web page with the sounds baked in, or
+  `.tlpack` files, and offers to add them. It looks by
+  itself once per launch, only while you have no sounds; **Find My QOR
+  Quasar Sounds…** in the menu looks again. Your Mac may ask once whether
   KeyPop may look in those folders.
 - **The KeyPop window** opens every time you open KeyPop: an On/Off switch,
   how many sounds you have, **Add your memes…**, Settings and Quit. The menu
@@ -41,8 +43,8 @@ app, plays one of **your memes**.
 - **Your sounds.** Add MP3, M4A, WAV, AIFF or CAF files (or a folder). They
   are copied into `~/Library/Application Support/KeyPop/Sounds`. In **Your
   Sounds** you can rename, play, remove, and give each one a key.
-- **Thyonix Labs packs.** Choose a `.tlpack` file or your downloaded
-  "Thyonix Labs - My Sounds.html" and every sound lands on the same key as in
+- **QOR Quasar packs.** Choose a `.tlpack` file or your downloaded
+  "QOR Quasar - My Sounds.html" and every sound lands on the same key as in
   Labs. (Keys that use a Labs built-in sound stay in Labs. Browser recordings
   in WebM/Ogg format can't be played by macOS; upload an MP3 for those in Labs.
   Volume and trim come across; other Labs effects don't.)
@@ -81,7 +83,7 @@ dist/KeyPop.app/Contents/MacOS/KeyPop --self-test   # decoding, Labs file scan, 
 ```
 
 `make-app.sh` builds one universal binary (Apple Silicon and Intel), draws
-the icon, writes the Info.plist (menu-bar only, `com.thyonix.keypop`),
+the icon, writes the Info.plist (menu-bar only, `com.qorquasar.keypop`),
 ad-hoc signs the app and makes a drag-to-Applications dmg. The version is in
 [VERSION](VERSION). The GitHub workflow `.github/workflows/keypop-mac.yml`
 does the same on a Mac runner, checks the result and uploads the dmg as the
@@ -89,13 +91,13 @@ does the same on a Mac runner, checks the result and uploads the dmg as the
 
 ### Layout
 
-- `Sources/KeyPopCore`: the logic with no AppKit or AVFoundation: Thyonix Labs
+- `Sources/KeyPopCore`: the logic with no AppKit or AVFoundation: QOR Quasar
   pack and HTML reading, finding Labs files, the meme map, key-to-sound
   choices for each mode, voice
   allocation, settings, sound synthesis and sample maths.
 - `Sources/KeyPop`: the app (menu bar, key monitor, audio engine, windows).
 - `Tests/KeyPopCoreTests`: XCTest. The fixtures are synthetic packs written
-  by Thyonix Labs' own pack code (`scripts/make-test-fixtures.mjs`), with
+  by QOR Quasar's own pack code (`scripts/make-test-fixtures.mjs`), with
   generated tones only.
 
-Made by Thyonix Labs.
+Made by QOR Quasar.

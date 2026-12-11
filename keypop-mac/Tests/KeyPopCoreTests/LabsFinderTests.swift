@@ -27,35 +27,72 @@ final class LabsFinderTests: XCTestCase {
     }
 
     func testFileNames() {
+        // The new name...
+        XCTAssertTrue(LabsFinder.isKnownName("QOR Quasar - My Sounds.html"))
+        XCTAssertTrue(LabsFinder.isKnownName("QOR Quasar - My Sounds (3).html"))
+        XCTAssertTrue(LabsFinder.isKnownName("qor quasar - my sounds copy.HTML"))
+        XCTAssertTrue(LabsFinder.isKnownName("qor-quasar.html"))
+        XCTAssertTrue(LabsFinder.isKnownName("qor-quasar-my-sounds.htm"))
+        XCTAssertFalse(LabsFinder.isKnownName("QOR Quasar - My Sounds.mp3"))
+        XCTAssertFalse(LabsFinder.isKnownName("my qor-quasar.html"))
+        // ...and the one from before the rename.
+        XCTAssertTrue(LabsFinder.isKnownName("Thyonix Labs - My Sounds.html"))
+        XCTAssertTrue(LabsFinder.isKnownName("Thyonix Labs - My Sounds (2).html"))
+        XCTAssertTrue(LabsFinder.isKnownName("thyonix-labs.html"))
+        XCTAssertTrue(LabsFinder.isKnownName("thyonix-labs-my-sounds.html"))
+        XCTAssertFalse(LabsFinder.isKnownName("my thyonix-labs.html"))
+        XCTAssertTrue(LabsFinder.isKnownName("party.tlpack"))
+        XCTAssertFalse(LabsFinder.isKnownName("homework.html"))
+        XCTAssertFalse(LabsFinder.isKnownName("tlpack.txt"))
+        // Any web page is worth opening: it counts only with the pack baked in.
+        XCTAssertTrue(LabsFinder.isCandidateName("homework.html"))
+        XCTAssertTrue(LabsFinder.isCandidateName("QOR Quasar - My Sounds.html"))
         XCTAssertTrue(LabsFinder.isCandidateName("Thyonix Labs - My Sounds.html"))
-        XCTAssertTrue(LabsFinder.isCandidateName("Thyonix Labs - My Sounds (2).html"))
-        XCTAssertTrue(LabsFinder.isCandidateName("thyonix labs - my sounds copy.HTML"))
-        XCTAssertTrue(LabsFinder.isCandidateName("thyonix-labs.html"))
-        XCTAssertTrue(LabsFinder.isCandidateName("thyonix-labs-my-sounds.html"))
         XCTAssertTrue(LabsFinder.isCandidateName("party.tlpack"))
-        XCTAssertFalse(LabsFinder.isCandidateName("Thyonix Labs - My Sounds.mp3"))
-        XCTAssertFalse(LabsFinder.isCandidateName("homework.html"))
-        XCTAssertFalse(LabsFinder.isCandidateName("my thyonix-labs.html"))
-        XCTAssertFalse(LabsFinder.isCandidateName("tlpack.txt"))
+        XCTAssertFalse(LabsFinder.isCandidateName("song.mp3"))
+        XCTAssertFalse(LabsFinder.isCandidateName(".hidden.html"))
     }
 
-    func testFindsTheNewestLabsFileInTheFolders() throws {
+    func testFindsLabsFilesInTheFolders() throws {
         let downloads = try folder("Downloads")
         let desktop = try folder("Desktop")
         let documents = try folder("Documents")
         let html = try fixture("labs-sample.html")
         _ = try write(html, "Thyonix Labs - My Sounds.html", in: downloads, age: 3600)
         let newer = try write(try fixture("labs-sample.tlpack"), "my-pack.tlpack", in: desktop, age: 60)
-        _ = try write(try fixture("plain-page.html"), "thyonix-labs-notes.html", in: documents)  // newest, no sounds
-        _ = try write(html, "homework.html", in: documents)                                      // wrong name
+        _ = try write(try fixture("plain-page.html"), "qor-quasar-notes.html", in: documents)  // newest known name, no sounds
+        _ = try write(Data("hello".utf8), "notes.txt", in: documents)                          // not a candidate
+        _ = try write(try fixture("plain-page.html"), "homework.html", in: documents, age: 10) // a page, no sounds
 
         let candidates = LabsFinder.candidates(in: [downloads, desktop, documents])
         XCTAssertEqual(candidates.map { $0.lastPathComponent },
-                       ["thyonix-labs-notes.html", "my-pack.tlpack", "Thyonix Labs - My Sounds.html"])
+                       ["qor-quasar-notes.html", "my-pack.tlpack", "Thyonix Labs - My Sounds.html", "homework.html"],
+                       "known names first, newest first")
 
         let found = try XCTUnwrap(LabsFinder.findNew(in: [downloads, desktop, documents], imported: []))
         XCTAssertEqual(found.url.lastPathComponent, newer.lastPathComponent)
         XCTAssertEqual(found.result.items.count, 7)
+    }
+
+    func testFindsTheNewName() throws {
+        let downloads = try folder("Downloads")
+        // A QOR Quasar page: the same pack with the new "app" name.
+        let html = String(decoding: try fixture("labs-sample.html"), as: UTF8.self)
+            .replacingOccurrences(of: #""app":"thyonix-labs""#, with: #""app":"qor-quasar""#)
+        XCTAssertTrue(html.contains(#""app":"qor-quasar""#), "the fixture has an app field to rename")
+        _ = try write(Data(html.utf8), "QOR Quasar - My Sounds (1).html", in: downloads)
+        let found = try XCTUnwrap(LabsFinder.findNew(in: [downloads], imported: []))
+        XCTAssertEqual(found.url.lastPathComponent, "QOR Quasar - My Sounds (1).html")
+        XCTAssertEqual(found.result.items.count, 7)
+    }
+
+    func testFindsAnyPageWithThePackInside() throws {
+        let downloads = try folder("Downloads")
+        _ = try write(try fixture("plain-page.html"), "homework.html", in: downloads)
+        XCTAssertNil(LabsFinder.findNew(in: [downloads], imported: []), "a page without the pack")
+        _ = try write(try fixture("labs-sample.html"), "my sounds backup.html", in: downloads, age: 60)
+        let found = try XCTUnwrap(LabsFinder.findNew(in: [downloads], imported: []))
+        XCTAssertEqual(found.url.lastPathComponent, "my sounds backup.html")
     }
 
     func testNotInSubfolders() throws {
