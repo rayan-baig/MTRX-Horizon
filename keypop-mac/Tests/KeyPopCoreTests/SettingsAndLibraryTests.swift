@@ -11,7 +11,9 @@ final class SettingsTests: XCTestCase {
     func testDefaults() {
         let s = Settings()
         XCTAssertFalse(s.enabled)
-        XCTAssertEqual(s.mode, .perKey)
+        XCTAssertEqual(s.mode, .memes, "Memes on every key is the default")
+        XCTAssertEqual(s.dockIcon, .untilSetUp)
+        XCTAssertEqual(s.schema, Settings.currentSchema)
         XCTAssertEqual(s.maxVoices, 6)
         XCTAssertTrue(s.ignoreRepeats)
         XCTAssertEqual(s.longSounds, .stopWhenAnotherPlays)
@@ -46,12 +48,52 @@ final class SettingsTests: XCTestCase {
         store.set(Data(json.utf8), forKey: Settings.storageKey)
         let s = Settings.load(from: store)
         XCTAssertTrue(s.enabled, "good values survive")
-        XCTAssertEqual(s.mode, .perKey, "an unknown mode falls back")
+        XCTAssertEqual(s.mode, .memes, "an unknown mode falls back (and 1.0 settings move to memes)")
         XCTAssertEqual(s.maxVoices, 16)
         XCTAssertEqual(s.volume, 1)
         XCTAssertEqual(s.oneSound, .builtIn(.softThock))
         XCTAssertEqual(s.shortcut, Shortcut.defaultToggle, "a shortcut without ⌃⌥⌘ is not allowed")
         XCTAssertEqual(s.pausedApps.count, 1)
+    }
+
+    func testSettingsFrom10SwitchToMemesOnce() throws {
+        let store = MemoryStore()
+        // What KeyPop 1.0 saved: no "schema", a built-in mode.
+        let old = #"{"enabled":true,"mode":"click-memes","builtInPack":"typewriter","volume":0.4,"onboardingSeen":true}"#
+        store.set(Data(old.utf8), forKey: Settings.storageKey)
+        var s = Settings.load(from: store)
+        XCTAssertEqual(s.mode, .memes)
+        XCTAssertEqual(s.schema, Settings.currentSchema)
+        XCTAssertTrue(s.enabled, "everything else is kept")
+        XCTAssertEqual(s.builtInPack, .typewriter)
+        XCTAssertEqual(s.volume, 0.4)
+        XCTAssertTrue(s.onboardingSeen)
+
+        // Picking a built-in mode afterwards sticks: the switch happens only once.
+        s.mode = .perKey
+        s.save(to: store)
+        XCTAssertEqual(Settings.load(from: store).mode, .perKey)
+        let saved = try XCTUnwrap(store.data(forKey: Settings.storageKey))
+        XCTAssertTrue(String(decoding: saved, as: UTF8.self).contains("\"schema\":2"))
+    }
+
+    func testDockIconChoice() {
+        XCTAssertTrue(DockIconChoice.untilSetUp.isVisible(setUp: false))
+        XCTAssertFalse(DockIconChoice.untilSetUp.isVisible(setUp: true))
+        XCTAssertTrue(DockIconChoice.show.isVisible(setUp: true))
+        XCTAssertFalse(DockIconChoice.hide.isVisible(setUp: false))
+        let store = MemoryStore()
+        var s = Settings()
+        s.dockIcon = .hide
+        s.save(to: store)
+        XCTAssertEqual(Settings.load(from: store).dockIcon, .hide)
+    }
+
+    func testOnlyMemesModeSkipsBuiltInSounds() {
+        XCTAssertFalse(PlayMode.memes.usesBuiltInSounds)
+        XCTAssertTrue(PlayMode.allCases.filter { $0 != .memes }.allSatisfy { $0.usesBuiltInSounds })
+        XCTAssertEqual(PlayMode.allCases.first, .memes, "listed first in menus")
+        XCTAssertEqual(PlayMode.memes.displayName, "Memes on every key")
     }
 
     func testGarbageGivesDefaults() {

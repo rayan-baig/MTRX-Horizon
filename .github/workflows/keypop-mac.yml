@@ -70,7 +70,7 @@ jobs:
           ditto "$MNT/KeyPop.app" "$RUNNER_TEMP/KeyPop.app"
           hdiutil detach "$MNT"
 
-      - name: Self-test (audio decoding, buffers, Labs import, on macOS frameworks)
+      - name: Self-test (audio decoding, buffers, Labs import and folder scan, meme map, on macOS frameworks)
         run: '"$RUNNER_TEMP/KeyPop.app/Contents/MacOS/KeyPop" --self-test'
 
       - name: Launch for 5 seconds (must not crash)

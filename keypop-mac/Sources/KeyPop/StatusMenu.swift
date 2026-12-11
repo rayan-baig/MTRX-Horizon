@@ -30,8 +30,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
                             accessibilityDescription: on ? "KeyPop is on" : "KeyPop is off")
         image?.isTemplate = true
         statusItem.button?.image = image
-        if on && !controller.trusted {
-            statusItem.button?.toolTip = "KeyPop is on, but needs Accessibility access"
+        if on && !controller.hasAllAccess {
+            statusItem.button?.toolTip = "KeyPop is on, but needs your permission to hear keys"
         } else {
             statusItem.button?.toolTip = on ? "KeyPop is on" : "KeyPop is off"
         }
@@ -42,6 +42,17 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.removeAllItems()
         let s = controller.settings
 
+        if controller.needsMemes {
+            // Memes mode with nothing to play yet: the first thing to do.
+            let title = "Add your memes…"
+            let add = item(title, #selector(addMemes(_:)))
+            add.attributedTitle = NSAttributedString(
+                string: title, attributes: [.font: NSFont.boldSystemFont(ofSize: NSFont.systemFontSize)])
+            add.image = NSImage(systemSymbolName: "plus.circle.fill", accessibilityDescription: nil)
+            menu.addItem(add)
+            menu.addItem(.separator())
+        }
+
         let header = NSMenuItem(title: s.enabled ? "KeyPop is On" : "KeyPop is Off", action: nil, keyEquivalent: "")
         header.isEnabled = false
         menu.addItem(header)
@@ -50,8 +61,9 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         if s.shortcutEnabled { toggleTitle += "   \(s.shortcut.displayString)" }
         menu.addItem(item(toggleTitle, #selector(toggle(_:))))
 
-        if !controller.trusted {
-            let warn = item("Allow Accessibility access…", #selector(showOnboarding(_:)))
+        if !controller.hasAllAccess {
+            let warn = item(controller.trusted ? "Allow Input Monitoring…" : "Allow Accessibility access…",
+                            #selector(showOnboarding(_:)))
             warn.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: "Needs access")
             menu.addItem(warn)
         }
@@ -61,6 +73,12 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         let modeItem = NSMenuItem(title: "Mode: \(s.mode.displayName)", action: nil, keyEquivalent: "")
         let modeMenu = NSMenu()
         for mode in PlayMode.allCases {
+            if mode == .perKey {
+                modeMenu.addItem(.separator())
+                let label = NSMenuItem(title: "With built-in clicks", action: nil, keyEquivalent: "")
+                label.isEnabled = false
+                modeMenu.addItem(label)
+            }
             let m = item(mode.displayName, #selector(chooseMode(_:)))
             m.representedObject = mode.rawValue
             m.state = mode == s.mode ? .on : .off
@@ -70,16 +88,9 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         modeItem.submenu = modeMenu
         menu.addItem(modeItem)
 
-        let packItem = NSMenuItem(title: "Built-in sound: \(s.builtInPack.displayName)", action: nil, keyEquivalent: "")
-        let packMenu = NSMenu()
-        for pack in BuiltInPack.allCases {
-            let p = item(pack.displayName, #selector(choosePack(_:)))
-            p.representedObject = pack.rawValue
-            p.state = pack == s.builtInPack ? .on : .off
-            packMenu.addItem(p)
+        if s.mode.usesBuiltInSounds {
+            addPackMenu(to: menu, current: s.builtInPack)
         }
-        packItem.submenu = packMenu
-        menu.addItem(packItem)
 
         let volumeLabel = NSMenuItem(title: "Volume", action: nil, keyEquivalent: "")
         volumeLabel.isEnabled = false
@@ -88,14 +99,29 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
         menu.addItem(item("Add Sounds…", #selector(addSounds(_:))))
+        menu.addItem(item("Find My Thyonix Labs Sounds…", #selector(findLabs(_:))))
         menu.addItem(item("Import Thyonix Labs File…", #selector(importLabs(_:))))
         let count = controller.library.sounds.count
         menu.addItem(item(count > 0 ? "Your Sounds (\(count))…" : "Your Sounds…", #selector(showSounds(_:))))
 
         menu.addItem(.separator())
+        menu.addItem(item("Open KeyPop Window", #selector(showHome(_:))))
         menu.addItem(item("Settings…", #selector(showSettings(_:)), key: ","))
         menu.addItem(item("About KeyPop", #selector(showAbout(_:))))
         menu.addItem(item("Quit KeyPop", #selector(quit(_:)), key: "q"))
+    }
+
+    private func addPackMenu(to menu: NSMenu, current: BuiltInPack) {
+        let packItem = NSMenuItem(title: "Built-in sound: \(current.displayName)", action: nil, keyEquivalent: "")
+        let packMenu = NSMenu()
+        for pack in BuiltInPack.allCases {
+            let p = item(pack.displayName, #selector(choosePack(_:)))
+            p.representedObject = pack.rawValue
+            p.state = pack == current ? .on : .off
+            packMenu.addItem(p)
+        }
+        packItem.submenu = packMenu
+        menu.addItem(packItem)
     }
 
     private func item(_ title: String, _ action: Selector, key: String = "") -> NSMenuItem {
@@ -136,6 +162,9 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
     @objc private func addSounds(_ sender: Any?) { controller.addSoundsPanel() }
     @objc private func importLabs(_ sender: Any?) { controller.importLabsPanel() }
+    @objc private func findLabs(_ sender: Any?) { controller.findLabsFiles(ifNoneFound: .explain) }
+    @objc private func addMemes(_ sender: Any?) { controller.addYourMemes() }
+    @objc private func showHome(_ sender: Any?) { windows.showHome() }
     @objc private func showSounds(_ sender: Any?) { windows.showSounds() }
     @objc private func showSettings(_ sender: Any?) { windows.showSettings() }
     @objc private func showOnboarding(_ sender: Any?) { windows.showOnboarding() }

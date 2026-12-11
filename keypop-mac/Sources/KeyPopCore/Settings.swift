@@ -91,6 +91,7 @@ public enum SoundChoice: Hashable, Codable, Sendable {
 }
 
 public enum PlayMode: String, CaseIterable, Codable, Hashable, Sendable {
+    case memes
     case perKey = "per-key"
     case random
     case oneSound = "one-sound"
@@ -98,6 +99,7 @@ public enum PlayMode: String, CaseIterable, Codable, Hashable, Sendable {
 
     public var displayName: String {
         switch self {
+        case .memes: return "Memes on every key"
         case .perKey: return "Per key"
         case .random: return "Random"
         case .oneSound: return "One sound"
@@ -107,10 +109,30 @@ public enum PlayMode: String, CaseIterable, Codable, Hashable, Sendable {
 
     public var explanation: String {
         switch self {
+        case .memes: return "Every key plays one of your own sounds. Keys from your Thyonix Labs file keep theirs; every other key always plays the same one of your memes. No clicks."
         case .perKey: return "Keys you gave a sound play it. Other keys play the built-in sound (or stay quiet)."
         case .random: return "Every key plays a random sound from your sounds."
         case .oneSound: return "Every key plays the same sound."
         case .clickAndMemes: return "Letters click. Space, Return and Delete play one of your sounds at random."
+        }
+    }
+
+    /// Modes that can play the built-in clicks (everything but memes).
+    public var usesBuiltInSounds: Bool { self != .memes }
+}
+
+/// Whether KeyPop shows an icon in the Dock (as well as in the menu bar).
+public enum DockIconChoice: String, CaseIterable, Codable, Hashable, Sendable {
+    /// Shown until KeyPop is set up (Accessibility allowed and sounds added), then hidden.
+    case untilSetUp = "until-set-up"
+    case show
+    case hide
+
+    public func isVisible(setUp: Bool) -> Bool {
+        switch self {
+        case .untilSetUp: return !setUp
+        case .show: return true
+        case .hide: return false
         }
     }
 }
@@ -169,10 +191,13 @@ extension UserDefaults: KeyValueStore {}
 /// Decoding is forgiving: a missing or broken value falls back to its default.
 public struct Settings: Codable, Equatable, Sendable {
     public static let storageKey = "KeyPopSettings.v1"
+    /// 1: KeyPop 1.0 (no "schema" saved). 2: 1.1, where "Memes on every key" arrived.
+    public static let currentSchema = 2
     public static let voiceRange = 1...16
 
+    public var schema = Settings.currentSchema
     public var enabled = false
-    public var mode: PlayMode = .perKey
+    public var mode: PlayMode = .memes
     public var builtInPack: BuiltInPack = .softThock
     public var unassignedKeys: UnassignedKeys = .builtInPack
     public var oneSound: SoundChoice = .builtIn(.softThock)
@@ -186,12 +211,14 @@ public struct Settings: Codable, Equatable, Sendable {
     public var shortcut: Shortcut = .defaultToggle
     public var pausedApps: [PausedApp] = []
     public var onboardingSeen = false
+    public var dockIcon: DockIconChoice = .untilSetUp
 
     public init() {}
 
     enum CodingKeys: String, CodingKey {
-        case enabled, mode, builtInPack, unassignedKeys, oneSound, ignoreRepeats, maxVoices
+        case schema, enabled, mode, builtInPack, unassignedKeys, oneSound, ignoreRepeats, maxVoices
         case longSounds, volume, normalize, limiter, shortcutEnabled, shortcut, pausedApps, onboardingSeen
+        case dockIcon
     }
 
     public init(from decoder: Decoder) throws {
@@ -215,6 +242,10 @@ public struct Settings: Codable, Equatable, Sendable {
         shortcut = value(.shortcut, d.shortcut)
         pausedApps = value(.pausedApps, d.pausedApps)
         onboardingSeen = value(.onboardingSeen, d.onboardingSeen)
+        dockIcon = value(.dockIcon, d.dockIcon)
+        // Settings from KeyPop 1.0 switch to "Memes on every key", once.
+        if value(.schema, 1) < 2 { mode = .memes }
+        schema = Settings.currentSchema
         self = sanitized()
     }
 

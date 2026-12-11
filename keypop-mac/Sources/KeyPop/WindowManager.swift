@@ -2,6 +2,27 @@
 import AppKit
 import SwiftUI
 
+/// Brings KeyPop to the front. On macOS 14 and newer `activate(ignoringOtherApps:)`
+/// is ignored, so `activate()` is used there; `orderFrontRegardless` makes
+/// sure the window shows even if macOS doesn't let KeyPop become active.
+@MainActor
+enum AppActivation {
+    static func activate() {
+        if #available(macOS 14.0, *) {
+            NSApp.activate()
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+        }
+    }
+
+    static func bringToFront(_ window: NSWindow) {
+        activate()
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
+    }
+}
+
 /// Opens KeyPop's few windows (each SwiftUI content in a plain NSWindow).
 @MainActor
 final class WindowManager {
@@ -12,10 +33,29 @@ final class WindowManager {
         self.controller = controller
     }
 
+    /// The KeyPop window: shown every time someone opens KeyPop.
+    func showHome() {
+        let controller = self.controller
+        show("home", title: "KeyPop", size: NSSize(width: 400, height: 470), resizable: false) {
+            HomeView(controller: controller,
+                     showSetup: { [weak self] in self?.showOnboarding() },
+                     showSounds: { [weak self] in self?.showSounds() },
+                     showSettings: { [weak self] in self?.showSettings() })
+        }
+    }
+
     func showOnboarding() {
         let controller = self.controller
-        show("onboarding", title: "Welcome to KeyPop", size: NSSize(width: 540, height: 560), resizable: false) {
+        show("onboarding", title: "Welcome to KeyPop", size: NSSize(width: 560, height: 660), resizable: false) {
             OnboardingView(controller: controller, close: { [weak self] in self?.close("onboarding") })
+        }
+    }
+
+    /// "Found your Thyonix Labs sounds. Add them?"
+    func showLabsOffer() {
+        let controller = self.controller
+        show("labs", title: "Your Thyonix Labs Sounds", size: NSSize(width: 420, height: 300), resizable: false) {
+            LabsOfferView(controller: controller, close: { [weak self] in self?.close("labs") })
         }
     }
 
@@ -34,7 +74,7 @@ final class WindowManager {
     }
 
     func showAbout() {
-        NSApp.activate(ignoringOtherApps: true)
+        AppActivation.activate()
         let credits = NSAttributedString(
             string: "Made by Thyonix Labs.\nKeyPop never stores, logs or sends what you type.",
             attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
@@ -54,9 +94,8 @@ final class WindowManager {
 
     private func show<Content: View>(_ id: String, title: String, size: NSSize, resizable: Bool,
                                      content: () -> Content) {
-        NSApp.activate(ignoringOtherApps: true)
         if let window = windows[id] {
-            window.makeKeyAndOrderFront(nil)
+            AppActivation.bringToFront(window)
             return
         }
         let host = NSHostingController(rootView: content())
@@ -68,8 +107,8 @@ final class WindowManager {
         window.isReleasedWhenClosed = false
         window.setContentSize(size)
         window.center()
-        window.makeKeyAndOrderFront(nil)
         windows[id] = window
+        AppActivation.bringToFront(window)
     }
 }
 #endif

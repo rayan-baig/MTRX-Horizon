@@ -34,20 +34,31 @@ private struct PlayingSection: View {
             Text(controller.settings.mode.explanation)
                 .font(.callout)
                 .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
-            HStack {
-                Picker("Built-in sound", selection: $controller.settings.builtInPack) {
-                    ForEach(BuiltInPack.allCases, id: \.self) { pack in
-                        Text(pack.displayName).tag(pack)
+            if controller.settings.mode == .memes {
+                HStack {
+                    Text(controller.library.sounds.isEmpty
+                         ? "No sounds yet: keys stay quiet until you add some."
+                         : "\(controller.library.sounds.count) sounds on your keys.")
+                    Spacer()
+                    Button("Add your memes…") { controller.addYourMemes() }
+                }
+            } else {
+                HStack {
+                    Picker("Built-in sound", selection: $controller.settings.builtInPack) {
+                        ForEach(BuiltInPack.allCases, id: \.self) { pack in
+                            Text(pack.displayName).tag(pack)
+                        }
                     }
+                    Button {
+                        controller.preview(pack: controller.settings.builtInPack)
+                    } label: {
+                        Image(systemName: "play.circle")
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Play it")
                 }
-                Button {
-                    controller.preview(pack: controller.settings.builtInPack)
-                } label: {
-                    Image(systemName: "play.circle")
-                }
-                .buttonStyle(.borderless)
-                .help("Play it")
             }
 
             if controller.settings.mode == .perKey {
@@ -147,11 +158,28 @@ private struct GeneralSection: View {
                     .font(.callout)
                     .foregroundColor(.orange)
             }
+            Toggle("Show KeyPop in the Dock", isOn: Binding(
+                get: { controller.showsDockIcon },
+                set: { controller.setDockIcon($0) }
+            ))
+            Text(controller.settings.dockIcon == .untilSetUp
+                 ? "Shown until KeyPop is set up, so you can always find it. The keyboard in the menu bar is always there too."
+                 : "The keyboard in the menu bar is always there too (it can hide behind the notch).")
+                .font(.callout)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Text(controller.trusted ? "Accessibility access: allowed" : "Accessibility access: not allowed yet")
                 Spacer()
                 if !controller.trusted {
                     Button("Open Settings") { controller.requestAccessibility() }
+                }
+            }
+            HStack {
+                Text(controller.listenAccess ? "Input Monitoring: allowed" : "Input Monitoring: not allowed yet")
+                Spacer()
+                if !controller.listenAccess {
+                    Button("Open Settings") { controller.requestInputMonitoring() }
                 }
             }
         }

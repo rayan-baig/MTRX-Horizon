@@ -21,40 +21,59 @@ it asks).
 You only do this once. KeyPop isn't signed with an Apple developer account
 yet, so your Mac wants you to say it's OK.
 
-## 3. Allow Accessibility
+## 3. Say yes to two switches
 
-KeyPop shows a welcome window. Press **Open Settings**, find **KeyPop** in
-the **Accessibility** list and switch it **on**. Go back to KeyPop: it says
-**You're set!** by itself. No restart needed.
+KeyPop opens a small **KeyPop** window and a welcome window. The welcome
+window has two steps, and each one turns into a green tick when it's done:
+
+1. **Accessibility**: press **Open Settings**, find **KeyPop** and switch it **on**.
+2. **Input Monitoring**: press **Open Settings**, find **KeyPop** and switch it **on**.
+   (If your Mac says KeyPop must quit and reopen, press **Later** or let it reopen. Both are fine.)
 
 Your Mac asks for this for every app that reacts to typing. KeyPop never
 saves, logs or sends what you type. It only uses each key to pick a sound.
 
-## 4. Click the keyboard in the menu bar and turn it on
+## 4. Add your memes (one click)
 
-Click the **keyboard** at the top of your screen and choose **Turn On**.
-You'll hear a little chime. Now type anywhere: every key makes a sound.
+If your **Thyonix Labs - My Sounds.html** file is in **Downloads**, **Desktop**
+or **Documents**, KeyPop finds it and asks:
 
-The keyboard is filled in when KeyPop is on and empty when it's off. You can
-also press **⌃⌥K** (Control + Option + K) to turn it on or off.
+> Found your Thyonix Labs sounds (17). Add them?
 
-## 5. Add your sounds
+Press the big **Add** button. KeyPop turns on by itself. Now type anywhere:
+every key plays one of your memes. Keys from Labs keep their sound (Q, W, E…),
+and every other key always plays the same one of your memes.
 
-Click the menu bar keyboard and choose **Add Sounds…**. Then choose:
+Your Mac may ask if KeyPop can look in your Downloads (or Desktop, or
+Documents) folder. Press **Allow**.
 
-- your **Thyonix Labs - My Sounds.html** file (or a **.tlpack** file): every
-  sound lands on the same key as in Thyonix Labs, or
-- **MP3s** (or M4A, WAV, AIFF, CAF files), or a whole folder of them.
+File somewhere else? Press **Add your memes…** in the KeyPop window and
+choose it, or choose **MP3s** (or M4A, WAV, AIFF, CAF files, or a whole
+folder). Open **Your Sounds…** to rename them, play them, remove them, or pick
+the key each one plays on.
 
-Open **Your Sounds…** to rename them, play them, remove them, or pick the
-key each one plays on.
+## 5. Turning it on and off
+
+Use the switch in the KeyPop window, the **keyboard** at the top of your
+screen, or press **⌃⌥K** (Control + Option + K). You'll hear a little chime
+when it turns on. The keyboard is filled in when KeyPop is on and empty when
+it's off.
+
+**Can't see the keyboard at the top?** On a MacBook with a notch it can hide
+behind the notch. Just open KeyPop again (from Applications or Launchpad): the
+KeyPop window always comes back. Until KeyPop is set up it also has an icon
+in the Dock (Settings → **Show KeyPop in the Dock** keeps it there).
 
 ## Good to know
 
 - **Password boxes stay quiet.** macOS hides typing in them from every app.
 - **After an update**, if keys go quiet: open **System Settings → Privacy &
-  Security → Accessibility**, select KeyPop, press **–** to remove it, then
-  add it again with **+** (or open KeyPop and press **Open Settings**).
+  Security → Accessibility** (and **Input Monitoring**), select KeyPop, press
+  **–** to remove it, then add it again with **+** (or open KeyPop and press
+  **Open Settings**).
   Your Mac sees each update as a new app because KeyPop isn't signed by Apple.
 - **Start at login** is off until you turn it on in KeyPop's **Settings**.
-- To stop KeyPop, click the menu bar keyboard and choose **Quit KeyPop**.
+- **Want clicks instead?** Pick a mode under "With built-in clicks" in the
+  menu's **Mode**. KeyPop only clicks if you choose one of those.
+- To stop KeyPop, press **Quit** in the KeyPop window, or choose **Quit
+  KeyPop** from the menu bar keyboard.

@@ -13,6 +13,8 @@ public enum PlayChoice: Equatable, Sendable {
 public struct SoundPicker {
     private var lastUserID: String?
     private var lastVariant: Int?
+    private var memeSounds: [UserSound] = []
+    private var memeMap = MemeMap(sounds: [])
 
     public init() {}
 
@@ -21,6 +23,11 @@ public struct SoundPicker {
         key: KeyID, settings: Settings, sounds: [UserSound], using rng: inout R
     ) -> PlayChoice {
         switch settings.mode {
+        case .memes:
+            // Only the person's own sounds, never a click; quiet until they add some.
+            if let id = memeMapFor(sounds).soundID(for: key) { return .user(id) }
+            return .silent
+
         case .perKey:
             if let sound = sounds.first(where: { $0.key == key }) { return .user(sound.id) }
             return settings.unassignedKeys == .silent ? .silent : builtIn(settings.builtInPack, key: key, using: &rng)
@@ -42,6 +49,15 @@ public struct SoundPicker {
             if key.isSpecial, let id = randomUser(sounds, using: &rng) { return .user(id) }
             return builtIn(settings.builtInPack, key: key, using: &rng)
         }
+    }
+
+    /// The meme map, rebuilt only when the sounds (or their keys) change.
+    mutating func memeMapFor(_ sounds: [UserSound]) -> MemeMap {
+        if sounds != memeSounds {
+            memeSounds = sounds
+            memeMap = MemeMap(sounds: sounds)
+        }
+        return memeMap
     }
 
     /// A built-in sound: Space/Return/Backspace get theirs, other keys get

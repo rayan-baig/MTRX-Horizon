@@ -140,7 +140,7 @@ struct SoundRow: View {
                 Button(menuTitle(for: key)) { controller.assignKey(key, to: sound.id) }
             }
         }
-        .help("Pick the key that plays this sound (in Per key mode)")
+        .help("Pick the key that plays this sound (in Memes on every key and Per key modes)")
     }
 
     private func menuTitle(for key: KeyID) -> String {

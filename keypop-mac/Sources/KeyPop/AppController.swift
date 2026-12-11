@@ -1,6 +1,7 @@
 #if os(macOS)
 import AppKit
 import ApplicationServices
+import CoreGraphics
 import UniformTypeIdentifiers
 import KeyPopCore
 
@@ -13,6 +14,8 @@ final class AppController: ObservableObject {
     }
     @Published private(set) var library: SoundLibrary
     @Published private(set) var trusted: Bool
+    /// Input Monitoring (newer macOS versions can ask for it to hear keys in other apps).
+    @Published private(set) var listenAccess: Bool
     @Published private(set) var failedSoundIDs: Set<String> = []
     @Published private(set) var loadingSounds = false
     @Published private(set) var isRecordingShortcut = false
@@ -22,11 +25,18 @@ final class AppController: ObservableObject {
     }
     @Published private(set) var loginItemNeedsApproval = false
     @Published private(set) var loginItemProblem: String?
+    /// Thyonix Labs sounds found in Downloads, Desktop or Documents, ready to add.
+    @Published private(set) var labsOffer: LabsOffer?
+    @Published private(set) var scanningForLabs = false
 
     /// Called when the menu bar icon should be redrawn.
     var onStateChange: (() -> Void)?
     /// Called when the Accessibility window should be shown.
     var onNeedsOnboarding: (() -> Void)?
+    /// Called when the KeyPop window should be shown.
+    var onShowHome: (() -> Void)?
+    /// Called when Thyonix Labs sounds were found and should be offered.
+    var onShowLabsOffer: (() -> Void)?
 
     let engine = SoundEngine()
     let store: SoundStore
@@ -42,8 +52,11 @@ final class AppController: ObservableObject {
     private var playable: [UserSound] = []
     private var loadGeneration = 0
     private var syncingLoginItem = false
+    private var scannedForLabs = false
+    private var pendingLabsFallback: LabsScanFallback?
 
     static let accessibilitySettingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
+    static let inputMonitoringSettingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")!
 
     init() {
         let store = SoundStore()
@@ -51,6 +64,7 @@ final class AppController: ObservableObject {
         settings = Settings.load(from: UserDefaults.standard)
         library = store.loadLibrary()
         trusted = AXIsProcessTrusted()
+        listenAccess = CGPreflightListenEventAccess()
         startAtLogin = LoginItem.isEnabled
         hotKey.onPress = { [weak self] in
             self?.toggleEnabled()
@@ -65,18 +79,26 @@ final class AppController: ObservableObject {
 
     // MARK: Lifecycle
 
-    func start() {
+    /// - Parameter openedByUser: false when macOS started KeyPop at login;
+    ///   then the KeyPop window stays closed.
+    func start(openedByUser: Bool) {
         engine.configure(volume: settings.volume, limiter: settings.limiter,
                          maxVoices: settings.maxVoices, longSounds: settings.longSounds)
         registerHotKey()
         syncLoginItem()
         accessTicker?.start(every: 1.0)
         reloadUserSounds()
-        if settings.enabled { applyEnabled(sound: true) }
-        if !settings.onboardingSeen || !trusted {
+        applyDockIcon()
+        // Opening KeyPop is never silent: its window shows every time.
+        if openedByUser { onShowHome?() }
+        if settings.enabled { applyEnabled(sound: true, byUser: false) }
+        let needsAccess = openedByUser ? !hasAllAccess : !trusted
+        if !settings.onboardingSeen || needsAccess {
             onNeedsOnboarding?()
             if !settings.onboardingSeen { settings.onboardingSeen = true }
         }
+        // No sounds yet: look once for a downloaded Thyonix Labs file.
+        if library.sounds.isEmpty { findLabsFiles(ifNoneFound: .doNothing) }
         onStateChange?()
     }
 
@@ -98,15 +120,21 @@ final class AppController: ObservableObject {
         if settings.enabled != on { settings.enabled = on }
     }
 
-    private func applyEnabled(sound: Bool) {
+    /// - Parameter byUser: turned on just now (not KeyPop starting up on).
+    private func applyEnabled(sound: Bool, byUser: Bool) {
         restTicker?.stop()
         if settings.enabled {
             engine.start()
             if sound { engine.playChime() }
-            if trusted {
-                installMonitors()
-            } else {
-                onNeedsOnboarding?()
+            if canHearKeys { installMonitors() }
+            if byUser {
+                if !hasAllAccess {
+                    // The welcome window also has the "Add your memes" step.
+                    onNeedsOnboarding?()
+                } else if needsMemes {
+                    // Memes mode with nothing to play yet: help add some.
+                    Task { @MainActor [weak self] in self?.addYourMemes() }
+                }
             }
         } else {
             removeMonitors()
@@ -129,11 +157,17 @@ final class AppController: ObservableObject {
         if old.longSounds != settings.longSounds { engine.longSounds = settings.longSounds }
         if old.normalize != settings.normalize { reloadUserSounds() }
         if old.shortcut != settings.shortcut || old.shortcutEnabled != settings.shortcutEnabled { registerHotKey() }
-        if old.enabled != settings.enabled { applyEnabled(sound: true) }
+        if old.enabled != settings.enabled { applyEnabled(sound: true, byUser: true) }
+        if old.dockIcon != settings.dockIcon { applyDockIcon() }
         onStateChange?()
     }
 
-    // MARK: Accessibility
+    // MARK: Accessibility and Input Monitoring
+
+    /// Either one lets the key monitor hear other apps (which one is needed
+    /// depends on the macOS version), so the monitor runs with either.
+    var canHearKeys: Bool { trusted || listenAccess }
+    var hasAllAccess: Bool { trusted && listenAccess }
 
     /// Asks macOS for Accessibility access and opens the right Settings page.
     func requestAccessibility() {
@@ -142,18 +176,155 @@ final class AppController: ObservableObject {
         _ = NSWorkspace.shared.open(AppController.accessibilitySettingsURL)
     }
 
+    /// Asks macOS for Input Monitoring access and opens the right Settings page.
+    func requestInputMonitoring() {
+        if !CGPreflightListenEventAccess() {
+            _ = CGRequestListenEventAccess()
+        }
+        _ = NSWorkspace.shared.open(AppController.inputMonitoringSettingsURL)
+        checkAccess()
+    }
+
     /// Polled every second: notices when access is granted (or taken away),
-    /// so the key monitor starts without a restart.
+    /// so the key monitor starts again without a restart.
     private func checkAccess() {
-        let now = AXIsProcessTrusted()
-        guard now != trusted else { return }
-        trusted = now
-        if now {
-            if settings.enabled { installMonitors() }
+        let nowTrusted = AXIsProcessTrusted()
+        let nowListen = CGPreflightListenEventAccess()
+        guard nowTrusted != trusted || nowListen != listenAccess else { return }
+        trusted = nowTrusted
+        listenAccess = nowListen
+        if settings.enabled && canHearKeys {
+            installMonitors() // fresh monitors pick up the new access
         } else {
             removeMonitors()
         }
+        applyDockIcon()
         onStateChange?()
+    }
+
+    // MARK: Dock icon
+
+    /// Set up: Accessibility allowed and some sounds added.
+    var isSetUp: Bool { trusted && !library.sounds.isEmpty }
+
+    var showsDockIcon: Bool { settings.dockIcon.isVisible(setUp: isSetUp) }
+
+    func setDockIcon(_ visible: Bool) {
+        settings.dockIcon = visible ? .show : .hide
+    }
+
+    /// A Dock icon as well as the menu bar one, so KeyPop can always be found
+    /// (the menu bar icon can hide behind the notch).
+    func applyDockIcon() {
+        let policy: NSApplication.ActivationPolicy = showsDockIcon ? .regular : .accessory
+        guard NSApp.activationPolicy() != policy else { return }
+        let wasActive = NSApp.isActive
+        NSApp.setActivationPolicy(policy)
+        if wasActive {
+            // Leaving the Dock can send KeyPop to the back; keep its window in front.
+            Task { @MainActor in
+                AppActivation.activate()
+                NSApp.keyWindow?.orderFrontRegardless()
+            }
+        }
+    }
+
+    // MARK: Memes
+
+    /// Memes mode with no sounds to play yet.
+    var needsMemes: Bool { settings.mode == .memes && library.sounds.isEmpty }
+
+    /// "Add your memes…": offer a downloaded Thyonix Labs file if there is
+    /// one, otherwise choose sounds.
+    func addYourMemes() {
+        findLabsFiles(ifNoneFound: .chooseSounds)
+    }
+
+    enum LabsScanFallback {
+        case doNothing
+        case chooseSounds
+        case explain
+    }
+
+    struct LabsOffer {
+        let url: URL
+        let result: LabsImportResult
+        var added: Int?
+
+        var count: Int { result.items.count }
+        var fileName: String { url.lastPathComponent }
+    }
+
+    /// The folders a Labs download usually ends up in.
+    static func labsFolders() -> [URL] {
+        let fm = FileManager.default
+        return [FileManager.SearchPathDirectory.downloadsDirectory, .desktopDirectory, .documentDirectory]
+            .compactMap { fm.urls(for: $0, in: .userDomainMask).first }
+    }
+
+    /// Looks in Downloads, Desktop and Documents (not their subfolders) for
+    /// Thyonix Labs files with sounds KeyPop doesn't have yet. macOS may ask
+    /// once whether KeyPop may look in those folders. On its own KeyPop only
+    /// looks once per launch, and only while it has no sounds.
+    func findLabsFiles(ifNoneFound fallback: LabsScanFallback) {
+        if fallback == .doNothing && (scannedForLabs || !library.sounds.isEmpty) { return }
+        guard !scanningForLabs else {
+            // Already looking: answer the person when that finishes.
+            if fallback != .doNothing { pendingLabsFallback = fallback }
+            return
+        }
+        scannedForLabs = true
+        scanningForLabs = true
+        let folders = AppController.labsFolders()
+        let imported = Set(library.sounds.compactMap { $0.labs })
+        DispatchQueue.global(qos: .userInitiated).async {
+            let found = LabsFinder.findNew(in: folders, imported: imported)
+            Task { @MainActor in
+                self.finishLabsScan(found, fallback: fallback)
+            }
+        }
+    }
+
+    private func finishLabsScan(_ found: LabsFinder.Found?, fallback scanFallback: LabsScanFallback) {
+        scanningForLabs = false
+        let fallback = pendingLabsFallback ?? scanFallback
+        pendingLabsFallback = nil
+        if let found = found {
+            labsOffer = LabsOffer(url: found.url, result: found.result, added: nil)
+            onShowLabsOffer?()
+            return
+        }
+        switch fallback {
+        case .doNothing:
+            break
+        case .chooseSounds:
+            addSoundsPanel()
+        case .explain:
+            AppActivation.activate()
+            let alert = NSAlert()
+            alert.messageText = "No new Thyonix Labs sounds found"
+            alert.informativeText = "KeyPop looked in Downloads, Desktop and Documents for “Thyonix Labs - My Sounds.html” or a .tlpack file with sounds it doesn't have yet. You can choose the file yourself."
+            alert.addButton(withTitle: "Choose File…")
+            alert.addButton(withTitle: "Cancel")
+            if alert.runModal() == .alertFirstButtonReturn { importLabsPanel() }
+        }
+    }
+
+    /// The big "Add" button in the found-sounds window: adds them, switches to
+    /// memes mode and turns KeyPop on.
+    func addLabsOffer() {
+        guard var offer = labsOffer, offer.added == nil else { return }
+        let added = addLabsItems(offer.result)
+        offer.added = added
+        labsOffer = offer
+        if added > 0 {
+            settings.mode = .memes
+            setEnabled(true)
+        }
+    }
+
+    func dismissLabsOffer() {
+        labsOffer = nil
     }
 
     // MARK: Listening to keys
@@ -288,7 +459,7 @@ final class AppController: ObservableObject {
         panel.allowsMultipleSelection = true
         panel.message = "Choose apps where KeyPop should stay quiet"
         panel.prompt = "Pause in these apps"
-        NSApp.activate(ignoringOtherApps: true)
+        AppActivation.activate()
         guard panel.runModal() == .OK else { return }
         for url in panel.urls {
             guard let id = Bundle(url: url)?.bundleIdentifier else { continue }
@@ -302,6 +473,7 @@ final class AppController: ObservableObject {
     private func saveLibrary() {
         store.save(library)
         refreshPlayable()
+        applyDockIcon()
     }
 
     private func refreshPlayable() {
@@ -352,7 +524,7 @@ final class AppController: ObservableObject {
         panel.allowedContentTypes = [.audio] + AppController.labsContentTypes
         panel.message = "Choose sounds (MP3, M4A, WAV, AIFF, CAF), a folder of sounds, or your Thyonix Labs file"
         panel.prompt = "Add"
-        NSApp.activate(ignoringOtherApps: true)
+        AppActivation.activate()
         guard panel.runModal() == .OK else { return }
         let labsFiles = panel.urls.filter { AppController.isLabsFile($0) }
         let others = panel.urls.filter { !AppController.isLabsFile($0) }
@@ -373,6 +545,7 @@ final class AppController: ObservableObject {
             showAlert("No sounds found", "KeyPop can use MP3, M4A, WAV, AIFF and CAF files.")
             return
         }
+        let wasEmpty = library.sounds.isEmpty
         var added = 0
         for url in files.prefix(300) {
             let name = Labels.fromFilename(url.lastPathComponent, index: library.sounds.count)
@@ -382,7 +555,11 @@ final class AppController: ObservableObject {
         }
         saveLibrary()
         reloadUserSounds()
-        if added == 0 { showAlert("Couldn't add those sounds", "KeyPop couldn't copy them into its Sounds folder.") }
+        if added == 0 {
+            showAlert("Couldn't add those sounds", "KeyPop couldn't copy them into its Sounds folder.")
+        } else if wasEmpty && settings.mode == .oneSound {
+            settings.mode = .memes
+        }
     }
 
     private func expandAudioFiles(_ urls: [URL]) -> [URL] {
@@ -413,7 +590,7 @@ final class AppController: ObservableObject {
         panel.allowedContentTypes = AppController.labsContentTypes
         panel.message = "Choose your “Thyonix Labs - My Sounds.html” or a .tlpack file"
         panel.prompt = "Import"
-        NSApp.activate(ignoringOtherApps: true)
+        AppActivation.activate()
         guard panel.runModal() == .OK, let url = panel.url else { return }
         importLabsFile(url)
     }
@@ -436,6 +613,15 @@ final class AppController: ObservableObject {
             showAlert("Couldn't read that file", error.localizedDescription)
             return
         }
+        let added = addLabsItems(result)
+        showAlert(added == 0 ? "No sounds added" : "Sounds added", result.summary)
+    }
+
+    /// Saves the sounds of a Labs pack into the Sounds folder, each on its Labs
+    /// key. Returns how many were added.
+    @discardableResult
+    func addLabsItems(_ result: LabsImportResult) -> Int {
+        let wasEmpty = library.sounds.isEmpty
         var imported: [UserSound] = []
         for item in result.items {
             guard let fileName = try? store.write(item.audio, name: item.label, ext: item.format.fileExtension) else { continue }
@@ -447,8 +633,9 @@ final class AppController: ObservableObject {
         for old in replaced { store.delete(fileName: old.fileName) }
         saveLibrary()
         reloadUserSounds()
-        if !imported.isEmpty && settings.mode == .oneSound { settings.mode = .perKey }
-        showAlert(imported.isEmpty ? "No sounds added" : "Sounds added", result.summary)
+        // The first sounds, or One sound mode: play them on every key.
+        if !imported.isEmpty && (wasEmpty || settings.mode == .oneSound) { settings.mode = .memes }
+        return imported.count
     }
 
     func rename(_ id: String, to name: String) {
@@ -491,7 +678,7 @@ final class AppController: ObservableObject {
     }
 
     func showAlert(_ title: String, _ text: String) {
-        NSApp.activate(ignoringOtherApps: true)
+        AppActivation.activate()
         let alert = NSAlert()
         alert.messageText = title
         alert.informativeText = text

@@ -1,5 +1,6 @@
 #if os(macOS)
 import AVFoundation
+import CoreGraphics
 import KeyPopCore
 
 /// `KeyPop --self-test`: checks the parts that need the real Mac frameworks
@@ -68,18 +69,94 @@ enum SelfTest {
             check(false, "build the test pack")
         }
 
-        // 4. Settings survive a save and load through UserDefaults.
+        // 4. Settings survive a save and load through UserDefaults, and 1.0
+        //    settings move to "Memes on every key" once.
         if let suite = UserDefaults(suiteName: "com.thyonix.keypop.selftest") {
             var s = Settings()
             s.mode = .clickAndMemes
             s.volume = 0.3
             s.save(to: suite)
             check(Settings.load(from: suite) == s, "settings save and load")
+            let old = #"{"enabled":true,"mode":"per-key","volume":0.5}"#
+            suite.set(Data(old.utf8), forKey: Settings.storageKey)
+            let migrated = Settings.load(from: suite)
+            check(migrated.mode == .memes && migrated.enabled && migrated.volume == 0.5,
+                  "1.0 settings switch to Memes on every key")
             suite.removePersistentDomain(forName: "com.thyonix.keypop.selftest")
         }
 
+        // 5. Memes on every key, with a synthetic Labs file found in a folder.
+        memesSelfTest(dir: dir, wav: wav, check: check)
+
         print(failures == 0 ? "KeyPop self-test passed" : "KeyPop self-test: \(failures) failed")
         return failures == 0 ? 0 : 1
+    }
+
+    /// A synthetic Thyonix Labs pack (generated tones only) baked into a
+    /// "Thyonix Labs - My Sounds.html", found by the folder scan, imported and
+    /// mapped onto every typing key.
+    private static func memesSelfTest(dir: URL, wav: Data, check: (Bool, String) -> Void) {
+        let keys = ["q", "w", "e", "r"]
+        var pads: [[String: Any]] = keys.map { ["id": "pad-\($0)", "label": "Tone \($0)", "key": $0] }
+        pads.append(["id": "pad-nokey", "label": "Tone no key"])
+        let sounds: [[String: Any]] = pads.map {
+            ["packId": "mine", "padId": $0["id"] as? String ?? "", "mime": "audio/wav", "data": wav.base64EncodedString()]
+        }
+        let pack: [String: Any] = [
+            "app": "thyonix-labs", "kind": "tlpack", "version": 1, "name": "Self-test memes", "defaultPackId": "mine",
+            "packs": [["id": "mine", "name": "Mine", "pads": pads]],
+            "sounds": sounds,
+        ]
+        guard let json = try? JSONSerialization.data(withJSONObject: pack) else {
+            check(false, "build the memes test pack")
+            return
+        }
+        let folder = dir.appendingPathComponent("Downloads", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let jsonText = String(decoding: json, as: UTF8.self).replacingOccurrences(of: "<", with: "\\u003c")
+        let html = "<!doctype html><html><head><meta charset=\"utf-8\">\n    <script type=\"application/json\" id=\"labs-baked-pack\">\(jsonText)</script></head><body></body></html>"
+        try? Data(html.utf8).write(to: folder.appendingPathComponent("Thyonix Labs - My Sounds (1).html"))
+        try? Data("<!doctype html><html><body>notes</body></html>".utf8).write(to: folder.appendingPathComponent("thyonix-labs-notes.html"))
+        try? Data(html.utf8).write(to: folder.appendingPathComponent("song.html"))
+
+        guard let found = LabsFinder.findNew(in: [folder], imported: []) else {
+            check(false, "the folder scan finds the Thyonix Labs file")
+            return
+        }
+        check(found.url.lastPathComponent == "Thyonix Labs - My Sounds (1).html" && found.result.items.count == 5,
+              "the folder scan finds the Thyonix Labs file (\(found.result.items.count) sounds)")
+        let origins = Set(found.result.items.map { $0.origin })
+        check(LabsFinder.findNew(in: [folder], imported: origins) == nil, "sounds already added are not offered again")
+
+        let library = found.result.items.enumerated().map { i, item in
+            UserSound(id: "sound-\(i)", name: item.label, fileName: "\(i).wav", key: item.key, labs: item.origin)
+        }
+        let map = MemeMap(sounds: library)
+        check(MemeMap.typingKeys.allSatisfy { map.soundID(for: $0) != nil },
+              "every typing key plays a sound (\(MemeMap.typingKeys.count) keys)")
+        check(keys.allSatisfy { k in map.soundID(for: KeyID(k)) == library.first { $0.key == KeyID(k) }?.id },
+              "imported keys keep their sounds")
+        check(MemeMap(sounds: library) == map, "the meme map is the same every time")
+        var picker = SoundPicker()
+        var rng = SystemRandomNumberGenerator()
+        var settings = Settings()
+        settings.mode = .memes
+        let z = picker.choose(key: KeyID("z"), settings: settings, sounds: library, using: &rng)
+        let zAgain = picker.choose(key: KeyID("z"), settings: settings, sounds: library, using: &rng)
+        var zIsYours = false
+        if case .user = z { zIsYours = true }
+        check(zIsYours && z == zAgain, "memes mode plays your sound for z, the same one each time")
+        check(picker.choose(key: KeyID("z"), settings: settings, sounds: [], using: &rng) == .silent,
+              "memes mode with no sounds stays quiet")
+
+        // The imported tones decode into buffers.
+        if let item = found.result.items.first {
+            let url = dir.appendingPathComponent("meme.\(item.format.fileExtension)")
+            try? item.audio.write(to: url)
+            check(AudioDecoding.prepare(SoundJob(id: "m", url: url, trimStart: nil, trimEnd: nil, gain: 1),
+                                        normalize: true) != nil, "a found sound decodes")
+        }
+        print("info  Input Monitoring allowed for this process: \(CGPreflightListenEventAccess())")
     }
 
     private static func writeTone(_ samples: [Float], sampleRate: Double, to url: URL, formatID: AudioFormatID) -> Bool {
