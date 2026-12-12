@@ -26,6 +26,30 @@ private struct PlayingSection: View {
         Section("Playing") {
             Toggle("KeyPop is on", isOn: $controller.settings.enabled)
 
+            if controller.library.sounds.isEmpty {
+                HStack {
+                    Text("No memes yet. Add some, then pick one: every key plays it.")
+                    Spacer()
+                    Button("Add your memes…") { controller.addYourMemes() }
+                }
+            } else {
+                Picker("Your meme (every key plays it)", selection: memeBinding) {
+                    if controller.settings.mode != .oneSound {
+                        Text("None: using “More ways to play”").tag(Optional<SoundChoice>.none)
+                    }
+                    ForEach(controller.library.sounds) { sound in
+                        Text(sound.name).tag(Optional(SoundChoice.user(sound.id)))
+                    }
+                    ForEach(BuiltInPack.allCases, id: \.self) { pack in
+                        Text("Built-in: \(pack.displayName)").tag(Optional(SoundChoice.builtIn(pack)))
+                    }
+                }
+            }
+
+            Toggle("Ignore keys held down (repeats)", isOn: $controller.settings.ignoreRepeats)
+        }
+
+        Section("More ways to play") {
             Picker("Mode", selection: $controller.settings.mode) {
                 ForEach(PlayMode.allCases, id: \.self) { mode in
                     Text(mode.displayName).tag(mode)
@@ -44,7 +68,7 @@ private struct PlayingSection: View {
                     Spacer()
                     Button("Add your memes…") { controller.addYourMemes() }
                 }
-            } else {
+            } else if controller.settings.mode != .oneSound {
                 HStack {
                     Picker("Built-in sound", selection: $controller.settings.builtInPack) {
                         ForEach(BuiltInPack.allCases, id: \.self) { pack in
@@ -68,20 +92,25 @@ private struct PlayingSection: View {
                     }
                 }
             }
+        }
+    }
 
-            if controller.settings.mode == .oneSound {
-                Picker("The one sound", selection: $controller.settings.oneSound) {
-                    ForEach(BuiltInPack.allCases, id: \.self) { pack in
-                        Text(pack.displayName).tag(SoundChoice.builtIn(pack))
-                    }
-                    ForEach(controller.library.sounds) { sound in
-                        Text(sound.name).tag(SoundChoice.user(sound.id))
-                    }
+    /// The meme (nil while another mode is on). Picking one does the same as
+    /// in the KeyPop window: every key plays it.
+    private var memeBinding: Binding<SoundChoice?> {
+        Binding(
+            get: {
+                let s = controller.settings
+                return s.mode == .oneSound ? s.oneSound : nil
+            },
+            set: { choice in
+                switch choice {
+                case .user(let id)?: controller.chooseMeme(id)
+                case .builtIn(let pack)?: controller.chooseBuiltInSound(pack)
+                case nil: break
                 }
             }
-
-            Toggle("Ignore keys held down (repeats)", isOn: $controller.settings.ignoreRepeats)
-        }
+        )
     }
 }
 

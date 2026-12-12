@@ -87,14 +87,39 @@ final class SoundPickerTests: XCTestCase {
 
     func testOneSound() {
         var picker = SoundPicker()
-        let mine = settings(.oneSound) { $0.oneSound = .user("s3") }
-        for key in [KeyID("a"), .space, KeyID("9")] {
-            XCTAssertEqual(picker.choose(key: key, settings: mine, sounds: sounds, using: &rng), .user("s3"))
-        }
         let pack = settings(.oneSound) { $0.oneSound = .builtIn(.bubblePop) }
         XCTAssertEqual(picker.choose(key: .returnKey, settings: pack, sounds: sounds, using: &rng), .builtIn(.bubblePop, .key(0)))
-        let gone = settings(.oneSound) { $0.oneSound = .user("deleted"); $0.builtInPack = .retro8bit }
-        XCTAssertEqual(picker.choose(key: KeyID("a"), settings: gone, sounds: sounds, using: &rng), .builtIn(.retro8bit, .key(0)))
+    }
+
+    func testThePickedMemePlaysOnEveryKey() {
+        var picker = SoundPicker()
+        // s1 is on A and s2 on Space, but the picked meme wins on every key.
+        let mine = settings(.oneSound) { $0.chooseMeme(id: "s3") }
+        var keys = MemeMap.typingKeys
+        keys += [KeyID("a"), .space, .returnKey, .backspace, KeyID("9"), KeyID("f5")]
+        for key in keys {
+            XCTAssertEqual(picker.choose(key: key, settings: mine, sounds: sounds, using: &rng), .user("s3"), key.rawValue)
+        }
+        let other = settings(.oneSound) { $0.chooseMeme(id: "s1") }
+        for key in [KeyID("q"), .space, KeyID("a")] {
+            XCTAssertEqual(picker.choose(key: key, settings: other, sounds: sounds, using: &rng), .user("s1"))
+        }
+    }
+
+    func testDeletedMemeFallsBackToFirstSoundThenClick() {
+        var picker = SoundPicker()
+        let gone = settings(.oneSound) { $0.chooseMeme(id: "deleted"); $0.builtInPack = .retro8bit }
+        for key in [KeyID("a"), .space, KeyID("z")] {
+            XCTAssertEqual(picker.choose(key: key, settings: gone, sounds: sounds, using: &rng), .user("s1"),
+                           "the first remaining sound")
+        }
+        XCTAssertEqual(picker.choose(key: KeyID("a"), settings: gone, sounds: [], using: &rng), .builtIn(.retro8bit, .key(0)),
+                       "the built-in click when no sounds are left")
+    }
+
+    func testDefaultSettingsClickUntilAMemeIsPicked() {
+        var picker = SoundPicker()
+        XCTAssertEqual(picker.choose(key: KeyID("a"), settings: Settings(), sounds: sounds, using: &rng), .builtIn(.softThock, .key(0)))
     }
 
     func testClickAndMemes() {

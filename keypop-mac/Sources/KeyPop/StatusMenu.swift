@@ -42,17 +42,6 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.removeAllItems()
         let s = controller.settings
 
-        if controller.needsMemes {
-            // Memes mode with nothing to play yet: the first thing to do.
-            let title = "Add your memes…"
-            let add = item(title, #selector(addMemes(_:)))
-            add.attributedTitle = NSAttributedString(
-                string: title, attributes: [.font: NSFont.boldSystemFont(ofSize: NSFont.systemFontSize)])
-            add.image = NSImage(systemSymbolName: "plus.circle.fill", accessibilityDescription: nil)
-            menu.addItem(add)
-            menu.addItem(.separator())
-        }
-
         let header = NSMenuItem(title: s.enabled ? "KeyPop is On" : "KeyPop is Off", action: nil, keyEquivalent: "")
         header.isEnabled = false
         menu.addItem(header)
@@ -70,7 +59,19 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
 
-        let modeItem = NSMenuItem(title: "Mode: \(s.mode.displayName)", action: nil, keyEquivalent: "")
+        if controller.library.sounds.isEmpty {
+            // Nothing to play yet: the first thing to do.
+            let title = "Add your memes…"
+            let add = item(title, #selector(addMemes(_:)))
+            add.attributedTitle = NSAttributedString(
+                string: title, attributes: [.font: NSFont.boldSystemFont(ofSize: NSFont.systemFontSize)])
+            add.image = NSImage(systemSymbolName: "plus.circle.fill", accessibilityDescription: nil)
+            menu.addItem(add)
+        } else {
+            addMemeMenu(to: menu)
+        }
+
+        let modeItem = NSMenuItem(title: "More Ways to Play", action: nil, keyEquivalent: "")
         let modeMenu = NSMenu()
         for mode in PlayMode.allCases {
             if mode == .perKey {
@@ -88,7 +89,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         modeItem.submenu = modeMenu
         menu.addItem(modeItem)
 
-        if s.mode.usesBuiltInSounds {
+        // One meme on every key plays the meme, not the built-in sound.
+        if s.mode.usesBuiltInSounds && s.mode != .oneSound {
             addPackMenu(to: menu, current: s.builtInPack)
         }
 
@@ -109,6 +111,26 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         menu.addItem(item("Settings…", #selector(showSettings(_:)), key: ","))
         menu.addItem(item("About KeyPop", #selector(showAbout(_:))))
         menu.addItem(item("Quit KeyPop", #selector(quit(_:)), key: "q"))
+    }
+
+    /// "Your Meme: Bruh" with every sound; the one every key plays is ticked.
+    private func addMemeMenu(to menu: NSMenu) {
+        let current = controller.currentMeme
+        let memeItem = NSMenuItem(title: current.map { "Your Meme: \($0.name)" } ?? "Your Meme", action: nil, keyEquivalent: "")
+        memeItem.image = NSImage(systemSymbolName: "music.note", accessibilityDescription: nil)
+        let memeMenu = NSMenu()
+        memeMenu.autoenablesItems = false
+        let label = NSMenuItem(title: "Every key plays the meme you pick", action: nil, keyEquivalent: "")
+        label.isEnabled = false
+        memeMenu.addItem(label)
+        for sound in controller.library.sounds {
+            let m = item(sound.name, #selector(chooseMeme(_:)))
+            m.representedObject = sound.id
+            m.state = sound.id == current?.id ? .on : .off
+            memeMenu.addItem(m)
+        }
+        memeItem.submenu = memeMenu
+        menu.addItem(memeItem)
     }
 
     private func addPackMenu(to menu: NSMenu, current: BuiltInPack) {
@@ -147,6 +169,10 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         if let raw = sender.representedObject as? String, let mode = PlayMode(rawValue: raw) {
             controller.settings.mode = mode
         }
+    }
+
+    @objc private func chooseMeme(_ sender: NSMenuItem) {
+        if let id = sender.representedObject as? String { controller.chooseMeme(id) }
     }
 
     @objc private func choosePack(_ sender: NSMenuItem) {

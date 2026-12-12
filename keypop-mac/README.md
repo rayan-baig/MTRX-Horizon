@@ -1,7 +1,7 @@
 # KeyPop
 
-A tiny Mac app by Thyonix Labs. While it's on, every key you press, in any
-app, plays one of **your memes**.
+A tiny Mac app by Thyonix Labs. Pick one of **your memes**, and while
+KeyPop is on, every key you press, in any app, plays it.
 
 **Install it:** see [INSTALL.md](INSTALL.md). Short version:
 
@@ -10,16 +10,30 @@ app, plays one of **your memes**.
 3. Allow **Accessibility** and **Input Monitoring** (the welcome window ticks each one off).
 4. KeyPop finds your downloaded Thyonix Labs file and asks
    "Found your Thyonix Labs sounds (17). Add them?" Press **Add**.
-5. Type anywhere. Every key plays a meme.
+5. In the KeyPop window, under **Pick your meme**, click the meme you want.
+   Type anywhere: every key plays it.
+
+## What's new in 1.2.0
+
+- **Pick your meme.** The KeyPop window shows a big button for each of your
+  sounds. Click one and every key plays it (it plays once so you hear it,
+  and KeyPop turns on). The small ▶ only plays it. The menu bar has the same
+  list under **Your Meme**, with a tick on the current one.
+- "One meme on every key" is now the normal mode. After your first sounds
+  are added, the first one is your meme until you pick another.
+- People coming from 1.1 on "Memes on every key" move to "One meme on every
+  key" once, with their first sound. That mode is still there as
+  **Mix: a different meme per key**, with the others, under **More ways to
+  play** in Settings (**More Ways to Play** in the menu).
+- Removing your meme makes the first remaining sound the meme (or the
+  built-in click if none are left).
 
 ## What it does
 
-- **Memes on every key** (the normal mode). Every typing key (letters,
-  digits, punctuation, Space, Return, Delete, Tab) plays one of your own
-  sounds, never a click. Keys from your Labs file keep their sound (Q W E R
-  T Y…); every other key always plays the same one of your memes, shared out
-  fairly between them. No sounds yet? Keys stay quiet and the menu says
-  **Add your memes…**.
+- **One meme on every key** (the normal mode). Pick a meme in the KeyPop
+  window (**Pick your meme**) or the menu bar (**Your Meme**) and every key
+  plays it. No sounds yet? The window and the menu say **Add your memes…**
+  (until then keys play the built-in click).
 - **One-click Labs import.** KeyPop looks in Downloads, Desktop and Documents
   (not in folders inside them) for "Thyonix Labs - My Sounds….html",
   "thyonix-labs….html", any other web page with the Labs sounds baked in, or
@@ -28,7 +42,8 @@ app, plays one of **your memes**.
   Labs Sounds…** in the menu looks again. Your Mac may ask once whether
   KeyPop may look in those folders.
 - **The KeyPop window** opens every time you open KeyPop: an On/Off switch,
-  how many sounds you have, **Add your memes…**, Settings and Quit. The menu
+  **Pick your meme** (a button for each sound, with ▶ to hear it first),
+  **Add your memes…**, **Your Sounds**, Settings and Quit. The menu
   bar icon can hide behind the notch, so opening KeyPop again always brings
   this window back. (It stays closed when KeyPop starts at login.)
 - **Menu bar and Dock.** A keyboard icon in the menu bar: filled when on,
@@ -47,11 +62,14 @@ app, plays one of **your memes**.
   Labs. (Keys that use a Labs built-in sound stay in Labs. Browser recordings
   in WebM/Ogg format can't be played by macOS; upload an MP3 for those in Labs.
   Volume and trim come across; other Labs effects don't.)
-- **Play modes:**
-  - **Memes on every key**: described above (the default; 1.0 settings switch to it once).
+- **Play modes** ("More ways to play" in Settings):
+  - **One meme on every key**: described above (the default; 1.0 and 1.1 settings on the memes mix switch to it once).
+  - **Mix: a different meme per key**: every typing key plays one of your
+    own sounds, never a click. Keys from your Labs file keep their sound
+    (Q W E R T Y…); every other key always plays the same one of your memes,
+    shared out fairly between them.
   - **Per key**: keys with a sound play it; other keys play the built-in sound, or stay quiet.
   - **Random**: every key plays a random one of your sounds.
-  - **One sound**: every key plays the same sound.
   - **Click + memes**: letters click; Space, Return and Delete play a random one of your sounds.
 - **Playback** with AVAudioEngine: every sound is decoded ahead of time, and
   a pool of voices (6 by default) keeps it quick. Long clips can **stop when

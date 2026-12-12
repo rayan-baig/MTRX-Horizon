@@ -28,6 +28,8 @@ final class AppController: ObservableObject {
     /// Thyonix Labs sounds found in Downloads, Desktop or Documents, ready to add.
     @Published private(set) var labsOffer: LabsOffer?
     @Published private(set) var scanningForLabs = false
+    /// "Every key now plays “Bruh”", after a meme is picked.
+    @Published private(set) var memeStatus: String?
 
     /// Called when the menu bar icon should be redrawn.
     var onStateChange: (() -> Void)?
@@ -54,6 +56,8 @@ final class AppController: ObservableObject {
     private var syncingLoginItem = false
     private var scannedForLabs = false
     private var pendingLabsFallback: LabsScanFallback?
+    /// Turning on by picking a meme: the meme plays instead of the chime.
+    private var skipChime = false
 
     static let accessibilitySettingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
     static let inputMonitoringSettingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")!
@@ -84,6 +88,9 @@ final class AppController: ObservableObject {
     func start(openedByUser: Bool) {
         engine.configure(volume: settings.volume, limiter: settings.limiter,
                          maxVoices: settings.maxVoices, longSounds: settings.longSounds)
+        // Settings from 1.1 get their first sound as the meme; a meme that
+        // went missing falls back to the first sound.
+        settleMeme()
         registerHotKey()
         syncLoginItem()
         accessTicker?.start(every: 1.0)
@@ -157,7 +164,7 @@ final class AppController: ObservableObject {
         if old.longSounds != settings.longSounds { engine.longSounds = settings.longSounds }
         if old.normalize != settings.normalize { reloadUserSounds() }
         if old.shortcut != settings.shortcut || old.shortcutEnabled != settings.shortcutEnabled { registerHotKey() }
-        if old.enabled != settings.enabled { applyEnabled(sound: true, byUser: true) }
+        if old.enabled != settings.enabled { applyEnabled(sound: !skipChime, byUser: true) }
         if old.dockIcon != settings.dockIcon { applyDockIcon() }
         onStateChange?()
     }
@@ -231,8 +238,55 @@ final class AppController: ObservableObject {
 
     // MARK: Memes
 
-    /// Memes mode with no sounds to play yet.
-    var needsMemes: Bool { settings.mode == .memes && library.sounds.isEmpty }
+    /// A meme mode with no sounds to play yet.
+    var needsMemes: Bool {
+        library.sounds.isEmpty && (settings.mode == .oneSound || settings.mode == .memes)
+    }
+
+    /// The sound every key plays in "One meme on every key" (nil when it is
+    /// a built-in sound or another mode is on).
+    var currentMeme: UserSound? {
+        guard settings.mode == .oneSound, let id = settings.memeID else { return nil }
+        return library.sound(id: id)
+    }
+
+    /// Picking a meme in the KeyPop window or the menu bar: every key plays
+    /// it from now on. It plays once, and KeyPop turns on if it was off.
+    func chooseMeme(_ id: String) {
+        guard let sound = library.sound(id: id) else { return }
+        var s = settings
+        s.chooseMeme(id: id)
+        let turningOn = !s.enabled
+        s.enabled = true
+        skipChime = turningOn
+        settings = s
+        skipChime = false
+        memeStatus = "Every key now plays “\(sound.name)”"
+        preview(id)
+    }
+
+    /// "One meme on every key" with a built-in sound (from Settings).
+    func chooseBuiltInSound(_ pack: BuiltInPack) {
+        settings.chooseBuiltInSound(pack)
+        memeStatus = nil
+        preview(pack: pack)
+    }
+
+    /// Keeps the meme on a sound that exists (see Settings.settleOneSound).
+    private func settleMeme() {
+        var s = settings
+        guard s.settleOneSound(soundIDs: library.sounds.map { $0.id }) else { return }
+        settings = s
+        memeStatus = currentMeme.map { "Every key now plays “\($0.name)”" }
+    }
+
+    /// After the first sounds are added (or for settings moved over from
+    /// 1.1): the first new sound becomes the meme on every key.
+    private func pickFirstMeme(from added: [UserSound], force: Bool) {
+        guard let first = added.first, force || settings.pickFirstSound else { return }
+        settings.chooseMeme(id: first.id)
+        memeStatus = "Every key now plays “\(first.name)”"
+    }
 
     /// "Add your memes…": offer a downloaded Thyonix Labs file if there is
     /// one, otherwise choose sounds.
@@ -310,15 +364,14 @@ final class AppController: ObservableObject {
         }
     }
 
-    /// The big "Add" button in the found-sounds window: adds them, switches to
-    /// memes mode and turns KeyPop on.
+    /// The big "Add" button in the found-sounds window: adds them, makes the
+    /// first one the meme on every key and turns KeyPop on.
     func addLabsOffer() {
         guard var offer = labsOffer, offer.added == nil else { return }
-        let added = addLabsItems(offer.result)
+        let added = addLabsItems(offer.result, pickFirst: true)
         offer.added = added
         labsOffer = offer
         if added > 0 {
-            settings.mode = .memes
             setEnabled(true)
         }
     }
@@ -546,19 +599,21 @@ final class AppController: ObservableObject {
             return
         }
         let wasEmpty = library.sounds.isEmpty
-        var added = 0
+        var added: [UserSound] = []
         for url in files.prefix(300) {
             let name = Labels.fromFilename(url.lastPathComponent, index: library.sounds.count)
             guard let fileName = try? store.copyIn(url, name: name) else { continue }
-            library.add(UserSound(id: UUID().uuidString, name: name, fileName: fileName))
-            added += 1
+            let sound = UserSound(id: UUID().uuidString, name: name, fileName: fileName)
+            library.add(sound)
+            added.append(sound)
         }
         saveLibrary()
         reloadUserSounds()
-        if added == 0 {
+        if added.isEmpty {
             showAlert("Couldn't add those sounds", "KeyPop couldn't copy them into its Sounds folder.")
-        } else if wasEmpty && settings.mode == .oneSound {
-            settings.mode = .memes
+        } else {
+            // The first sounds: the first one plays on every key.
+            pickFirstMeme(from: added, force: wasEmpty)
         }
     }
 
@@ -620,7 +675,7 @@ final class AppController: ObservableObject {
     /// Saves the sounds of a Labs pack into the Sounds folder, each on its Labs
     /// key. Returns how many were added.
     @discardableResult
-    func addLabsItems(_ result: LabsImportResult) -> Int {
+    func addLabsItems(_ result: LabsImportResult, pickFirst: Bool = false) -> Int {
         let wasEmpty = library.sounds.isEmpty
         var imported: [UserSound] = []
         for item in result.items {
@@ -631,10 +686,16 @@ final class AppController: ObservableObject {
         }
         let replaced = library.mergeLabsImport(imported)
         for old in replaced { store.delete(fileName: old.fileName) }
+        // A meme that was imported again stays the meme (as its new copy).
+        if let memeID = settings.memeID, let old = replaced.first(where: { $0.id == memeID }),
+           let fresh = imported.first(where: { $0.labs == old.labs }) {
+            settings.oneSound = .user(fresh.id)
+        }
         saveLibrary()
         reloadUserSounds()
-        // The first sounds, or One sound mode: play them on every key.
-        if !imported.isEmpty && (wasEmpty || settings.mode == .oneSound) { settings.mode = .memes }
+        // The first sounds: the first one plays on every key.
+        pickFirstMeme(from: imported, force: wasEmpty || pickFirst)
+        settleMeme()
         return imported.count
     }
 
@@ -652,7 +713,10 @@ final class AppController: ObservableObject {
         store.delete(fileName: sound.fileName)
         engine.removeUserSound(id: id)
         failedSoundIDs.remove(id)
-        settings.forgetUserSound(id: id)
+        // The meme was removed: the first remaining sound (or the click) takes over.
+        let wasMeme = settings.memeID == id
+        settings.forgetUserSound(id: id, remaining: library.sounds.map { $0.id })
+        if wasMeme { memeStatus = currentMeme.map { "Every key now plays “\($0.name)”" } }
         saveLibrary()
     }
 

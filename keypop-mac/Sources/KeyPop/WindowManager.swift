@@ -36,7 +36,7 @@ final class WindowManager {
     /// The KeyPop window: shown every time someone opens KeyPop.
     func showHome() {
         let controller = self.controller
-        show("home", title: "KeyPop", size: NSSize(width: 400, height: 470), resizable: false) {
+        show("home", title: "KeyPop", size: NSSize(width: 540, height: 680), resizable: false) {
             HomeView(controller: controller,
                      showSetup: { [weak self] in self?.showOnboarding() },
                      showSounds: { [weak self] in self?.showSounds() },

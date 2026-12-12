@@ -97,8 +97,8 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Your memes").font(.headline)
                 Text(count > 0
-                     ? "\(count) sound\(count == 1 ? "" : "s") ready. Every key plays one of them."
-                     : "Add your Thyonix Labs file or some MP3s. Every key will play one of them.")
+                     ? "\(count) sound\(count == 1 ? "" : "s") ready. Pick your meme in the KeyPop window: every key plays it."
+                     : "Add your Thyonix Labs file or some MP3s, then pick one: every key will play it.")
                     .font(.callout)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

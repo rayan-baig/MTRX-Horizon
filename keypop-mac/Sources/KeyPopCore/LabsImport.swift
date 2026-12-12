@@ -171,9 +171,9 @@ public struct LabsImportResult: Equatable {
             if keyed == items.count {
                 lines.append("Every one is on the same key as in Thyonix Labs.")
             } else if keyed > 0 {
-                lines.append("\(keyed) are on the same keys as in Thyonix Labs; the rest play on other keys in Memes on every key mode, or you can give them a key in Your Sounds.")
+                lines.append("\(keyed) are on the same keys as in Thyonix Labs; the rest play on other keys in the Mix mode, or you can give them a key in Your Sounds.")
             } else {
-                lines.append("They have no keys of their own yet. In Memes on every key mode they still play on every key, or you can give them keys in Your Sounds.")
+                lines.append("They have no keys of their own yet. Pick one in the KeyPop window and every key plays it, or give them keys in Your Sounds.")
             }
         }
         let builtIn = skipped.filter { $0.reason == .noAudio }.count

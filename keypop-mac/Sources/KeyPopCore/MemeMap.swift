@@ -1,6 +1,6 @@
 import Foundation
 
-/// "Memes on every key": which of the person's own sounds each typing key
+/// The "Mix: a different meme per key" mode: which of the person's own sounds each typing key
 /// plays. Never random and never a built-in click:
 ///
 /// - A sound that has a key (from the Thyonix Labs file, or set in Your

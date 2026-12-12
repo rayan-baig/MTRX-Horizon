@@ -11,11 +11,15 @@ struct HomeView: View {
     let showSettings: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             header
             onOffSwitch
-            soundsRow
             if !controller.hasAllAccess { accessRow }
+            if soundCount > 0 {
+                memePicker
+            } else {
+                soundsRow
+            }
             buttons
             Divider()
             Text("KeyPop lives in your menu bar (the keyboard icon). If you can't see it, it may be hidden behind the notch; you can always open this window by opening KeyPop again.")
@@ -24,8 +28,10 @@ struct HomeView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(22)
-        .frame(width: 400)
+        .frame(width: HomeView.width)
     }
+
+    static let width: CGFloat = 540
 
     private var header: some View {
         HStack(spacing: 12) {
@@ -59,22 +65,79 @@ struct HomeView: View {
 
     private var soundCount: Int { controller.library.sounds.count }
 
+    // MARK: Pick your meme
+
+    private static let columns = 3
+    private static let tileHeight: CGFloat = 88
+    private static let spacing: CGFloat = 10
+
+    private var memePicker: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Pick your meme")
+                    .font(.title2)
+                    .bold()
+                Text("Every key you press plays the meme you pick. Press ▶ to hear one first.")
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            ScrollView {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: HomeView.spacing), count: HomeView.columns),
+                          spacing: HomeView.spacing) {
+                    ForEach(controller.library.sounds) { sound in
+                        MemeTile(sound: sound,
+                                 selected: controller.currentMeme?.id == sound.id,
+                                 broken: controller.failedSoundIDs.contains(sound.id),
+                                 choose: { controller.chooseMeme(sound.id) },
+                                 preview: { controller.preview(sound.id) })
+                            .frame(height: HomeView.tileHeight)
+                    }
+                }
+                .padding(2)
+            }
+            .frame(height: gridHeight)
+            statusLine
+        }
+    }
+
+    /// Up to three rows show at once; more scroll.
+    private var gridHeight: CGFloat {
+        let rows = min(max((soundCount + HomeView.columns - 1) / HomeView.columns, 1), 3)
+        return CGFloat(rows) * HomeView.tileHeight + CGFloat(rows - 1) * HomeView.spacing + 4
+    }
+
+    private var statusLine: some View {
+        HStack(spacing: 6) {
+            Image(systemName: controller.currentMeme == nil ? "info.circle" : "checkmark.circle.fill")
+                .foregroundColor(controller.currentMeme == nil ? .secondary : .green)
+            Text(statusText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.callout)
+    }
+
+    private var statusText: String {
+        if let meme = controller.currentMeme {
+            if let status = controller.memeStatus, status.hasSuffix("“\(meme.name)”") { return status }
+            return "Every key plays “\(meme.name)”"
+        }
+        if controller.settings.mode == .oneSound {
+            return "Every key plays the built-in click. Pick a meme above."
+        }
+        return "Playing “\(controller.settings.mode.displayName)”. Pick a meme to play it on every key."
+    }
+
     private var soundsRow: some View {
         HStack(spacing: 8) {
-            Image(systemName: soundCount > 0 ? "music.note.list" : "music.note")
+            Image(systemName: "music.note")
                 .foregroundColor(.secondary)
-            if soundCount > 0 {
-                Text("\(soundCount) sound\(soundCount == 1 ? "" : "s") ready")
-            } else if controller.scanningForLabs {
+            if controller.scanningForLabs {
                 Text("Looking for your Thyonix Labs sounds…")
             } else {
-                Text("No sounds yet. Add your memes to hear them when you type.")
+                Text("No sounds yet. Add your memes, then pick one: every key plays it.")
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
-            if soundCount > 0 {
-                Button("Your Sounds…") { showSounds() }
-            }
         }
     }
 
@@ -104,11 +167,94 @@ struct HomeView: View {
                 .keyboardShortcut(.defaultAction)
             } else {
                 Button("Add your memes…") { controller.addYourMemes() }
+                Button("Your Sounds (\(soundCount))…") { showSounds() }
             }
             Spacer()
             Button("Settings…") { showSettings() }
             Button("Quit") { NSApp.terminate(nil) }
         }
+    }
+}
+
+/// One big button in "Pick your meme": its colour, its name and a small ▶.
+/// Clicking it makes it the meme on every key; ▶ only plays it.
+struct MemeTile: View {
+    let sound: UserSound
+    let selected: Bool
+    let broken: Bool
+    let choose: () -> Void
+    let preview: () -> Void
+
+    var body: some View {
+        ZStack(alignment: .topTrailing) {
+            Button(action: choose) {
+                VStack(spacing: 6) {
+                    ZStack {
+                        Circle()
+                            .fill(color)
+                            .frame(width: 34, height: 34)
+                        Image(systemName: selected ? "checkmark" : (broken ? "exclamationmark" : "music.note"))
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundColor(.white)
+                    }
+                    Text(sound.name)
+                        .font(.headline)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.8)
+                }
+                .padding(.horizontal, 8)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(selected ? color.opacity(0.28) : color.opacity(0.10))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .strokeBorder(selected ? Color.accentColor : color.opacity(0.35), lineWidth: selected ? 3 : 1)
+                )
+                .contentShape(RoundedRectangle(cornerRadius: 12))
+            }
+            .buttonStyle(.plain)
+            .help(tip)
+            .accessibilityLabel(Text(sound.name))
+            .accessibilityAddTraits(selected ? [.isSelected] : [])
+
+            if selected {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 18))
+                    .foregroundColor(.accentColor)
+                    .background(Circle().fill(Color(nsColor: .windowBackgroundColor)))
+                    .padding(6)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .allowsHitTesting(false)
+            }
+
+            Button(action: preview) {
+                Image(systemName: "play.circle.fill")
+                    .font(.system(size: 18))
+                    .foregroundColor(color)
+            }
+            .buttonStyle(.borderless)
+            .help("Play “\(sound.name)”")
+            .accessibilityLabel(Text("Play \(sound.name)"))
+            .padding(6)
+        }
+    }
+
+    private var tip: String {
+        broken ? "This sound can't be played. Remove it in Your Sounds." : "Make every key play “\(sound.name)”"
+    }
+
+    /// A colour of its own for each sound, the same every time.
+    private var color: Color {
+        let palette: [Color] = [.pink, .orange, .green, .teal, .blue, .purple, .red, .indigo, .mint, .brown]
+        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in sound.id.utf8 {
+            hash ^= UInt64(byte)
+            hash = hash &* 0x0000_0100_0000_01B3
+        }
+        return palette[Int(hash % UInt64(palette.count))]
     }
 }
 
@@ -149,7 +295,7 @@ struct LabsOfferView: View {
                     .bold()
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text("From “\(offer.fileName)”. Each one plays on its key from Thyonix Labs, and every other key plays one of them too.")
+            Text("From “\(offer.fileName)”. Then pick your meme in the KeyPop window: every key plays it.")
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
@@ -174,6 +320,13 @@ struct LabsOfferView: View {
         }
     }
 
+    private var addedText: String {
+        let meme = controller.currentMeme.map { "“\($0.name)”" } ?? "your meme"
+        return controller.settings.enabled
+            ? "KeyPop is on. Type anywhere and every key plays \(meme). Pick a different meme in the KeyPop window or the menu bar."
+            : "Turn KeyPop on and every key plays \(meme). Pick a different meme in the KeyPop window or the menu bar."
+    }
+
     private func addedView(_ added: Int) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
@@ -185,9 +338,7 @@ struct LabsOfferView: View {
                     .bold()
             }
             if added > 0 {
-                Text(controller.settings.enabled
-                     ? "KeyPop is on. Type anywhere and every key plays one of your memes."
-                     : "Turn KeyPop on and every key plays one of your memes.")
+                Text(addedText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let summary = controller.labsOffer?.result.summary {

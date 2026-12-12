@@ -70,7 +70,7 @@ enum SelfTest {
         }
 
         // 4. Settings survive a save and load through UserDefaults, and 1.0
-        //    settings move to "Memes on every key" once.
+        //    and 1.1 settings on the memes mix move to "One meme on every key" once.
         if let suite = UserDefaults(suiteName: "com.thyonix.keypop.selftest") {
             var s = Settings()
             s.mode = .clickAndMemes
@@ -80,12 +80,21 @@ enum SelfTest {
             let old = #"{"enabled":true,"mode":"per-key","volume":0.5}"#
             suite.set(Data(old.utf8), forKey: Settings.storageKey)
             let migrated = Settings.load(from: suite)
-            check(migrated.mode == .memes && migrated.enabled && migrated.volume == 0.5,
-                  "1.0 settings switch to Memes on every key")
+            check(migrated.mode == .oneSound && migrated.pickFirstSound && migrated.enabled && migrated.volume == 0.5,
+                  "1.0 settings switch to One meme on every key")
+            let from11 = #"{"schema":2,"enabled":true,"mode":"memes","volume":0.6}"#
+            suite.set(Data(from11.utf8), forKey: Settings.storageKey)
+            var moved = Settings.load(from: suite)
+            moved.settleOneSound(soundIDs: ["first", "second"])
+            check(moved.mode == .oneSound && moved.oneSound == .user("first") && !moved.pickFirstSound && moved.schema == 3,
+                  "1.1 settings on the memes mix switch to their first meme on every key")
+            moved.save(to: suite)
+            check(Settings.load(from: suite) == moved, "the switch happens once")
             suite.removePersistentDomain(forName: "com.thyonix.keypop.selftest")
         }
 
-        // 5. Memes on every key, with a synthetic Labs file found in a folder.
+        // 5. The memes mix and one meme on every key, with a synthetic Labs
+        //    file found in a folder.
         memesSelfTest(dir: dir, wav: wav, check: check)
 
         print(failures == 0 ? "KeyPop self-test passed" : "KeyPop self-test: \(failures) failed")
@@ -148,6 +157,19 @@ enum SelfTest {
         check(zIsYours && z == zAgain, "memes mode plays your sound for z, the same one each time")
         check(picker.choose(key: KeyID("z"), settings: settings, sounds: [], using: &rng) == .silent,
               "memes mode with no sounds stays quiet")
+
+        // One meme on every key: the picked meme plays for every key, even
+        // keys with a sound of their own; if it goes, the first sound plays.
+        var oneMeme = Settings()
+        oneMeme.chooseMeme(id: library[2].id)
+        let everyKey = MemeMap.typingKeys + [KeyID("q"), .space, .returnKey]
+        check(everyKey.allSatisfy { picker.choose(key: $0, settings: oneMeme, sounds: library, using: &rng) == .user(library[2].id) },
+              "one meme plays on every key (\(everyKey.count) keys)")
+        oneMeme.forgetUserSound(id: library[2].id, remaining: library.map { $0.id })
+        check(oneMeme.oneSound == .user(library[0].id), "a removed meme falls back to the first sound")
+        oneMeme.settleOneSound(soundIDs: [])
+        check(picker.choose(key: KeyID("a"), settings: oneMeme, sounds: [], using: &rng) == .builtIn(oneMeme.builtInPack, .key(0)),
+              "no sounds left: the built-in click")
 
         // The imported tones decode into buffers.
         if let item = found.result.items.first {

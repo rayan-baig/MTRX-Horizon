@@ -37,11 +37,14 @@ public struct SoundPicker {
             return builtIn(settings.builtInPack, key: key, using: &rng)
 
         case .oneSound:
+            // Every key plays the picked meme. If it is gone (or can't be
+            // played), the first remaining sound plays, else the built-in click.
             switch settings.oneSound {
             case .builtIn(let pack):
                 return .builtIn(pack, .key(0))
             case .user(let id):
                 if sounds.contains(where: { $0.id == id }) { return .user(id) }
+                if let first = sounds.first { return .user(first.id) }
                 return .builtIn(settings.builtInPack, .key(0))
             }
 

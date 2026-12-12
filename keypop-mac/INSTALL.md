@@ -40,19 +40,27 @@ or **Documents**, KeyPop finds it and asks:
 
 > Found your Thyonix Labs sounds (17). Add them?
 
-Press the big **Add** button. KeyPop turns on by itself. Now type anywhere:
-every key plays one of your memes. Keys from Labs keep their sound (Q, W, E…),
-and every other key always plays the same one of your memes.
+Press the big **Add** button. KeyPop turns on by itself, and your first meme
+plays on every key.
 
 Your Mac may ask if KeyPop can look in your Downloads (or Desktop, or
 Documents) folder. Press **Allow**.
 
 File somewhere else? Press **Add your memes…** in the KeyPop window and
 choose it, or choose **MP3s** (or M4A, WAV, AIFF, CAF files, or a whole
-folder). Open **Your Sounds…** to rename them, play them, remove them, or pick
-the key each one plays on.
+folder). Open **Your Sounds…** to rename them, play them or remove them.
 
-## 5. Turning it on and off
+## 5. Pick your meme
+
+In the KeyPop window, under **Pick your meme**, there's a big button for each
+of your sounds. Click the one you want: it plays once, gets a tick, and from
+then on **every key plays it**. (If KeyPop was off, it turns on.) The small
+▶ on a button only plays it, so you can listen first.
+
+You can also pick from the menu bar: click the keyboard at the top of your
+screen, open **Your Meme**, and choose one. The current one has a tick.
+
+## 6. Turning it on and off
 
 Use the switch in the KeyPop window, the **keyboard** at the top of your
 screen, or press **⌃⌥K** (Control + Option + K). You'll hear a little chime
@@ -73,7 +81,8 @@ in the Dock (Settings → **Show KeyPop in the Dock** keeps it there).
   **Open Settings**).
   Your Mac sees each update as a new app because KeyPop isn't signed by Apple.
 - **Start at login** is off until you turn it on in KeyPop's **Settings**.
-- **Want clicks instead?** Pick a mode under "With built-in clicks" in the
-  menu's **Mode**. KeyPop only clicks if you choose one of those.
+- **Want a different meme on each key, or clicks?** Open **More Ways to
+  Play** in the menu (or **More ways to play** in Settings) and pick
+  **Mix: a different meme per key**, or a mode under "With built-in clicks".
 - To stop KeyPop, press **Quit** in the KeyPop window, or choose **Quit
   KeyPop** from the menu bar keyboard.

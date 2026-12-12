@@ -91,33 +91,34 @@ public enum SoundChoice: Hashable, Codable, Sendable {
 }
 
 public enum PlayMode: String, CaseIterable, Codable, Hashable, Sendable {
+    // Listed in this order in menus: the main way to play first.
+    case oneSound = "one-sound"
     case memes
     case perKey = "per-key"
     case random
-    case oneSound = "one-sound"
     case clickAndMemes = "click-memes"
 
     public var displayName: String {
         switch self {
-        case .memes: return "Memes on every key"
+        case .oneSound: return "One meme on every key"
+        case .memes: return "Mix: a different meme per key"
         case .perKey: return "Per key"
         case .random: return "Random"
-        case .oneSound: return "One sound"
         case .clickAndMemes: return "Click + memes"
         }
     }
 
     public var explanation: String {
         switch self {
+        case .oneSound: return "Every key plays the meme you picked. Pick it in the KeyPop window or the menu bar."
         case .memes: return "Every key plays one of your own sounds. Keys from your Thyonix Labs file keep theirs; every other key always plays the same one of your memes. No clicks."
         case .perKey: return "Keys you gave a sound play it. Other keys play the built-in sound (or stay quiet)."
         case .random: return "Every key plays a random sound from your sounds."
-        case .oneSound: return "Every key plays the same sound."
         case .clickAndMemes: return "Letters click. Space, Return and Delete play one of your sounds at random."
         }
     }
 
-    /// Modes that can play the built-in clicks (everything but memes).
+    /// Modes that can play the built-in clicks (everything but the memes mix).
     public var usesBuiltInSounds: Bool { self != .memes }
 }
 
@@ -191,16 +192,23 @@ extension UserDefaults: KeyValueStore {}
 /// Decoding is forgiving: a missing or broken value falls back to its default.
 public struct Settings: Codable, Equatable, Sendable {
     public static let storageKey = "KeyPopSettings.v1"
-    /// 1: KeyPop 1.0 (no "schema" saved). 2: 1.1, where "Memes on every key" arrived.
-    public static let currentSchema = 2
+    /// 1: KeyPop 1.0 (no "schema" saved). 2: 1.1, where "Memes on every key"
+    /// (now "Mix") arrived. 3: 1.2, where "One meme on every key" became the
+    /// main way to play.
+    public static let currentSchema = 3
     public static let voiceRange = 1...16
 
     public var schema = Settings.currentSchema
     public var enabled = false
-    public var mode: PlayMode = .memes
+    public var mode: PlayMode = .oneSound
     public var builtInPack: BuiltInPack = .softThock
     public var unassignedKeys: UnassignedKeys = .builtInPack
+    /// The meme every key plays in "One meme on every key".
     public var oneSound: SoundChoice = .builtIn(.softThock)
+    /// Set when settings from 1.0 or 1.1 move to "One meme on every key": the
+    /// first of the person's sounds becomes their meme as soon as KeyPop
+    /// knows their sounds (see `settleOneSound`).
+    public var pickFirstSound = false
     public var ignoreRepeats = true
     public var maxVoices = 6
     public var longSounds: LongSoundPolicy = .stopWhenAnotherPlays
@@ -218,7 +226,7 @@ public struct Settings: Codable, Equatable, Sendable {
     enum CodingKeys: String, CodingKey {
         case schema, enabled, mode, builtInPack, unassignedKeys, oneSound, ignoreRepeats, maxVoices
         case longSounds, volume, normalize, limiter, shortcutEnabled, shortcut, pausedApps, onboardingSeen
-        case dockIcon
+        case dockIcon, pickFirstSound
     }
 
     public init(from decoder: Decoder) throws {
@@ -243,8 +251,16 @@ public struct Settings: Codable, Equatable, Sendable {
         pausedApps = value(.pausedApps, d.pausedApps)
         onboardingSeen = value(.onboardingSeen, d.onboardingSeen)
         dockIcon = value(.dockIcon, d.dockIcon)
-        // Settings from KeyPop 1.0 switch to "Memes on every key", once.
-        if value(.schema, 1) < 2 { mode = .memes }
+        pickFirstSound = value(.pickFirstSound, d.pickFirstSound)
+        let savedSchema = value(.schema, 1)
+        // Settings from KeyPop 1.0 switched to the memes mode (now "Mix"), once.
+        if savedSchema < 2 { mode = .memes }
+        // Settings from 1.0 and 1.1 still on the memes mix move to "One meme on
+        // every key", once, with their first sound as the meme.
+        if savedSchema < 3 && mode == .memes {
+            mode = .oneSound
+            pickFirstSound = true
+        }
         schema = Settings.currentSchema
         self = sanitized()
     }
@@ -274,9 +290,50 @@ public struct Settings: Codable, Equatable, Sendable {
         pausedApps.removeAll { $0.bundleID == bundleID }
     }
 
-    /// Forget a sound that was removed (One sound mode falls back to the pack).
-    public mutating func forgetUserSound(id: String) {
-        if oneSound == .user(id) { oneSound = .builtIn(builtInPack) }
+    /// "One meme on every key" with this sound (it also plays for keys that
+    /// have a sound of their own).
+    public mutating func chooseMeme(id: String) {
+        mode = .oneSound
+        oneSound = .user(id)
+        pickFirstSound = false
+    }
+
+    /// "One meme on every key" with a built-in sound.
+    public mutating func chooseBuiltInSound(_ pack: BuiltInPack) {
+        mode = .oneSound
+        oneSound = .builtIn(pack)
+        pickFirstSound = false
+    }
+
+    /// The meme, if it is one of the person's sounds.
+    public var memeID: String? {
+        if case .user(let id) = oneSound { return id }
+        return nil
+    }
+
+    /// Keeps the meme pointing at a sound that exists. `soundIDs` are the
+    /// person's sounds, in order. A meme that was removed becomes the first
+    /// remaining sound, or the built-in click when none are left; settings
+    /// moved over from 1.0 or 1.1 get the first sound. Returns whether
+    /// anything changed.
+    @discardableResult
+    public mutating func settleOneSound(soundIDs: [String]) -> Bool {
+        let before = self
+        if pickFirstSound, let first = soundIDs.first {
+            oneSound = .user(first)
+            pickFirstSound = false
+        }
+        if let id = memeID, !soundIDs.contains(id) {
+            oneSound = soundIDs.first.map { .user($0) } ?? .builtIn(builtInPack)
+        }
+        return self != before
+    }
+
+    /// Forget a sound that was removed: if it was the meme, the first
+    /// remaining sound takes over (or the built-in click if none are left).
+    public mutating func forgetUserSound(id: String, remaining: [String]) {
+        guard memeID == id else { return }
+        settleOneSound(soundIDs: remaining.filter { $0 != id })
     }
 
     public static func load(from store: KeyValueStore) -> Settings {

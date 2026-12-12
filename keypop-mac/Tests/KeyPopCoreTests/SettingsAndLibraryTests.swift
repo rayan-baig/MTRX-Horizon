@@ -11,7 +11,10 @@ final class SettingsTests: XCTestCase {
     func testDefaults() {
         let s = Settings()
         XCTAssertFalse(s.enabled)
-        XCTAssertEqual(s.mode, .memes, "Memes on every key is the default")
+        XCTAssertEqual(s.mode, .oneSound, "One meme on every key is the default")
+        XCTAssertEqual(s.oneSound, .builtIn(.softThock), "the built-in click until a meme is picked")
+        XCTAssertFalse(s.pickFirstSound)
+        XCTAssertNil(s.memeID)
         XCTAssertEqual(s.dockIcon, .untilSetUp)
         XCTAssertEqual(s.schema, Settings.currentSchema)
         XCTAssertEqual(s.maxVoices, 6)
@@ -48,7 +51,8 @@ final class SettingsTests: XCTestCase {
         store.set(Data(json.utf8), forKey: Settings.storageKey)
         let s = Settings.load(from: store)
         XCTAssertTrue(s.enabled, "good values survive")
-        XCTAssertEqual(s.mode, .memes, "an unknown mode falls back (and 1.0 settings move to memes)")
+        XCTAssertEqual(s.mode, .oneSound, "an unknown mode falls back (and 1.0 settings move to one meme)")
+        XCTAssertTrue(s.pickFirstSound)
         XCTAssertEqual(s.maxVoices, 16)
         XCTAssertEqual(s.volume, 1)
         XCTAssertEqual(s.oneSound, .builtIn(.softThock))
@@ -56,25 +60,71 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(s.pausedApps.count, 1)
     }
 
-    func testSettingsFrom10SwitchToMemesOnce() throws {
+    func testSettingsFrom10MoveToOneMemeOnce() throws {
         let store = MemoryStore()
         // What KeyPop 1.0 saved: no "schema", a built-in mode.
         let old = #"{"enabled":true,"mode":"click-memes","builtInPack":"typewriter","volume":0.4,"onboardingSeen":true}"#
         store.set(Data(old.utf8), forKey: Settings.storageKey)
         var s = Settings.load(from: store)
-        XCTAssertEqual(s.mode, .memes)
+        XCTAssertEqual(s.mode, .oneSound, "1.0 went to the memes mix in 1.1, and on to one meme in 1.2")
+        XCTAssertTrue(s.pickFirstSound)
         XCTAssertEqual(s.schema, Settings.currentSchema)
         XCTAssertTrue(s.enabled, "everything else is kept")
         XCTAssertEqual(s.builtInPack, .typewriter)
         XCTAssertEqual(s.volume, 0.4)
         XCTAssertTrue(s.onboardingSeen)
 
-        // Picking a built-in mode afterwards sticks: the switch happens only once.
+        // Picking another mode afterwards sticks: the switch happens only once.
         s.mode = .perKey
         s.save(to: store)
         XCTAssertEqual(Settings.load(from: store).mode, .perKey)
         let saved = try XCTUnwrap(store.data(forKey: Settings.storageKey))
-        XCTAssertTrue(String(decoding: saved, as: UTF8.self).contains("\"schema\":2"))
+        XCTAssertTrue(String(decoding: saved, as: UTF8.self).contains("\"schema\":3"))
+    }
+
+    func testSettingsFrom11OnTheMixMoveToTheirFirstMemeOnce() throws {
+        let store = MemoryStore()
+        // What KeyPop 1.1 saved for someone on "Memes on every key".
+        let old = #"{"schema":2,"enabled":true,"mode":"memes","builtInPack":"bubble-pop","unassignedKeys":"pack","oneSound":"builtin:soft-thock","ignoreRepeats":true,"maxVoices":6,"longSounds":"stop","volume":0.7,"normalize":true,"limiter":true,"shortcutEnabled":true,"shortcut":{"keyCode":40,"modifiers":10},"pausedApps":[],"onboardingSeen":true,"dockIcon":"until-set-up"}"#
+        store.set(Data(old.utf8), forKey: Settings.storageKey)
+        var s = Settings.load(from: store)
+        XCTAssertEqual(s.mode, .oneSound)
+        XCTAssertTrue(s.pickFirstSound, "the first sound becomes the meme once KeyPop knows the sounds")
+        XCTAssertEqual(s.schema, 3)
+        XCTAssertTrue(s.enabled)
+        XCTAssertEqual(s.volume, 0.7)
+        XCTAssertEqual(s.builtInPack, .bubblePop)
+        XCTAssertTrue(s.onboardingSeen)
+
+        // No sounds yet: still waiting for the first one.
+        XCTAssertFalse(s.settleOneSound(soundIDs: []))
+        XCTAssertTrue(s.pickFirstSound)
+        // With sounds: the first one is the meme, once.
+        XCTAssertTrue(s.settleOneSound(soundIDs: ["first", "second"]))
+        XCTAssertEqual(s.oneSound, .user("first"))
+        XCTAssertEqual(s.memeID, "first")
+        XCTAssertFalse(s.pickFirstSound)
+        XCTAssertFalse(s.settleOneSound(soundIDs: ["first", "second"]), "nothing more to do")
+
+        // Saved as 1.2 settings: choosing the mix again sticks.
+        s.mode = .memes
+        s.save(to: store)
+        let again = Settings.load(from: store)
+        XCTAssertEqual(again.mode, .memes)
+        XCTAssertFalse(again.pickFirstSound)
+        XCTAssertEqual(again.oneSound, .user("first"))
+    }
+
+    func testSettingsFrom11InOtherModesStayPut() {
+        for mode in ["per-key", "random", "one-sound", "click-memes"] {
+            let store = MemoryStore()
+            let old = #"{"schema":2,"mode":"\#(mode)","oneSound":"user:abc"}"#
+            store.set(Data(old.utf8), forKey: Settings.storageKey)
+            let s = Settings.load(from: store)
+            XCTAssertEqual(s.mode.rawValue, mode)
+            XCTAssertEqual(s.oneSound, .user("abc"))
+            XCTAssertFalse(s.pickFirstSound, mode)
+        }
     }
 
     func testDockIconChoice() {
@@ -89,11 +139,14 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(Settings.load(from: store).dockIcon, .hide)
     }
 
-    func testOnlyMemesModeSkipsBuiltInSounds() {
+    func testModeNamesAndOrder() {
         XCTAssertFalse(PlayMode.memes.usesBuiltInSounds)
         XCTAssertTrue(PlayMode.allCases.filter { $0 != .memes }.allSatisfy { $0.usesBuiltInSounds })
-        XCTAssertEqual(PlayMode.allCases.first, .memes, "listed first in menus")
-        XCTAssertEqual(PlayMode.memes.displayName, "Memes on every key")
+        XCTAssertEqual(PlayMode.allCases.first, .oneSound, "listed first in menus")
+        XCTAssertEqual(PlayMode.oneSound.displayName, "One meme on every key")
+        XCTAssertEqual(PlayMode.memes.displayName, "Mix: a different meme per key")
+        XCTAssertEqual(PlayMode.memes.rawValue, "memes", "saved names don't change")
+        XCTAssertEqual(PlayMode.oneSound.rawValue, "one-sound")
     }
 
     func testGarbageGivesDefaults() {
@@ -113,13 +166,41 @@ final class SettingsTests: XCTestCase {
         XCTAssertFalse(s.isPaused(bundleID: "com.b"))
     }
 
-    func testForgettingASoundResetsOneSound() {
+    func testChoosingAMeme() {
+        var s = Settings()
+        s.mode = .random
+        s.pickFirstSound = true
+        s.chooseMeme(id: "bruh")
+        XCTAssertEqual(s.mode, .oneSound)
+        XCTAssertEqual(s.oneSound, .user("bruh"))
+        XCTAssertEqual(s.memeID, "bruh")
+        XCTAssertFalse(s.pickFirstSound, "a meme the person picked is never replaced by the first sound")
+        XCTAssertFalse(s.settleOneSound(soundIDs: ["aura", "bruh"]))
+        XCTAssertEqual(s.oneSound, .user("bruh"))
+        s.chooseBuiltInSound(.typewriter)
+        XCTAssertEqual(s.oneSound, .builtIn(.typewriter))
+        XCTAssertNil(s.memeID)
+        XCTAssertFalse(s.settleOneSound(soundIDs: ["aura"]), "a built-in sound the person picked stays")
+    }
+
+    func testDeletingTheMemeFallsBackToTheFirstRemainingSound() {
         var s = Settings()
         s.builtInPack = .bubblePop
-        s.oneSound = .user("x")
-        s.forgetUserSound(id: "y")
-        XCTAssertEqual(s.oneSound, .user("x"))
-        s.forgetUserSound(id: "x")
+        s.chooseMeme(id: "x")
+        s.forgetUserSound(id: "y", remaining: ["x", "z"])
+        XCTAssertEqual(s.oneSound, .user("x"), "another sound going away changes nothing")
+        s.forgetUserSound(id: "x", remaining: ["z", "w"])
+        XCTAssertEqual(s.oneSound, .user("z"), "the first remaining sound")
+        XCTAssertEqual(s.mode, .oneSound)
+        s.forgetUserSound(id: "z", remaining: ["z"])
+        XCTAssertEqual(s.oneSound, .builtIn(.bubblePop), "the built-in click when none are left")
+        XCTAssertEqual(s.mode, .oneSound)
+
+        // The same when the sounds are checked later (e.g. a file went missing).
+        s.chooseMeme(id: "gone")
+        XCTAssertTrue(s.settleOneSound(soundIDs: ["a", "b"]))
+        XCTAssertEqual(s.oneSound, .user("a"))
+        XCTAssertTrue(s.settleOneSound(soundIDs: []))
         XCTAssertEqual(s.oneSound, .builtIn(.bubblePop))
     }
 
