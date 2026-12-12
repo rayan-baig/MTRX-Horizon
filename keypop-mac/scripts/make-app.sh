@@ -73,7 +73,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>Made by Thyonix Labs</string>
+    <string>Made by Quasar Labs</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
 </dict>

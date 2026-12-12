@@ -1,6 +1,6 @@
 # KeyPop
 
-A tiny Mac app by Thyonix Labs. Pick one of **your memes**, and while
+A tiny Mac app by Quasar Labs. Pick one of **your memes**, and while
 KeyPop is on, every key you press, in any app, plays it.
 
 **Install it:** see [INSTALL.md](INSTALL.md). Short version:
@@ -8,8 +8,8 @@ KeyPop is on, every key you press, in any app, plays it.
 1. Open the dmg and drag KeyPop to Applications.
 2. Open it, then go to **System Settings → Privacy & Security → Open Anyway**, once.
 3. Allow **Accessibility** and **Input Monitoring** (the welcome window ticks each one off).
-4. KeyPop finds your downloaded Thyonix Labs file and asks
-   "Found your Thyonix Labs sounds (17). Add them?" Press **Add**.
+4. KeyPop finds your downloaded Quasar Labs file and asks
+   "Found your Quasar Labs sounds (17). Add them?" Press **Add**.
 5. In the KeyPop window, under **Pick your meme**, click the meme you want.
    Type anywhere: every key plays it.
 
@@ -25,6 +25,9 @@ KeyPop is on, every key you press, in any app, plays it.
   key" once, with their first sound. That mode is still there as
   **Mix: a different meme per key**, with the others, under **More ways to
   play** in Settings (**More Ways to Play** in the menu).
+- Thyonix Labs is now **Quasar Labs**. KeyPop finds both "Quasar Labs - My
+  Sounds.html" and the older "Thyonix Labs - My Sounds.html" (packs inside
+  are unchanged). The bundle id stays `com.thyonix.keypop`.
 - Removing your meme makes the first remaining sound the meme (or the
   built-in click if none are left).
 
@@ -35,8 +38,9 @@ KeyPop is on, every key you press, in any app, plays it.
   plays it. No sounds yet? The window and the menu say **Add your memes…**
   (until then keys play the built-in click).
 - **One-click Labs import.** KeyPop looks in Downloads, Desktop and Documents
-  (not in folders inside them) for "Thyonix Labs - My Sounds….html",
-  "thyonix-labs….html", any other web page with the Labs sounds baked in, or
+  (not in folders inside them) for "Quasar Labs - My Sounds….html",
+  "quasar-labs….html", the older "Thyonix Labs - My Sounds….html" and
+  "thyonix-labs….html" names, any other web page with the Labs sounds baked in, or
   `.tlpack` files, and offers to add them. It looks by
   itself once per launch, only while you have no sounds; **Find My Thyonix
   Labs Sounds…** in the menu looks again. Your Mac may ask once whether
@@ -57,8 +61,8 @@ KeyPop is on, every key you press, in any app, plays it.
 - **Your sounds.** Add MP3, M4A, WAV, AIFF or CAF files (or a folder). They
   are copied into `~/Library/Application Support/KeyPop/Sounds`. In **Your
   Sounds** you can rename, play, remove, and give each one a key.
-- **Thyonix Labs packs.** Choose a `.tlpack` file or your downloaded
-  "Thyonix Labs - My Sounds.html" and every sound lands on the same key as in
+- **Quasar Labs packs.** Choose a `.tlpack` file or your downloaded
+  "Quasar Labs - My Sounds.html" and every sound lands on the same key as in
   Labs. (Keys that use a Labs built-in sound stay in Labs. Browser recordings
   in WebM/Ogg format can't be played by macOS; upload an MP3 for those in Labs.
   Volume and trim come across; other Labs effects don't.)
@@ -108,13 +112,13 @@ does the same on a Mac runner, checks the result and uploads the dmg as the
 
 ### Layout
 
-- `Sources/KeyPopCore`: the logic with no AppKit or AVFoundation: Thyonix Labs
+- `Sources/KeyPopCore`: the logic with no AppKit or AVFoundation: Quasar Labs
   pack and HTML reading, finding Labs files, the meme map, key-to-sound
   choices for each mode, voice
   allocation, settings, sound synthesis and sample maths.
 - `Sources/KeyPop`: the app (menu bar, key monitor, audio engine, windows).
 - `Tests/KeyPopCoreTests`: XCTest. The fixtures are synthetic packs written
-  by Thyonix Labs' own pack code (`scripts/make-test-fixtures.mjs`), with
+  by Quasar Labs' own pack code (`scripts/make-test-fixtures.mjs`), with
   generated tones only.
 
-Made by Thyonix Labs.
+Made by Quasar Labs.

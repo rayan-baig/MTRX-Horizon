@@ -25,7 +25,7 @@ final class AppController: ObservableObject {
     }
     @Published private(set) var loginItemNeedsApproval = false
     @Published private(set) var loginItemProblem: String?
-    /// Thyonix Labs sounds found in Downloads, Desktop or Documents, ready to add.
+    /// Quasar Labs sounds found in Downloads, Desktop or Documents, ready to add.
     @Published private(set) var labsOffer: LabsOffer?
     @Published private(set) var scanningForLabs = false
     /// "Every key now plays “Bruh”", after a meme is picked.
@@ -37,7 +37,7 @@ final class AppController: ObservableObject {
     var onNeedsOnboarding: (() -> Void)?
     /// Called when the KeyPop window should be shown.
     var onShowHome: (() -> Void)?
-    /// Called when Thyonix Labs sounds were found and should be offered.
+    /// Called when Quasar Labs sounds were found and should be offered.
     var onShowLabsOffer: (() -> Void)?
 
     let engine = SoundEngine()
@@ -104,7 +104,7 @@ final class AppController: ObservableObject {
             onNeedsOnboarding?()
             if !settings.onboardingSeen { settings.onboardingSeen = true }
         }
-        // No sounds yet: look once for a downloaded Thyonix Labs file.
+        // No sounds yet: look once for a downloaded Quasar Labs file.
         if library.sounds.isEmpty { findLabsFiles(ifNoneFound: .doNothing) }
         onStateChange?()
     }
@@ -288,7 +288,7 @@ final class AppController: ObservableObject {
         memeStatus = "Every key now plays “\(first.name)”"
     }
 
-    /// "Add your memes…": offer a downloaded Thyonix Labs file if there is
+    /// "Add your memes…": offer a downloaded Quasar Labs file if there is
     /// one, otherwise choose sounds.
     func addYourMemes() {
         findLabsFiles(ifNoneFound: .chooseSounds)
@@ -317,7 +317,7 @@ final class AppController: ObservableObject {
     }
 
     /// Looks in Downloads, Desktop and Documents (not their subfolders) for
-    /// Thyonix Labs files with sounds KeyPop doesn't have yet. macOS may ask
+    /// Quasar Labs files with sounds KeyPop doesn't have yet. macOS may ask
     /// once whether KeyPop may look in those folders. On its own KeyPop only
     /// looks once per launch, and only while it has no sounds.
     func findLabsFiles(ifNoneFound fallback: LabsScanFallback) {
@@ -356,8 +356,8 @@ final class AppController: ObservableObject {
         case .explain:
             AppActivation.activate()
             let alert = NSAlert()
-            alert.messageText = "No new Thyonix Labs sounds found"
-            alert.informativeText = "KeyPop looked in Downloads, Desktop and Documents for “Thyonix Labs - My Sounds.html” or a .tlpack file with sounds it doesn't have yet. You can choose the file yourself."
+            alert.messageText = "No new Quasar Labs sounds found"
+            alert.informativeText = "KeyPop looked in Downloads, Desktop and Documents for “Quasar Labs - My Sounds.html” or a .tlpack file with sounds it doesn't have yet. You can choose the file yourself."
             alert.addButton(withTitle: "Choose File…")
             alert.addButton(withTitle: "Cancel")
             if alert.runModal() == .alertFirstButtonReturn { importLabsPanel() }
@@ -568,14 +568,14 @@ final class AppController: ObservableObject {
         refreshPlayable()
     }
 
-    /// "Add sounds...": audio files, folders of them, or a Thyonix Labs file.
+    /// "Add sounds...": audio files, folders of them, or a Quasar Labs file.
     func addSoundsPanel() {
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = [.audio] + AppController.labsContentTypes
-        panel.message = "Choose sounds (MP3, M4A, WAV, AIFF, CAF), a folder of sounds, or your Thyonix Labs file"
+        panel.message = "Choose sounds (MP3, M4A, WAV, AIFF, CAF), a folder of sounds, or your Quasar Labs file"
         panel.prompt = "Add"
         AppActivation.activate()
         guard panel.runModal() == .OK else { return }
@@ -636,14 +636,14 @@ final class AppController: ObservableObject {
         return out.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
     }
 
-    /// "Import Thyonix Labs file...": a .tlpack or the Labs single-file HTML.
+    /// "Import Quasar Labs file...": a .tlpack or the Labs single-file HTML.
     func importLabsPanel() {
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.allowedContentTypes = AppController.labsContentTypes
-        panel.message = "Choose your “Thyonix Labs - My Sounds.html” or a .tlpack file"
+        panel.message = "Choose your “Quasar Labs - My Sounds.html” or a .tlpack file"
         panel.prompt = "Import"
         AppActivation.activate()
         guard panel.runModal() == .OK, let url = panel.url else { return }
@@ -662,7 +662,7 @@ final class AppController: ObservableObject {
         do {
             result = try LabsImporter.parse(data)
         } catch let error as LabsImportError {
-            showAlert("That's not a Thyonix Labs sound file", error.message)
+            showAlert("That's not a Quasar Labs sound file", error.message)
             return
         } catch {
             showAlert("Couldn't read that file", error.localizedDescription)

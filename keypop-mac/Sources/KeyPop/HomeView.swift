@@ -132,7 +132,7 @@ struct HomeView: View {
             Image(systemName: "music.note")
                 .foregroundColor(.secondary)
             if controller.scanningForLabs {
-                Text("Looking for your Thyonix Labs sounds…")
+                Text("Looking for your Quasar Labs sounds…")
             } else {
                 Text("No sounds yet. Add your memes, then pick one: every key plays it.")
                     .fixedSize(horizontal: false, vertical: true)
@@ -258,7 +258,7 @@ struct MemeTile: View {
     }
 }
 
-/// "Found your Thyonix Labs sounds (17). Add them?"
+/// "Found your Quasar Labs sounds (17). Add them?"
 struct LabsOfferView: View {
     @ObservedObject var controller: AppController
     let close: () -> Void
@@ -290,7 +290,7 @@ struct LabsOfferView: View {
                 Image(systemName: "sparkles")
                     .font(.system(size: 32))
                     .foregroundColor(.accentColor)
-                Text("Found your Thyonix Labs sounds (\(offer.count)). Add them?")
+                Text("Found your Quasar Labs sounds (\(offer.count)). Add them?")
                     .font(.title2)
                     .bold()
                     .fixedSize(horizontal: false, vertical: true)

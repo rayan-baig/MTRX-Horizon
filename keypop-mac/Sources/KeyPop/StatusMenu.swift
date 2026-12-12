@@ -101,8 +101,8 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
         menu.addItem(item("Add Sounds…", #selector(addSounds(_:))))
-        menu.addItem(item("Find My Thyonix Labs Sounds…", #selector(findLabs(_:))))
-        menu.addItem(item("Import Thyonix Labs File…", #selector(importLabs(_:))))
+        menu.addItem(item("Find My Quasar Labs Sounds…", #selector(findLabs(_:))))
+        menu.addItem(item("Import Quasar Labs File…", #selector(importLabs(_:))))
         let count = controller.library.sounds.count
         menu.addItem(item(count > 0 ? "Your Sounds (\(count))…" : "Your Sounds…", #selector(showSounds(_:))))
 

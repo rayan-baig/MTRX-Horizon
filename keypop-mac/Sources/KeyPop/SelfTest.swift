@@ -101,8 +101,8 @@ enum SelfTest {
         return failures == 0 ? 0 : 1
     }
 
-    /// A synthetic Thyonix Labs pack (generated tones only) baked into a
-    /// "Thyonix Labs - My Sounds.html", found by the folder scan, imported and
+    /// A synthetic Quasar Labs pack (generated tones only) baked into a
+    /// "Quasar Labs - My Sounds.html", found by the folder scan, imported and
     /// mapped onto every typing key.
     private static func memesSelfTest(dir: URL, wav: Data, check: (Bool, String) -> Void) {
         let keys = ["q", "w", "e", "r"]
@@ -112,7 +112,7 @@ enum SelfTest {
             ["packId": "mine", "padId": $0["id"] as? String ?? "", "mime": "audio/wav", "data": wav.base64EncodedString()]
         }
         let pack: [String: Any] = [
-            "app": "qor-quasar", "kind": "tlpack", "version": 1, "name": "Self-test memes", "defaultPackId": "mine",
+            "app": "thyonix-labs", "kind": "tlpack", "version": 1, "name": "Self-test memes", "defaultPackId": "mine",
             "packs": [["id": "mine", "name": "Mine", "pads": pads]],
             "sounds": sounds,
         ]
@@ -124,18 +124,24 @@ enum SelfTest {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let jsonText = String(decoding: json, as: UTF8.self).replacingOccurrences(of: "<", with: "\\u003c")
         let html = "<!doctype html><html><head><meta charset=\"utf-8\">\n    <script type=\"application/json\" id=\"labs-baked-pack\">\(jsonText)</script></head><body></body></html>"
-        try? Data(html.utf8).write(to: folder.appendingPathComponent("Thyonix Labs - My Sounds (1).html"))
+        try? Data(html.utf8).write(to: folder.appendingPathComponent("Quasar Labs - My Sounds (1).html"))
         try? Data("<!doctype html><html><body>notes</body></html>".utf8).write(to: folder.appendingPathComponent("qor-quasar-notes.html"))
         try? Data("<!doctype html><html><body>homework</body></html>".utf8).write(to: folder.appendingPathComponent("homework.html"))
 
         guard let found = LabsFinder.findNew(in: [folder], imported: []) else {
-            check(false, "the folder scan finds the Thyonix Labs file")
+            check(false, "the folder scan finds the Quasar Labs file")
             return
         }
-        check(found.url.lastPathComponent == "Thyonix Labs - My Sounds (1).html" && found.result.items.count == 5,
-              "the folder scan finds the Thyonix Labs file (\(found.result.items.count) sounds)")
+        check(found.url.lastPathComponent == "Quasar Labs - My Sounds (1).html" && found.result.items.count == 5,
+              "the folder scan finds the Quasar Labs file (\(found.result.items.count) sounds)")
         let origins = Set(found.result.items.map { $0.origin })
         check(LabsFinder.findNew(in: [folder], imported: origins) == nil, "sounds already added are not offered again")
+        // The file's older name is still found.
+        let oldFolder = dir.appendingPathComponent("Older Downloads", isDirectory: true)
+        try? FileManager.default.createDirectory(at: oldFolder, withIntermediateDirectories: true)
+        try? Data(html.utf8).write(to: oldFolder.appendingPathComponent("Thyonix Labs - My Sounds.html"))
+        check(LabsFinder.findNew(in: [oldFolder], imported: [])?.url.lastPathComponent == "Thyonix Labs - My Sounds.html",
+              "the older Thyonix Labs file name is found too")
 
         let library = found.result.items.enumerated().map { i, item in
             UserSound(id: "sound-\(i)", name: item.label, fileName: "\(i).wav", key: item.key, labs: item.origin)

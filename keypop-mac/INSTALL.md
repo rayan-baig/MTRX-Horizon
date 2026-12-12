@@ -35,10 +35,11 @@ saves, logs or sends what you type. It only uses each key to pick a sound.
 
 ## 4. Add your memes (one click)
 
-If your **Thyonix Labs - My Sounds.html** file is in **Downloads**, **Desktop**
-or **Documents**, KeyPop finds it and asks:
+If your **Quasar Labs - My Sounds.html** file (or an older **Thyonix Labs -
+My Sounds.html**) is in **Downloads**, **Desktop** or **Documents**, KeyPop
+finds it and asks:
 
-> Found your Thyonix Labs sounds (17). Add them?
+> Found your Quasar Labs sounds (17). Add them?
 
 Press the big **Add** button. KeyPop turns on by itself, and your first meme
 plays on every key.

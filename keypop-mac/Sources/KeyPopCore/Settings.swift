@@ -111,7 +111,7 @@ public enum PlayMode: String, CaseIterable, Codable, Hashable, Sendable {
     public var explanation: String {
         switch self {
         case .oneSound: return "Every key plays the meme you picked. Pick it in the KeyPop window or the menu bar."
-        case .memes: return "Every key plays one of your own sounds. Keys from your Thyonix Labs file keep theirs; every other key always plays the same one of your memes. No clicks."
+        case .memes: return "Every key plays one of your own sounds. Keys from your Quasar Labs file keep theirs; every other key always plays the same one of your memes. No clicks."
         case .perKey: return "Keys you gave a sound play it. Other keys play the built-in sound (or stay quiet)."
         case .random: return "Every key plays a random sound from your sounds."
         case .clickAndMemes: return "Letters click. Space, Return and Delete play one of your sounds at random."

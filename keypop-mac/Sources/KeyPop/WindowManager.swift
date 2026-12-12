@@ -51,10 +51,10 @@ final class WindowManager {
         }
     }
 
-    /// "Found your Thyonix Labs sounds. Add them?"
+    /// "Found your Quasar Labs sounds. Add them?"
     func showLabsOffer() {
         let controller = self.controller
-        show("labs", title: "Your Thyonix Labs Sounds", size: NSSize(width: 420, height: 300), resizable: false) {
+        show("labs", title: "Your Quasar Labs Sounds", size: NSSize(width: 420, height: 300), resizable: false) {
             LabsOfferView(controller: controller, close: { [weak self] in self?.close("labs") })
         }
     }
@@ -76,7 +76,7 @@ final class WindowManager {
     func showAbout() {
         AppActivation.activate()
         let credits = NSAttributedString(
-            string: "Made by Thyonix Labs.\nKeyPop never stores, logs or sends what you type.",
+            string: "Made by Quasar Labs.\nKeyPop never stores, logs or sends what you type.",
             attributes: [.font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
                          .foregroundColor: NSColor.secondaryLabelColor]
         )

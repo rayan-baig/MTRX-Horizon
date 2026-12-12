@@ -1,9 +1,10 @@
 import Foundation
 
-/// Looks for Thyonix Labs sound files the person downloaded, so they can be
+/// Looks for Quasar Labs sound files the person downloaded, so they can be
 /// added with one click: .tlpack files, and web pages with the pack baked in
-/// ("Thyonix Labs - My Sounds….html", "thyonix-labs….html", also
-/// "QOR Quasar - My Sounds….html" and "qor-quasar….html", or any other
+/// ("Quasar Labs - My Sounds….html" and "quasar-labs….html"; the older
+/// "Thyonix Labs - My Sounds….html", "thyonix-labs….html",
+/// "QOR Quasar - My Sounds….html" and "qor-quasar….html"; or any other
 /// .html with the `labs-baked-pack` script). Only the folders it is given are
 /// read, never their subfolders.
 public enum LabsFinder {
@@ -16,7 +17,12 @@ public enum LabsFinder {
     }
 
     /// How downloaded sound pages are named.
-    public static let knownPrefixes = ["qor quasar - my sounds", "qor-quasar", "thyonix labs - my sounds", "thyonix-labs"]
+    /// "Quasar Labs" is the current name; the older names still count.
+    public static let knownPrefixes = [
+        "quasar labs - my sounds", "quasar-labs",
+        "thyonix labs - my sounds", "thyonix-labs",
+        "qor quasar - my sounds", "qor-quasar",
+    ]
 
     static func isHTML(_ lower: String) -> Bool {
         lower.hasSuffix(".html") || lower.hasSuffix(".htm")
